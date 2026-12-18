@@ -1,0 +1,1119 @@
+<title>Fanta Sci</title>
+<meta name="claude:search" content="Gioco fantasy della Coppa del Mondo di sci alpino 2026-27, con Mondiali di Crans-Montana e finali di Sun Valley. Si compongono una squadra maschile e una femminile da dieci atleti con budget di crediti, si sceglie il capitano e si segue la classifica di una lega tra amici. Tabellone dei tempi, pettorali e porte da slalom. Chiamato anche fantasci, fanta sci, fantasy ski.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600&family=Roboto+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  /* layout: fascia navy con pista e porte da slalom, sotto una colonna chiara tipo tabellone dei tempi; rosso FIS solo per azione e stato */
+  --bg:#EDF3F9; --surface:#FFFFFF; --ink:#0B1B3A; --muted:#566A85; --line:#D2DDEA; --soft:#E3ECF6;
+  --navy:#0A1D45; --navy2:#12306B; --snow:#F4F8FC;
+  --accent:#D6001C; --on-accent:#FFFFFF; --blue:#0A5EB0; --good:#12795A;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow',system-ui,sans-serif; --mono:'Roboto Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#08101F; --surface:#0F1B33; --ink:#E9F0FA; --muted:#8FA3BF; --line:#20314D; --soft:#16263F;
+  --navy:#0B1A3B; --navy2:#173A7A; --snow:#DCE8F5;
+  --accent:#FF4A5C; --on-accent:#1A0509; --blue:#6CB0FF; --good:#4FD08F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08101F; --surface:#0F1B33; --ink:#E9F0FA; --muted:#8FA3BF; --line:#20314D; --soft:#16263F;
+  --navy:#0B1A3B; --navy2:#173A7A; --snow:#DCE8F5;
+  --accent:#FF4A5C; --on-accent:#1A0509; --blue:#6CB0FF; --good:#4FD08F; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);padding:0 0 48px}
+.in{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* fascia in alto */
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--navy) 0%,var(--navy) 55%,var(--navy2) 100%);color:#fff;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px)}
+.hero svg{position:absolute;right:0;bottom:0;height:100%;width:min(62%,560px);pointer-events:none}
+.hero .in{position:relative}
+.eyebrow{font:600 14px var(--display);letter-spacing:.2em;text-transform:uppercase;color:#FF8A96;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:3px;background:#FF3B50;transform:skewX(-30deg)}
+h1{font:italic 800 clamp(52px,12vw,96px)/.88 var(--display);margin:8px 0 0;letter-spacing:.005em;text-transform:uppercase}
+h1 span{color:#FF3B50}
+.lead{max-width:52ch;margin:10px 0 0;color:#C7D6EE;font-size:15px}
+.next{margin-top:20px;display:flex;gap:0;flex-wrap:wrap;background:rgba(3,10,28,.62);border-top:2px solid #FF3B50;max-width:max-content}
+.next span{padding:9px 14px;font:500 13px var(--mono);letter-spacing:.02em;color:#DCE8F8;border-right:1px solid rgba(255,255,255,.12)}
+.next span:last-child{border-right:0}
+.next b{color:#fff;font-weight:700}
+.next .lab{color:#FF8A96;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:11px}
+.hero-end{height:26px}
+nav{display:flex;gap:2px;overflow-x:auto;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:10}
+nav .in{display:flex;gap:2px;width:100%}
+nav a{font:italic 700 18px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:13px 16px 11px;border-bottom:4px solid transparent;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+nav a[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding-block:24px}
+
+h2{font:italic 800 30px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:6px;height:24px;background:var(--accent);transform:skewX(-18deg);flex:none}
+h3{font:700 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:16px;min-width:0}
+.muted{color:var(--muted)}.small{font-size:13px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:9px 10px;min-width:0}
+input[type=text],input[type=date]{width:100%}
+label.f{display:block;font:700 12px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+button{font:600 14px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:3px;padding:8px 13px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700;letter-spacing:.03em}
+button.pri:disabled{opacity:.45;cursor:not-allowed}
+button:disabled{cursor:not-allowed;opacity:.6}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:6px 8px}
+.meter{height:10px;background:var(--soft);margin-block:6px 4px;position:relative;transform:skewX(-20deg);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--blue)}
+.meter.over i{background:var(--accent)}
+.budget{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.budget .cr{font-family:var(--mono)}
+.slots{display:grid;gap:6px;margin-block:12px}
+.slot{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:3px;padding:5px 8px;min-height:50px;background:var(--surface)}
+.slot.f{border-left-color:var(--accent)}
+.slot.empty{border-style:dashed;border-left-style:dashed;color:var(--muted)}
+.bib{font:700 15px var(--display);min-width:34px;height:34px;padding:0 4px;display:grid;place-items:center;border:2px solid var(--ink);border-top:6px solid var(--accent);border-radius:2px;font-variant-numeric:tabular-nums;background:var(--surface)}
+.bib.m{border-top-color:var(--blue)}
+.av{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font:700 15px var(--display);letter-spacing:.04em;color:#fff;flex:none;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{font-weight:600;overflow-wrap:anywhere}
+.sub{font-size:12.5px;color:var(--muted)}
+.nat{font:600 11px var(--mono);letter-spacing:.04em;background:var(--soft);padding:1px 5px;border-radius:2px;margin-right:6px;color:var(--ink)}
+.cap{font:italic 800 15px var(--display);letter-spacing:.06em;border:1.5px solid var(--line);border-radius:50%;width:30px;height:30px;padding:0;display:inline-grid;place-items:center}
+.cap.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.cr{font-variant-numeric:tabular-nums;font-weight:700;font-family:var(--mono)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.filters input{flex:1 1 150px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:italic 700 15px var(--display);letter-spacing:.06em;text-transform:uppercase;border-radius:3px;padding:6px 12px;background:var(--surface)}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme="dark"] .chip[aria-pressed="true"]{background:var(--blue);color:#06142B;border-color:var(--blue)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{background:var(--blue);color:#06142B;border-color:var(--blue)}}
+.seg{display:flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;border-radius:0;background:transparent;padding:9px 14px;font:italic 700 16px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--blue);color:#06142B}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{background:var(--blue);color:#06142B}}
+.list{display:grid;max-height:680px;overflow-y:auto;border-top:1px solid var(--line);background:var(--surface);border-inline:1px solid var(--line)}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.row[data-in="1"]{opacity:.5}
+.disc{display:inline-flex;gap:3px;margin-left:2px}
+.disc i{font:700 10px var(--mono);font-style:normal;padding:1px 4px;border-radius:2px;border:1px solid var(--line);color:var(--muted)}
+.msgs{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:13px;color:var(--muted)}
+.msgs .bad{color:var(--accent)} .msgs .ok{color:var(--good)}
+table{width:100%;border-collapse:collapse}
+.lb{display:grid;gap:8px}
+.team{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:12px;cursor:pointer;text-align:left;width:100%}
+.team.me{border-color:var(--accent);box-shadow:inset 5px 0 0 var(--accent)}
+.team:nth-child(1) .bib{border-top-color:var(--accent)}
+.pts{font:italic 800 34px/1 var(--display);font-variant-numeric:tabular-nums;text-align:right}
+.pts small{display:block;font:600 10px var(--mono);font-style:normal;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.detail{background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 3px 3px;margin-top:-9px;padding:12px 14px;font-size:13.5px}
+.detail table td{padding:5px 0;border-bottom:1px solid var(--line)}
+.detail td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-family:var(--mono)}
+.races{display:grid;gap:8px}
+.race{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:0 12px 0 0;overflow:hidden}
+.date{font:italic 800 26px/1 var(--display);text-transform:uppercase;text-align:center;background:var(--navy);color:#fff;align-self:stretch;display:grid;align-content:center;padding:10px 0}
+.date small{display:block;font:600 12px var(--display);font-style:normal;letter-spacing:.12em;color:#9FB8E0}
+.race>div:nth-child(2){padding-block:10px}
+.tag{display:inline-block;font:700 12px var(--display);letter-spacing:.1em;padding:1px 7px;border-radius:2px;background:var(--soft);margin-right:6px}
+.tag.f{color:var(--accent)} .tag.m{color:var(--blue)}
+.editor{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:14px;margin-top:-4px}
+.pos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-block:10px}
+.pos div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;align-items:center}
+.pos b{font:italic 800 17px var(--display);text-align:right}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+.notice{padding:16px;border:1px dashed var(--line);border-radius:3px;color:var(--muted);background:var(--surface)}
+.rules{max-width:66ch}
+.rules p,.rules li{margin:0 0 8px}
+.scale{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.scale span{background:var(--navy);color:#fff;padding:3px 7px;border-radius:2px;font:500 12px var(--mono)}
+.scale span b{color:#FF8A96;font-weight:700;margin-right:5px}
+.adm{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}.adm input[type=number]{width:64px;padding:4px 6px}
+.adm label{font-size:12px;color:var(--blue);cursor:pointer;text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .25s}}
+
+.lead2{font-size:16px;max-width:62ch;margin:0 0 16px;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:22px}
+.fact{background:var(--navy);color:#fff;padding:12px 14px;border-radius:3px;border-top:3px solid #FF3B50}
+.fact b{display:block;font:italic 800 38px/1 var(--display)}
+.fact span{font:500 12px var(--mono);letter-spacing:.04em;color:#C7D6EE}
+.rsec{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px 22px;padding:16px 0;border-top:1px solid var(--line)}
+@media(max-width:640px){.rsec{grid-template-columns:minmax(0,1fr)}}
+.rsec h3{font:italic 800 21px/1.1 var(--display);letter-spacing:.03em;margin:0}
+.rsec p{margin:0 0 8px}.rsec ul{margin:0;padding-left:18px;display:grid;gap:8px}
+.win{border:1px solid var(--line);border-left:4px solid var(--good);background:var(--surface);padding:9px 12px;border-radius:3px;font-size:13.5px;margin-top:12px}
+.win b{display:block;font:italic 700 15px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.win.closed{border-left-color:var(--accent)}
+.pop{font-size:12px;color:var(--muted);margin-left:8px}
+.tag.nx{background:var(--accent);color:var(--on-accent)}
+</style>
+
+<div class="hero">
+  <svg viewBox="0 0 560 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <path d="M0 260 L0 200 Q150 190 300 120 T560 40 L560 260 Z" fill="#fff" opacity=".07"/>
+    <path d="M60 260 L60 230 Q220 215 360 150 T560 90 L560 260 Z" fill="#fff" opacity=".10"/>
+    <path d="M140 260 Q300 235 430 190 T560 150 L560 260 Z" fill="#fff" opacity=".92"/>
+    <g stroke-linecap="round">
+      <line x1="300" y1="190" x2="300" y2="112" stroke="#FF3B50" stroke-width="5"/><path d="M300 114 L330 122 L300 132 Z" fill="#FF3B50"/>
+      <line x1="372" y1="170" x2="372" y2="86" stroke="#2F7FE0" stroke-width="5"/><path d="M372 88 L402 96 L372 106 Z" fill="#2F7FE0"/>
+      <line x1="446" y1="150" x2="446" y2="60" stroke="#FF3B50" stroke-width="5"/><path d="M446 62 L476 70 L446 80 Z" fill="#FF3B50"/>
+      <line x1="514" y1="132" x2="514" y2="42" stroke="#2F7FE0" stroke-width="5"/><path d="M514 44 L544 52 L514 62 Z" fill="#2F7FE0"/>
+    </g>
+  </svg>
+  <div class="in">
+    <div class="eyebrow">Coppa del Mondo di sci alpino 2026-27</div>
+    <h1>Fanta <span>Sci</span></h1>
+    <p class="lead">Il fantasy della Coppa del Mondo di sci alpino. Componi una squadra maschile e una femminile da dieci atleti con 150 crediti a testa e sfida i tuoi amici gara dopo gara, dalle piste di Sölden alle finali di Sun Valley.</p>
+    <div class="next" id="next"></div>
+    <div class="hero-end"></div>
+  </div>
+</div>
+<nav id="nav" aria-label="Sezioni"><div class="in">
+  <a href="#squadra" data-v="squadra">La mia squadra</a>
+  <a href="#classifica" data-v="classifica">Classifica</a>
+  <a href="#gare" data-v="gare">Gare</a>
+  <a href="#regole" data-v="regole">Regole</a>
+</div></nav>
+<div class="in"><main id="main"></main></div>
+
+<script>
+/* Collegamento al database online (Supabase). Compila questi tre valori. */
+const FANTASCI_CONFIG = {
+  SUPABASE_URL: "",   // es. https://abcdxyz.supabase.co
+  SUPABASE_KEY: "",   // chiave "anon" o "publishable" del progetto
+  ADMIN_CODE: ""      // codice dell'organizzatore (inserisci/modifica risultati e prezzi)
+};
+(function(){
+  if(window.claude&&window.claude.use)return;
+  const C=FANTASCI_CONFIG,ok=C.SUPABASE_URL&&C.SUPABASE_KEY;
+  const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+  let uid=ls.get('fs_uid');if(!uid){uid='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);ls.set('fs_uid',uid)}
+  const isAdmin=()=>!!C.ADMIN_CODE&&ls.get('fs_admin')===C.ADMIN_CODE;
+  const base=(C.SUPABASE_URL||'').replace(/\/+$/,'')+'/rest/v1/kv';
+  const hdr=()=>{const h={apikey:C.SUPABASE_KEY,'Content-Type':'application/json'};if(/^eyJ/.test(C.SUPABASE_KEY))h.Authorization='Bearer '+C.SUPABASE_KEY;return h};
+  const err=m=>{const e=new Error(m);e.code='unavailable';return e};
+  async function list(col){
+    const r=await fetch(base+'?select=path,data&path=like.'+encodeURIComponent(col+'/*'),{headers:hdr()});
+    if(!r.ok)throw err('read '+r.status);
+    return (await r.json()).map(x=>({id:x.path.slice(col.length+1),data:x.data}));
+  }
+  const subs={};
+  function mkSnap(rows){return{docs:rows.map(r=>({id:r.id,exists:true,data:()=>JSON.parse(JSON.stringify(r.data))})),metadata:{fromCache:false}}}
+  async function poll(col){
+    const s=subs[col];if(!s)return;
+    try{const rows=await list(col);const sig=JSON.stringify(rows);
+      if(sig!==s.sig){s.sig=sig;s.cbs.forEach(f=>f.ok(mkSnap(rows)))}}
+    catch(e){s.cbs.forEach(f=>f.err&&f.err(e))}
+  }
+  async function put(path,data){
+    const r=await fetch(base,{method:'POST',headers:{...hdr(),Prefer:'resolution=merge-duplicates'},body:JSON.stringify({path,data,updated_at:new Date().toISOString()})});
+    if(!r.ok)throw err('write '+r.status);poll(path.split('/')[0]);
+  }
+  async function del(path){
+    const r=await fetch(base+'?path=eq.'+encodeURIComponent(path),{method:'DELETE',headers:hdr()});
+    if(!r.ok)throw err('delete '+r.status);poll(path.split('/')[0]);
+  }
+  const db={
+    collection(col){return{
+      onSnapshot(okf,errf){
+        const s=subs[col]||(subs[col]={cbs:[],sig:null,t:null});
+        s.cbs.push({ok:okf,err:errf});poll(col);
+        if(!s.t)s.t=setInterval(()=>{if(!document.hidden)poll(col)},6000);
+        return()=>{s.cbs=s.cbs.filter(f=>f.ok!==okf)};
+      },
+      async add(data){const id='x'+Math.random().toString(36).slice(2,9)+Date.now().toString(36);await put(col+'/'+id,data);return{id}}
+    }},
+    doc(path){return{set:d=>put(path,d),delete:()=>del(path)}}
+  };
+  const user={id:async()=>uid,canEdit:async()=>isAdmin(),isOwner:async()=>isAdmin(),can:async()=>true};
+  window.claude={use:async n=>!ok?null:n==='db'?db:n==='user'?user:null};
+  document.addEventListener('DOMContentLoaded',()=>{
+    const bar=document.createElement('div');
+    bar.style.cssText='position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;font:500 12px system-ui,sans-serif;display:flex;gap:6px';
+    const b=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;x.style.cssText='padding:6px 10px;border:1px solid #8896ab;background:#fff;color:#0b1b3f;border-radius:3px;cursor:pointer';return x};
+    if(ok){
+      if(isAdmin())bar.append(b('Esci da organizzatore',()=>{ls.del('fs_admin');location.reload()}));
+      else if(C.ADMIN_CODE)bar.append(b('Organizzatore',()=>{const c=prompt('Codice organizzatore');if(c===null)return;if(c===C.ADMIN_CODE){ls.set('fs_admin',c);location.reload()}else alert('Codice errato')}));
+      bar.append(b('Il mio codice',()=>{prompt('Questo è il tuo codice giocatore. Per usare la stessa squadra su un altro dispositivo, incollalo lì con "Inserisci codice".',uid)}));
+      bar.append(b('Inserisci codice',()=>{const c=prompt('Incolla il codice giocatore');if(c&&/^[\w-]{6,40}$/.test(c)){ls.set('fs_uid',c);location.reload()}}));
+      document.body.append(bar);
+    }else{
+      const n=document.createElement('div');
+      n.style.cssText='margin:80px auto 0;max-width:640px;padding:16px;border:2px solid #D6001C;background:#fff;color:#0b1b3f;font:14px/1.5 system-ui,sans-serif';
+      n.innerHTML='<b>Database non collegato.</b> Apri il file in un editor di testo e compila <code>FANTASCI_CONFIG</code> (URL e chiave Supabase, codice organizzatore). Poi, nel progetto Supabase, esegui in SQL Editor:<pre style="white-space:pre-wrap;background:#eef2f8;padding:8px">create table kv(path text primary key, data jsonb not null, updated_at timestamptz default now());\nalter table kv enable row level security;\ncreate policy "lega" on kv for all to anon using (true) with check (true);</pre>';
+      document.body.prepend(n);
+    }
+  });
+})();
+
+</script>
+<script>
+(function(){
+const PTS=[100,80,60,50,45,40,36,32,29,26,24,22,20,18,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1];
+const CAL=`2026-10-25|M|GS|Sölden
+2026-11-15|M|SL|Levi
+2026-11-22|M|SL|Gurgl
+2026-11-28|M|SG|Copper Mountain|x
+2026-11-29|M|GS|Copper Mountain
+2026-12-03|M|DH|Beaver Creek|x
+2026-12-04|M|DH|Beaver Creek
+2026-12-05|M|SG|Beaver Creek
+2026-12-06|M|GS|Beaver Creek
+2026-12-12|M|GS|Val d'Isère
+2026-12-13|M|SL|Val d'Isère
+2026-12-17|M|DH|Val Gardena (recupero Beaver Creek)
+2026-12-18|M|SG|Val Gardena
+2026-12-19|M|DH|Val Gardena
+2026-12-20|M|GS|Alta Badia
+2026-12-21|M|SL|Alta Badia
+2026-12-23|M|SL|Madonna di Campiglio
+2026-12-28|M|DH|Bormio
+2026-12-29|M|SG|Bormio
+2027-01-02|M|GS|Kranjska Gora
+2027-01-03|M|SL|Kranjska Gora
+2027-01-09|M|GS|Adelboden
+2027-01-10|M|SL|Adelboden
+2027-01-15|M|SG|Wengen
+2027-01-16|M|DH|Wengen
+2027-01-17|M|SL|Wengen
+2027-01-22|M|SG|Kitzbühel
+2027-01-23|M|DH|Kitzbühel
+2027-01-24|M|SL|Kitzbühel
+2027-01-26|M|GS|Schladming
+2027-01-27|M|SL|Schladming
+2027-01-30|M|SL|Chamonix
+2027-02-20|M|DH|Garmisch-Partenkirchen
+2027-02-21|M|SG|Garmisch-Partenkirchen
+2027-02-27|M|DH|Saalbach
+2027-02-28|M|SG|Saalbach
+2027-03-06|M|DH|Kvitfjell
+2027-03-07|M|SG|Kvitfjell
+2027-03-13|M|GS|Åre
+2027-03-14|M|SL|Åre
+2027-03-20|M|DH|Sun Valley · Finali
+2027-03-21|M|SG|Sun Valley · Finali
+2027-03-24|M|GS|Sun Valley · Finali
+2027-03-25|M|SL|Sun Valley · Finali
+2026-10-24|F|GS|Sölden
+2026-11-14|F|SL|Levi
+2026-11-21|F|SL|Gurgl
+2026-11-28|F|GS|Killington
+2026-11-29|F|SL|Killington
+2026-12-05|F|GS|Tremblant|x
+2026-12-06|F|GS|Tremblant|x
+2026-12-11|F|DH|Beaver Creek
+2026-12-12|F|DH|Beaver Creek
+2026-12-13|F|SG|Beaver Creek
+2026-12-18|F|SG|St. Moritz
+2026-12-19|F|SG|St. Moritz
+2026-12-20|F|GS|St. Moritz
+2026-12-22|F|SL|Courchevel
+2026-12-28|F|GS|Gosau
+2026-12-29|F|SL|Gosau
+2027-01-04|F|GS|Flachau
+2027-01-05|F|SL|Flachau
+2027-01-09|F|DH|Val di Fassa
+2027-01-10|F|SG|Val di Fassa
+2027-01-15|F|DH|Cortina d'Ampezzo
+2027-01-16|F|DH|Cortina d'Ampezzo
+2027-01-17|F|SG|Cortina d'Ampezzo
+2027-01-19|F|GS|Kronplatz
+2027-01-23|F|GS|Jasná
+2027-01-24|F|SL|Jasná
+2027-01-29|F|GS|Kranjska Gora
+2027-01-30|F|SL|Kranjska Gora
+2027-02-20|F|SG|Lenzerheide
+2027-02-21|F|SG|Lenzerheide
+2027-02-27|F|DH|Garmisch-Partenkirchen
+2027-02-28|F|DH|Garmisch-Partenkirchen
+2027-03-06|F|GS|Soldeu
+2027-03-07|F|SL|Soldeu
+2027-03-12|F|DH|Kvitfjell
+2027-03-13|F|SG|Kvitfjell
+2027-03-20|F|DH|Sun Valley · Finali
+2027-03-21|F|SG|Sun Valley · Finali
+2027-03-23|F|GS|Sun Valley · Finali
+2027-03-25|F|SL|Sun Valley · Finali
+2027-02-04|F|SG|Crans-Montana · Mondiali|w
+2027-02-05|M|SG|Crans-Montana · Mondiali|w
+2027-02-06|F|DH|Crans-Montana · Mondiali|w
+2027-02-07|M|DH|Crans-Montana · Mondiali|w
+2027-02-11|F|GS|Crans-Montana · Mondiali|w
+2027-02-12|M|GS|Crans-Montana · Mondiali|w
+2027-02-13|F|SL|Crans-Montana · Mondiali|w
+2027-02-14|M|SL|Crans-Montana · Mondiali|w`;
+const CLOSED_BEFORE='2026-12-14';
+const BUDGET=150, SQUAD=10, MAXSWAP=2;
+const DISC={DH:'Discesa',SG:'Super-G',GS:'Gigante',SL:'Slalom'};
+const GN={M:'Uomini',F:'Donne'};
+/* Nome|Nazione|Discipline|Prezzo */
+const RAW={M:`Marco Odermatt|SUI|DH SG GS|30
+Franjo von Allmen|SUI|DH SG|26
+Loïc Meillard|SUI|GS SL|24
+Lucas Pinheiro Braathen|BRA|GS SL|23
+Henrik Kristoffersen|NOR|GS SL|21
+Clément Noël|FRA|SL|20
+Atle Lie McGrath|NOR|GS SL|19
+Timon Haugan|NOR|GS SL|18
+Dominik Paris|ITA|DH SG|17
+Giovanni Franzoni|ITA|DH SG|17
+Marco Schwarz|AUT|SG GS SL|17
+Manuel Feller|AUT|GS SL|15
+Alex Vinatzer|ITA|GS SL|14
+Ryan Cochran-Siegle|USA|DH SG|14
+Vincent Kriechmayr|AUT|DH SG|14
+Daniel Yule|SUI|SL|14
+Raphael Haaser|AUT|SG GS|16
+Stefan Babinsky|AUT|DH SG|12
+Aleksander Aamodt Kilde|NOR|DH SG|12
+Alexis Pinturault|FRA|GS SL|12
+Cyprien Sarrazin|FRA|DH SG|13
+Ramon Zenhäusern|SUI|SL|13
+Stefan Rogentin|SUI|DH SG|12
+Linus Strasser|GER|SL|12
+Tanguy Nef|SUI|GS SL|11
+Alexis Monney|SUI|DH SG|11
+Filip Zubčić|CRO|GS|11
+Alexander Steen Olsen|NOR|GS SL|11
+James Crawford|CAN|DH SG|10
+Sebastian Foss-Solevaag|NOR|SL|10
+Kristoffer Jakobsen|SWE|SL|10
+Steven Amiez|FRA|SL|10
+Gino Caviezel|SUI|GS|10
+Tommaso Sala|ITA|SL|10
+Luca De Aliprandini|ITA|GS|10
+Mattia Casse|ITA|DH SG|9
+Florian Schieder|ITA|DH SG|9
+River Radamus|USA|GS|9
+Michael Matt|AUT|SL|9
+Thomas Tumler|SUI|GS|9
+Niels Hintermann|SUI|DH SG|9
+Daniel Hemetsberger|AUT|DH SG|9
+Eduard Hallberg|FIN|SL|9
+Žan Kranjec|SLO|GS|9
+Stefan Brennsteiner|AUT|GS|8
+Johannes Strolz|AUT|SL GS|8
+Victor Muffat-Jeandet|FRA|SL GS|8
+Nils Allègre|FRA|DH SG|8
+Marco Kohler|SUI|DH SG|8
+Justin Murisier|SUI|GS DH|8
+Bryce Bennett|USA|DH|8
+Sam Morse|USA|DH SG|8
+Fabio Gstrein|AUT|SL|7
+Patrick Feurstein|AUT|GS SL|7
+Simon Maurberger|ITA|GS|7
+Stefano Gross|ITA|SL|7
+Thibaut Favrot|FRA|GS|7
+Dave Ryding|GBR|SL|7
+Brodie Seger|CAN|DH SG|7
+Cameron Alexander|CAN|DH|7
+Jack Crawford|CAN|DH SG|7
+Guglielmo Bosca|ITA|DH SG|6
+Lukas Feurstein|AUT|GS|6
+Otmar Striedinger|AUT|DH|6
+Luca Aerni|SUI|SL|6
+Albert Popov|BUL|SL|6
+Stefan Hadalin|SLO|SL|6
+Miha Hrobat|SLO|SL SG|6
+Kyle Negomir|USA|DH|6
+Jared Goldberg|USA|SG|6
+Tommy Ford|USA|GS|6
+Matteo Franzoso|ITA|DH|5
+Benjamin Alliod|ITA|DH SG|5
+Alban Elezi Cannaferina|FRA|SL|5
+Luke Winters|USA|GS|5
+Marco Abbruzzese|ITA|SG|4
+Hannes Zingerle|ITA|GS|4
+Corrado Barbera|ITA|SL|4
+Pietro Zazzi|ITA|SG|4
+Giovanni Borsotti|ITA|SL|4
+Isaiah Nelson|USA|SL|4
+Fredrik Møller|NOR|DH SG|11
+Adrian Smiseth Sejersted|NOR|DH SG|9
+Jan Zabystřan|CZE|DH SG|9
+Eirik Hystad Solberg|NOR|SL GS|12
+Armand Marchant|BEL|SL|9
+Fabian Ax Swartz|SWE|SL GS|9
+Paco Rassat|FRA|SL|9
+Léo Anguenot|FRA|GS|8
+Samuel Kolega|CRO|SL|7
+Blaise Giezendanner|FRA|DH SG|8
+Simon Jocher|GER|DH SG|6
+Joshua Sturm|AUT|SL GS|7
+Hans Grahl-Madsen|NOR|GS SL|7
+Laurie Taylor|GBR|SL|6
+Lars Rösti|SUI|DH|7
+Lenz Hächler|SUI|GS DH|7
+Sam Maes|BEL|GS|6
+Stefan Eichberger|AUT|DH SG|6
+Matthieu Bailet|FRA|DH SG|5
+Vincent Wieser|AUT|DH SG|5
+Christof Innerhofer|ITA|DH SG|5
+Fabian Gratz|GER|GS|5
+Alexander Schmid|GER|GS|5
+Flavio Vitale|FRA|GS|5
+Oscar Andreas Sandvik|NOR|GS|5
+Filippo Della Vite|ITA|GS|5
+Tobias Kastlunger|ITA|SL GS|5
+Jett Seymour|USA|SL|5
+Dominik Raschner|AUT|SL|5
+Auguste Aulnette|FRA|SL GS|5
+Sam Alphand|FRA|DH SG|5
+Nils Alphand|FRA|DH SG|5
+Maxence Muzaton|FRA|DH SG|5
+Manuel Traninger|AUT|DH SG|5
+Riley Seger|CAN|DH SG|5
+Jeffrey Read|CAN|DH SG|5
+Erik Arvidsson|USA|DH SG|5
+Luis Vogt|GER|DH SG|5
+Martin Čater|SLO|DH SG|5
+Anton Grammel|GER|GS|4
+Jonas Stockinger|GER|GS|4
+Joan Verdú|AND|GS|4
+Ryder Sarchett|USA|GS|4
+William Hansson|SWE|GS|4
+Loevan Parand|FRA|GS|4
+Antoine Azzolin|FRA|SL|4
+Benjamin Ritchie|USA|SL|4
+Adrian Pertl|AUT|SL|4
+Billy Major|GBR|SL|4
+Romed Baumann|GER|SG DH|4
+Andreas Ploier|AUT|DH|4
+Raphaël Lessard|CAN|DH SG|4
+Alessio Miggiano|SUI|DH SG|4
+Nicolò Molteni|ITA|DH SG|4
+Max Perathoner|ITA|DH SG|4
+Nejc Naraločnik|SLO|DH|4
+Gaël Zulauf|SUI|DH SG|4
+Erik Read|CAN|GS|3
+Fadri Janutin|SUI|GS|3
+Bridger Gile|USA|GS|3
+Christian Borgnæs|DEN|GS|3
+Rasmus Bakkevig|NOR|GS|3
+Thomas Lardon|FRA|GS|3
+Noel Zwischenbrugger|AUT|GS|3
+Matthias Iten|SUI|SL|3
+Joel Lütolf|SUI|SL|3
+Jesper Pohjolainen|FIN|SL|3
+Lio Baraldi|FRA|GS|3
+Felix Rösle|GER|DH|3
+Felix Monsén|SWE|DH SG|3
+Charles Gamel Seigneur|FRA|DH|3
+Ken Caillot|FRA|DH|3
+Elian Lehto|FIN|DH SG|3
+Wiley Maple|USA|DH|3
+Sandro Manser|SUI|DH|3
+Freddy Carrick-Smith|GBR|GS|2
+Aleix Aubert Serracanta|ESP|GS|2
+Theodor Brækken|NOR|GS|2
+Simon Talacci|ITA|GS|2
+Patrick Kenney|USA|GS|2
+Miha Oserban|SLO|GS|2
+Giuliano Fux|SUI|GS|2
+Jakob Eisner|AUT|GS|2
+Juhan Luik|EST|DH|2`,
+F:`Mikaela Shiffrin|USA|SL GS SG|30
+Emma Aicher|GER|DH SG GS|26
+Camille Rast|SUI|GS SL|24
+Sofia Goggia|ITA|DH SG|22
+Lara Colturi|ALB|GS SL|20
+Alice Robinson|NZL|GS SG|20
+Federica Brignone|ITA|SG GS DH|18
+Lara Gut-Behrami|SUI|SG GS DH|18
+Julia Scheib|AUT|GS SG|16
+Sara Hector|SWE|GS|16
+Marta Bassino|ITA|GS SG|16
+Wendy Holdener|SUI|SL GS|16
+Petra Vlhová|SVK|SL GS|16
+Nina Ortlieb|AUT|DH SG|14
+Breezy Johnson|USA|DH SG|14
+Lena Dürr|GER|SL|13
+Katharina Liensberger|AUT|SL|11
+Stephanie Venier|AUT|DH SG|12
+Cornelia Hütter|AUT|DH SG|14
+Anna Swenn Larsson|SWE|SL|12
+Lindsey Vonn|USA|DH SG|10
+Corinne Suter|SUI|DH SG|11
+Mirjam Puchner|AUT|DH SG|11
+Kajsa Vickhoff Lie|NOR|DH SG|11
+Paula Moltzan|USA|GS SL|14
+Laura Pirovano|ITA|DH SG|11
+Ragnhild Mowinckel|NOR|DH SG GS|11
+Elena Curtoni|ITA|DH SG|10
+Thea Louise Stjernesund|NOR|SL|10
+Zrinka Ljutić|CRO|SL|10
+Michelle Gisin|SUI|SL GS|9
+Ricarda Haaser|AUT|SG GS|9
+Tamara Tippler|AUT|DH SG|9
+Priska Ming-Nufer|SUI|DH SG|9
+Kira Weidle-Winkelmann|GER|DH SG|9
+Estelle Alphand|SWE|GS SL|9
+Andreja Slokar|SLO|SL|9
+Valérie Grenier|CAN|GS|9
+Laurence St-Germain|CAN|SL|9
+Lauren Macuga|USA|SG DH|9
+AJ Hurt|USA|DH|9
+Katharina Truppe|AUT|SL|8
+Franziska Gritsch|AUT|SL GS|8
+Katharina Huber|AUT|SL|8
+Joana Hählen|SUI|DH SG|8
+Jasmine Flury|SUI|DH SG|8
+Jessica Hilzinger|GER|GS|8
+Leona Popović|CRO|GS SL|8
+Maria Therese Tviberg|NOR|GS|8
+Mina Fürst Holtmann|NOR|GS SL|8
+Clara Direz|FRA|GS SL|8
+Alice Merryweather|USA|DH SG|8
+Ramona Siebenhofer|AUT|SG|7
+Delia Durrer|SUI|SG|7
+Hilma Lövblom|SWE|GS|7
+Ana Bucik Jogan|SLO|GS|7
+Nina O'Brien|USA|GS|7
+Jacqueline Wiles|USA|SG|7
+Andrea Filser|GER|SL|7
+Cassidy Gray|CAN|DH|7
+Nicol Delago|ITA|DH SG|6
+Nadia Delago|ITA|DH SG|6
+Martina Peterlini|ITA|SL|6
+Aline Danioth|SUI|SL|6
+Malorie Blanc|SUI|GS|6
+Janine Schmitt|SUI|SG|6
+Magdalena Egger|AUT|SL|6
+Ariane Rädler|AUT|SG GS|6
+Nicole Schmidhofer|AUT|DH|6
+Elisabeth Kappaurer|AUT|SG|6
+Romane Miradoli|FRA|GS SL|6
+Laura Gauché|FRA|SG DH|6
+Ali Nullmeyer|CAN|SL|6
+Katie Hensien|USA|SG|6
+Roberta Melesi|ITA|SG|5
+Lara Della Mea|ITA|GS|5
+Asja Zenere|ITA|GS|5
+Beatrice Sola|ITA|GS|5
+Elena Stoffel|SUI|SL|5
+Vanessa Kasper|SUI|SL|5
+Stephanie Brunner|AUT|GS|5
+Camille Cerutti|FRA|SG|5
+Patrizia Dorsch|GER|SG|5
+Neja Dvornik|SLO|GS|5
+Meta Hrovat|SLO|GS SL|5
+Ilaria Ghisalberti|ITA|SG|4
+Alice Pazzaglia|ITA|SL|4
+Anita Gulli|ITA|SL|4
+Kristin Lysdahl|NOR|GS|4
+Isabella Wright|USA|DH SG|8
+Ester Ledecká|CZE|DH SG|12
+Hanna Aronsson Elfman|SWE|GS SL|9
+Marion Chevrier|FRA|SL|6
+Marie Lamure|FRA|SL|6
+Cornelia Öhlund|SWE|SL GS|6
+Marte Monsen|NOR|DH SG|6
+Nadine Fest|AUT|DH SG|6
+Stefanie Grob|SUI|SG DH GS|6
+Jana Fritz|GER|GS|6
+Sophie Mathiou|ITA|GS|6
+Britt Richardson|CAN|GS|6
+Maryna Gąsienica-Daniel|POL|GS|6
+Selina Egloff|SUI|SL|5
+Eliane Christen|SUI|SL|5
+Aline Höpli|SUI|SL|5
+Martina Dubovská|CZE|SL|5
+Dženifera Ģērmane|LAT|SL|5
+Caitlin McFarlane|FRA|SL|5
+Lisa Hörhager|AUT|SL|5
+Natalie Falch|AUT|SL GS|5
+Emilia Mondinelli|ITA|GS SL|5
+Dania Allenbach|SUI|GS|5
+Francesca Baruzzi Farriol|ARG|GS|5
+Keely Cashman|USA|SG DH|5
+Teresa Runggaldier|ITA|DH SG|5
+Anna Schilcher|AUT|DH SG|5
+Jasmina Suter|SUI|SG DH|5
+Lisa Grill|AUT|DH|5
+Liv Moritz|USA|SL|4
+Nika Tomšič|SLO|SL|4
+Amelia Smart|CAN|SL|4
+Marta Rossetti|ITA|SL GS|4
+Clarisse Brèche|FRA|SL|4
+Sue Piller|SUI|GS|4
+Madeleine Sylvester-Davik|NOR|GS|4
+Elisabeth Bocock|USA|GS|4
+Anna Trocker|ITA|GS|4
+Doriane Escané|FRA|GS|4
+Simone Wild|SUI|GS|4
+Fabiana Dorigo|GER|GS DH|4
+Sara Allemand|ITA|SG|4
+Elvedina Muzaferija|BIH|DH SG|4
+Carmen Spielberger|AUT|DH SG|4
+Allison Mollin|USA|DH SG|4
+Sara Thaler|ITA|DH|4
+Mary Bocock|USA|GS|3
+Sophie Nyberg|SWE|GS|3
+Charlotte Lingg|LIE|SL GS|3
+Katie Rowekamp|USA|GS|3
+Arianne Forget|CAN|GS|3
+Leonie Raich|AUT|GS|3
+Tatum Bieler|ITA|GS|3
+Justine Lamontagne|CAN|GS|3
+Giulia Valleriani|ITA|SL|3
+Chiara Pogneaux|FRA|SL|3
+Kjersti Moritz|USA|SL GS|3
+Logan Grosdidier|USA|GS|3
+Lisa Nyberg|SWE|GS|3
+Nicole Bégué|ARG|SG|3
+Stefanie Fleckenstein|CAN|DH SG|3
+Ania Monica Caill|ROU|DH SG|3
+Stephanie Jenal|SUI|DH SG|3
+Haley Cutler|USA|DH SG|3
+Garance Meyer|FRA|DH SG|3
+Emily Schöpf|AUT|DH SG|3
+Karen Smadja Clement|FRA|DH SG|3
+Sohui Gim|KOR|GS|2
+Shaienne Zehnder|SUI|GS|2
+Iria Medina Girones|AND|GS|2
+Elena Riederer|AUT|GS|2
+Sina Fausch|SUI|GS|2
+Valentina Rings-Wanner|AUT|GS|2
+Victoria Olivier|AUT|GS|2`};
+const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+const BASE=[];
+for(const g of ['M','F'])RAW[g].split('\n').forEach(l=>{const [n,c,d,p]=l.split('|');BASE.push({id:slug(n),n,c,g,d,p:+p})});
+let ATH=[],BY={},OVR={};
+function buildAth(){
+  const out=[];
+  BASE.forEach(a=>{const o=OVR[a.id]||{};out.push({...a,p:o.p!=null?+o.p:a.p,off:!!o.off,base:true})});
+  Object.entries(OVR).forEach(([id,o])=>{if(o.custom)out.push({id,n:o.n,c:o.c,g:o.g,d:o.d,p:+o.p,off:!!o.off,base:false})});
+  ATH=out;BY=Object.fromEntries(out.map(a=>[a.id,a]));
+}
+buildAth();
+const BASER=CAL.split('\n').map(l=>{const [date,g,d,name,fl]=l.split('|');
+  const x=fl==='x';return{id:g.toLowerCase()+'-'+date.replace(/-/g,'')+'-'+d.toLowerCase(),date,g,d,name,cancelled:x,w:fl==='w',closed:date<CLOSED_BEFORE||x,base:true}});
+function buildRaces(raw){
+  const m=new Map(BASER.map(r=>[r.id,{...r}]));
+  Object.entries(raw).forEach(([id,o])=>{
+    if(m.has(id))Object.assign(m.get(id),o);else m.set(id,{id,...o});
+  });
+  return [...m.values()].filter(r=>!r.deleted);
+}
+
+const AVC=['#0A5EB0','#C4162A','#12795A','#6B3FA0','#B35A00','#0B7285','#8A1C4B','#3B4A63','#4F7A00','#7A3E1D'];
+function avatar(a){
+  const t=a.n.split(/\s+/).filter(Boolean),ini=((t[0]||'')[0]||'')+((t.length>1?t[t.length-1]:'')[0]||'');
+  let h=0;for(const ch of a.c)h+=ch.charCodeAt(0);
+  return `<span class="av" style="background:${AVC[h%AVC.length]}" aria-hidden="true">${esc(ini.toUpperCase())}</span>`;
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
+const weekKey=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const inWindow=()=>{const w=new Date().getDay();return w===2||w===3};
+const dayName=()=>new Date().toLocaleDateString('it-IT',{weekday:'long'});
+const fmtD=s=>{const d=new Date(s+'T12:00:00');return{d:d.getDate(),m:d.toLocaleDateString('it-IT',{month:'short'}).replace('.','')}};
+
+const S={db:null,uid:null,admin:false,canWrite:null,teams:[],races:buildRaces({}),rraw:{},tl:false,rl:false,al:false,err:'',sample:null,imp:'',gf:'all',
+  name:'',dr:{M:{ids:[],cap:''},F:{ids:[],cap:''}},sg:'M',draftInit:false,saving:false,saved:'',
+  view:'squadra',f:{q:'',ds:[],nat:'all',sort:'price',off:false},openTeam:null,openRace:null,showAdd:false,showAth:false,pending:false};
+
+const logOf=(t,g)=>(t&&t[g])||[];
+const lastEntry=(t,g)=>{const l=logOf(t,g);return l.length?l[l.length-1]:null};
+const myTeam=()=>S.teams.find(t=>t.id===S.uid);
+function entryFor(team,g,date){let e=null;for(const x of logOf(team,g))if(x.from<=date)e=x;return e}
+function raceScore(order,ids,cap){let t=0;ids.forEach(id=>{const i=order.indexOf(id);if(i>-1&&i<PTS.length)t+=PTS[i]*(id===cap?2:1)});return t}
+function scoreTeam(team){
+  let total={M:0,F:0};const rows=[];
+  for(const r of S.races){if(!r.order)continue;const e=entryFor(team,r.g,r.date);const s=e?raceScore(r.order,e.ids,e.cap):0;total[r.g]+=s;rows.push({r,s,has:!!e})}
+  rows.sort((a,b)=>a.r.date<b.r.date?-1:1);return{M:total.M,F:total.F,total:total.M+total.F,rows};
+}
+const raceOrdered=()=>[...S.races].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
+
+/* regole cambi */
+function swapInfo(g){
+  const t=myTeam(),log=logOf(t,g).slice(),from=tomorrow();
+  if(log.length&&log[log.length-1].from===from)log.pop();
+  const prev=log.length?log[log.length-1]:null,wk=weekKey();
+  const used=log.filter(e=>e.wk===wk).reduce((s,e)=>s+(e.swaps||0),0);
+  const d=S.dr[g];
+  const need=prev?d.ids.filter(id=>!prev.ids.includes(id)).length:0;
+  return{prev,used,need,left:Math.max(0,MAXSWAP-used),wk,from};
+}
+function dstats(g){
+  const d=S.dr[g],ids=d.ids,sp=ids.reduce((s,id)=>s+(BY[id]?.p||0),0);
+  const w=swapInfo(g),msgs=[];
+  msgs.push([ids.length===SQUAD,`${ids.length} di ${SQUAD} atleti`]);
+  msgs.push([sp<=BUDGET,sp<=BUDGET?'Budget rispettato':`Sforato di ${sp-BUDGET} crediti`]);
+  msgs.push([!!d.cap&&ids.includes(d.cap),'Capitano scelto (punti doppi)']);
+  msgs.push([S.name.trim().length>=2,'Nome della squadra']);
+  let win=true;
+  if(w.prev){
+    const changedLineup=w.need>0||d.cap!==w.prev.cap;
+    if(changedLineup){
+      if(!inWindow()){win=false;msgs.push([false,`I cambi si fanno solo martedì e mercoledì (oggi è ${dayName()})`])}
+      else if(w.need+w.used>MAXSWAP){win=false;msgs.push([false,`Questa settimana puoi cambiare ancora ${w.left} atleti, ne stai cambiando ${w.need}`])}
+      else msgs.push([true,`Cambi: ${w.need} (ne restano ${MAXSWAP-w.used-w.need} questa settimana)`]);
+    }
+  }
+  const valid=msgs.every(x=>x[0]);
+  return{sp,msgs,valid,w,win};
+}
+function changed(g){
+  const t=myTeam(),e=lastEntry(t,g),d=S.dr[g];
+  if(!t||(t.name||'')!==S.name.trim()&&e)return true;
+  if(!e)return true;
+  return e.cap!==d.cap||[...e.ids].sort().join()!==[...d.ids].sort().join();
+}
+
+/* views */
+function renderNext(){
+  const up=raceOrdered().find(r=>!r.order&&!r.cancelled&&!r.closed&&r.date>=today());
+  const done=S.races.filter(r=>r.order).length;
+  S._nx=up?up.id:'';
+  let h='';
+  if(up){const x=fmtD(up.date);h+=`<span class="lab">Prossima gara</span><span><b>${esc(up.name)}</b> · ${x.d} ${x.m} · ${up.g==='F'?'donne':'uomini'} ${(DISC[up.d]||'').toLowerCase()}</span>`}
+  else h+='<span class="lab">Nessuna gara in programma</span>';
+  h+=`<span>${done} ${done===1?'gara conclusa':'gare concluse'}</span>`;
+  $('#next').innerHTML=h;
+}
+function topTen(g){return ATH.filter(a=>a.g===g&&!a.off).map(a=>a.p).sort((a,b)=>b-a).slice(0,SQUAD).reduce((s,x)=>s+x,0)}
+function viewSquadra(){
+  const g=S.sg,d=S.dr[g],st=dstats(g),over=st.sp>BUDGET,left=BUDGET-st.sp;
+  const t=myTeam(),e=lastEntry(t,g),ro=S.canWrite===false;
+  const slots=[];
+  for(let i=0;i<SQUAD;i++){
+    const id=d.ids[i],a=BY[id];
+    if(!a){slots.push(`<div class="slot empty"><span class="bib" style="opacity:.45">${i+1}</span><span>Posto libero</span><span></span></div>`);continue}
+    slots.push(`<div class="slot ${a.g==='F'?'f':''}">${avatar(a)}
+      <div><div class="nm">${esc(a.n)}${a.off?' <span class="tag">NON DISPONIBILE</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span>${a.p} crediti</div></div>
+      <div><button class="cap ${d.cap===id?'on':''}" data-act="cap" data-id="${id}" aria-pressed="${d.cap===id}" title="Capitano: punti doppi">C</button>
+      <button class="ghost" data-act="rm" data-id="${id}" aria-label="Togli ${esc(a.n)}">✕</button></div></div>`);
+  }
+  const nextWin=()=>{const w=new Date().getDay();return w===1?'domani, martedì':'martedì'};
+  const banner=!st.w.prev?`<div class="win open"><b>Prima formazione</b> Puoi salvarla in qualsiasi giorno, vale dalle gare di domani.</div>`
+    :inWindow()?`<div class="win open"><b>Cambi aperti oggi</b> Puoi sostituire ancora ${st.w.left} ${st.w.left===1?'atleta':'atleti'} questa settimana.</div>`
+    :`<div class="win closed"><b>Cambi chiusi</b> Si riaprono ${nextWin()}. Sostituzioni già fatte questa settimana: ${st.w.used} su ${MAXSWAP}.</div>`;
+  const sw=st.w.prev?`<p class="small muted" style="margin:8px 0 0">Regola dei cambi: massimo ${MAXSWAP} atleti a settimana per squadra, solo il martedì e il mercoledì.</p>`:`<p class="small muted" style="margin:8px 0 0">Dopo la prima formazione i cambi sono limitati a ${MAXSWAP} atleti a settimana, solo il martedì e il mercoledì.</p>`;
+  const sq=`<div class="card">
+    <div class="seg" role="group" aria-label="Squadra" style="margin-bottom:14px;width:max-content;max-width:100%">
+      ${['M','F'].map(x=>`<button data-act="sg" data-v="${x}" aria-pressed="${S.sg===x}">Squadra ${GN[x].toLowerCase()}</button>`).join('')}
+    </div>
+    <label class="f" for="tname">Nome squadra</label>
+    <input type="text" id="tname" maxlength="32" value="${esc(S.name)}" placeholder="Es. Slalom Gigante Gang" ${ro?'disabled':''}>
+    <div style="margin-top:14px" class="budget"><span class="sub" style="font-weight:600;text-transform:uppercase;letter-spacing:.08em">Budget ${GN[g].toLowerCase()}</span><span class="cr" style="${over?'color:var(--accent)':''}">${st.sp} / ${BUDGET} · ${left>=0?left+' liberi':'sforato'}</span></div>
+    <div class="meter ${over?'over':''}"><i style="width:${Math.min(100,st.sp/BUDGET*100)}%"></i></div>
+    ${banner}
+    <div class="slots">${slots.join('')}</div>
+    <ul class="msgs">${st.msgs.map(m=>`<li class="${m[0]?'ok':'bad'}">${m[0]?'✓':'•'} ${esc(m[1])}</li>`).join('')}</ul>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="pri" data-act="save" ${(!st.valid||!changed(g)||S.saving||ro)?'disabled':''}>${S.saving?'Salvo…':'Salva squadra '+GN[g].toLowerCase()}</button>
+      <span class="small muted">${S.saved?esc(S.saved):(e?`Formazione attiva dalle gare del ${fmtD(e.from).d} ${fmtD(e.from).m}.`:'Vale dalle gare di domani.')}</span>
+    </div>
+    ${sw}
+    ${ro?'<p class="small" style="color:var(--accent)">Con il tuo accesso puoi solo guardare. Chiedi di essere aggiunto come Contributore per giocare.</p>':''}
+    ${S.err?`<p class="small" style="color:var(--accent)">${esc(S.err)}</p>`:''}
+  </div>`;
+  const pop={};S.teams.forEach(t=>{const e=lastEntry(t,g);if(e)e.ids.forEach(id=>{pop[id]=(pop[id]||0)+1})});
+  const q=S.f.q.trim().toLowerCase();
+  let list=ATH.filter(a=>a.g===g&&(S.admin&&S.f.off?true:!a.off)&&(!S.f.ds.length||S.f.ds.some(x=>a.d.split(' ').includes(x)))&&(S.f.nat==='all'||a.c===S.f.nat)&&(!q||a.n.toLowerCase().includes(q)||a.c.toLowerCase()===q));
+  list.sort((a,b)=>S.f.sort==='price'?b.p-a.p||a.n.localeCompare(b.n):a.n.localeCompare(b.n));
+  const mk=`<div>
+    <h2>Mercato ${GN[g].toLowerCase()}</h2>
+    <p class="small muted" style="margin:-4px 0 10px">I 10 più cari costano ${topTen(g)} crediti, il budget è ${BUDGET}. Qualcuno tra i meno quotati serve per forza.</p>
+    <div class="filters">
+      <div class="chips" role="group" aria-label="Disciplina">${Object.entries(DISC).map(([k,v])=>`<button class="chip" data-act="ds" data-v="${k}" aria-pressed="${S.f.ds.includes(k)}">${v}</button>`).join('')}</div>
+    </div>
+    <div class="filters">
+      <input type="text" id="q" placeholder="Cerca nome o nazione (ITA)" value="${esc(S.f.q)}" aria-label="Cerca atleta">
+      <select id="fnat" aria-label="Nazione"><option value="all">Tutte le nazioni</option>${[...new Set(ATH.filter(a=>a.g===g&&!a.off).map(a=>a.c))].sort().map(c=>`<option ${S.f.nat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+      <select id="sort" aria-label="Ordina"><option value="price" ${S.f.sort==='price'?'selected':''}>Prezzo</option><option value="name" ${S.f.sort==='name'?'selected':''}>Nome</option></select>
+    </div>
+    <div class="list">${list.map(a=>{const inn=d.ids.includes(a.id);
+      const adm=S.admin?`<span class="adm"><input type="number" min="1" max="60" value="${a.p}" data-price="${a.id}" aria-label="Prezzo ${esc(a.n)}"><button class="ghost" data-act="off" data-id="${a.id}">${a.off?'Ripristina':(a.base?'Nascondi':'Elimina')}</button></span>`:'';
+      return `<div class="row" data-in="${inn?1:0}">${avatar(a)}<div style="min-width:0"><div class="nm">${esc(a.n)}${a.off?' <span class="tag">NASCOSTO</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span><span class="disc">${a.d.split(' ').map(x=>`<i>${x}</i>`).join('')}</span>${pop[a.id]?`<span class="pop">in ${pop[a.id]} ${pop[a.id]===1?'squadra':'squadre'}</span>`:''}</div>${adm}</div>
+      <span class="cr">${a.p}</span>
+      <button data-act="add" data-id="${a.id}" ${inn||a.off?'disabled':''}>${inn?'In squadra':'Aggiungi'}</button></div>`}).join('')||'<div class="notice">Nessun atleta trovato.</div>'}</div>
+    <p class="small muted">${list.length} atleti. Elenco e prezzi sono una selezione nostra, non l’elenco ufficiale FIS.</p>
+    ${S.admin?`<div style="margin-top:10px"><button data-act="toggleAth">${S.showAth?'Chiudi':'Aggiungi un atleta mancante'}</button> <label class="small muted"><input type="checkbox" id="foff" ${S.f.off?'checked':''}> mostra nascosti</label></div>
+    ${S.showAth?`<div class="card" style="margin-top:10px"><div class="form">
+      <div><label class="f" for="an">Nome</label><input type="text" id="an"></div>
+      <div><label class="f" for="ac">Nazione</label><input type="text" id="ac" maxlength="3" placeholder="ITA"></div>
+      <div><label class="f" for="ad">Discipline</label><select id="ad">${['DH SG','SG GS','GS SL','SL','GS','SG','DH','DH SG GS','SG GS SL'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+      <div><label class="f" for="ap">Prezzo</label><input type="number" id="ap" min="1" max="60" value="8" style="width:100%"></div>
+      <button class="pri" data-act="addAth">Aggiungi a ${GN[g].toLowerCase()}</button></div></div>`:''}`:''}
+  </div>`;
+  return `<div class="grid">${sq}${mk}</div>`;
+}
+function viewClassifica(){
+  if(!S.tl)return '<div class="notice">Carico le squadre…</div>';
+  if(!S.teams.length)return '<div class="notice">Nessuna squadra in lega. La prima squadra salvata apre la classifica: vai su “La mia squadra”.</div>';
+  const rows=S.teams.map(t=>({t,sc:scoreTeam(t)})).sort((a,b)=>b.sc.total-a.sc.total||(a.t.name||'').localeCompare(b.t.name||''));
+  let rank=0,prev=null;
+  return `<h2>Classifica della lega</h2><div class="lb">`+rows.map((x,i)=>{
+    if(x.sc.total!==prev){rank=i+1;prev=x.sc.total}
+    const open=S.openTeam===x.t.id;
+    let det='';
+    if(open){
+      const lines=['M','F'].map(g=>{const e=lastEntry(x.t,g);return `<div style="margin-bottom:8px"><b>${GN[g]}</b> · ${x.sc[g]} punti<div class="sub">${esc(e?e.ids.map(id=>(BY[id]?.n||id)+(id===e.cap?' (C)':'')).join(' · '):'Squadra non ancora composta')}</div></div>`}).join('');
+      det=`<div class="detail">${lines}`+
+      (x.sc.rows.length?`<table>${x.sc.rows.map(r=>`<tr><td><span class="tag ${r.r.g==='F'?'f':'m'}">${r.r.g}</span>${esc(r.r.name)} <span class="muted">· ${fmtD(r.r.date).d} ${fmtD(r.r.date).m}</span></td><td>${r.has?r.s:'—'}</td></tr>`).join('')}</table>`:'<span class="muted">Ancora nessuna gara conclusa.</span>')+`</div>`;
+    }
+    return `<div><button class="team ${x.t.id===S.uid?'me':''}" data-act="openTeam" data-id="${esc(x.t.id)}" aria-expanded="${open}">
+      <span class="bib">${rank}</span><span style="min-width:0"><span class="nm">${esc(x.t.name||'Senza nome')}</span><br><span class="sub">Uomini ${x.sc.M} · Donne ${x.sc.F}</span></span>
+      <span class="pts">${x.sc.total}<small>punti</small></span></button>${det}</div>`}).join('')+`</div>`;
+}
+function raceCard(r){
+  const x=fmtD(r.date),done=!!r.order;
+  let res='';
+  if(done)res=r.order.slice(0,3).map((id,i)=>id?`${i+1}. ${esc(BY[id]?.n||id)}`:'').filter(Boolean).join(' · ');
+  const open=S.openRace===r.id;
+  let note='';
+  if(r.cancelled)note=' · annullata';
+  else if(done)note=(res?' · '+res:'')+(r.auto?' · importata, da verificare'+(r.unm&&r.unm.length?' (non riconosciuti: '+esc(r.unm.slice(0,6).join(', '))+(r.unm.length>6?'…':'')+')':''):'');
+  else if(r.closed)note=' · prima dell’inizio del gioco';
+  else if(r.date<today())note=' · risultati da inserire';
+  const canEdit=S.admin&&!r.cancelled&&(!r.closed||done);
+  let h=`<div class="race" ${r.cancelled?'style="opacity:.55"':''}><div class="date">${x.d}<small>${x.m}</small></div>
+    <div style="min-width:0"><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${r.w?'<span class="tag">MONDIALI</span>':''}${r.id===S._nx?'<span class="tag nx">PROSSIMA</span>':''}${esc(r.name)}</div>
+    <div class="sub">${esc(DISC[r.d]||r.d)}${note}</div></div>
+    <div>${canEdit?`<button data-act="editRace" data-id="${r.id}">${done?'Modifica':'Risultati'}</button>`:''}${S.admin&&!r.cancelled?`<button class="ghost" data-act="delRace" data-id="${r.id}" aria-label="Elimina gara">✕</button>`:''}</div></div>`;
+  if(open&&canEdit){
+    const opts=ATH.filter(a=>a.g===r.g).sort((a,b)=>a.n.localeCompare(b.n));
+    h+=`<div class="editor"><div class="sub">Scegli chi è arrivato nelle prime ${PTS.length} posizioni (punti FIS: 100, 80, 60… fino a 1). “Altro” per atleti fuori lista.</div>
+    ${S.sample?`<div style="margin:10px 0"><button data-act="import" data-id="${r.id}">Importa risultati dal web</button> <span class="small muted" id="impmsg">${esc(S.imp)}</span></div>`:''}
+    <div class="pos">`+
+    PTS.map((p,i)=>`<div><b>${i+1}</b><select data-pos="${i}" aria-label="Posizione ${i+1}"><option value="">Altro</option>${opts.map(a=>`<option value="${a.id}" ${r.order&&r.order[i]===a.id?'selected':''}>${esc(a.n)}</option>`).join('')}</select></div>`).join('')+
+    `</div><button class="pri" data-act="saveRes" data-id="${r.id}">Salva risultati</button> <button data-act="editRace" data-id="${r.id}">Chiudi</button> <span class="small" id="reserr" style="color:var(--accent)"></span></div>`;
+  }
+  return h;
+}
+function viewGare(){
+  const all=raceOrdered().filter(r=>S.gf==='all'||r.g===S.gf);
+  const isDone=r=>r.order||r.cancelled||r.closed;
+  const up=all.filter(r=>!isDone(r)),dn=all.filter(isDone).reverse();
+  let h=`<div class="filters" style="align-items:center"><div class="seg" role="group" aria-label="Filtro">${[['all','Tutte'],['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="gf" data-v="${v}" aria-pressed="${S.gf===v}">${l}</button>`).join('')}</div>
+    <span class="small muted">${all.filter(r=>!r.cancelled).length} gare in calendario${S.gf==='all'?', mondiali di Crans-Montana compresi (solo gare individuali)':''}</span></div>`;
+  if(S.admin){
+    const pend=pendingRaces().length;
+    h+=`<div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button data-act="toggleAdd">${S.showAdd?'Chiudi':'Aggiungi una gara'}</button>${S.sample&&pend?`<button class="pri" data-act="importAll">Importa i risultati di ${pend} ${pend===1?'gara':'gare'}</button>`:''}<span class="small muted" id="bulkmsg"></span></div>`;
+    if(S.showAdd)h+=`<div class="card" style="margin-bottom:16px"><div class="form">
+      <div><label class="f" for="rn">Nome</label><input type="text" id="rn" placeholder="Es. Kitzbühel"></div>
+      <div><label class="f" for="rd">Data</label><input type="date" id="rd"></div>
+      <div><label class="f" for="rg">Genere</label><select id="rg"><option value="M">Uomini</option><option value="F">Donne</option></select></div>
+      <div><label class="f" for="rs">Disciplina</label><select id="rs">${Object.entries(DISC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+      <button class="pri" data-act="addRace">Aggiungi</button></div></div>`;
+  }
+  h+=`<h2>Da correre</h2><div class="races">${up.map(raceCard).join('')||'<div class="notice">Nessuna gara in programma.</div>'}</div>`;
+  h+=`<h2 style="margin-top:26px">Concluse</h2><div class="races">${dn.map(raceCard).join('')||'<div class="notice">Nessun risultato inserito.</div>'}</div>`;
+  h+='<p class="small muted">Calendario FIS 2026-27 incrociato da più fonti. Le gare già disputate prima dell’inizio del gioco non danno punti. Il calendario può cambiare per neve e meteo: l’organizzatore della lega può correggerlo.</p>';
+  return h;
+}
+function viewRegole(){
+  const row=(t,b)=>`<section class="rsec"><h3>${t}</h3><div>${b}</div></section>`;
+  return `<div class="rules"><h2>Regolamento</h2>
+  <p class="lead2">Fanta Sci è un gioco fantasy basato sui risultati reali della Coppa del Mondo di sci alpino FIS 2026-27. Ogni partecipante gestisce una squadra maschile e una femminile. Il regolamento è identico per tutta la lega.</p>
+  <div class="facts">
+    <div class="fact"><b>${SQUAD}</b><span>atleti per squadra</span></div>
+    <div class="fact"><b>${BUDGET}</b><span>crediti per squadra</span></div>
+    <div class="fact"><b>×2</b><span>punti del capitano</span></div>
+    <div class="fact"><b>${MAXSWAP}</b><span>cambi a settimana</span></div>
+  </div>
+  ${row('1. Squadre','<p>Ogni partecipante gestisce due squadre indipendenti, una maschile e una femminile, composte da '+SQUAD+' atleti ciascuna. Le due squadre hanno un unico nome. Ogni squadra può includere soltanto atleti del proprio sesso. Lo stesso atleta può far parte delle squadre di più partecipanti.</p>')}
+  ${row('2. Budget','<p>Ogni squadra dispone di '+BUDGET+' crediti. La somma dei prezzi dei '+SQUAD+' atleti non può superare il budget. I prezzi sono stabiliti dall’organizzatore in base al valore atteso di ciascun atleta e sono calibrati in modo che i '+SQUAD+' atleti più costosi non rientrino mai nel budget: ai campioni vanno affiancati atleti meno quotati.</p><p>Una variazione di prezzo vale per le formazioni salvate dopo la modifica e non altera quelle già in vigore.</p>')}
+  ${row('3. Capitano','<p>In ogni squadra va indicato un capitano, scelto tra i '+SQUAD+' atleti. I punti del capitano sono raddoppiati. Una squadra senza capitano non può essere salvata.</p>')}
+  ${row('4. Punteggio','<p>In ogni gara ricevono punti i primi 30 classificati, secondo la scala della Coppa del Mondo FIS:</p><div class="scale">'+PTS.map((p,i)=>`<span><b>${i+1}°</b>${p}</span>`).join('')+'</div><p>Ogni gara assegna alla squadra la somma dei punti dei propri atleti, con il capitano contato due volte. Gli atleti non classificati, squalificati, ritirati o non partiti ottengono zero punti. Le gare maschili valgono per la squadra maschile, quelle femminili per la squadra femminile. Il punteggio del partecipante è la somma delle due squadre.</p>')}
+  ${row('5. Gare valide','<p>Sono valide tutte le gare individuali di Coppa del Mondo (discesa, super-G, gigante e slalom), comprese le finali di Sun Valley, e le gare individuali dei Campionati del Mondo di Crans-Montana. Le gare a squadre (parallelo e combinata a squadre) sono escluse.</p><p>Ai Mondiali la FIS non assegna punti di Coppa del Mondo: in questo gioco si applica la stessa scala della Coppa. Una gara annullata non assegna punti. Se viene recuperata in un’altra data, vale alla data del recupero. Una gara conta solo se è disputata a partire dal giorno in cui la formazione è in vigore.</p>')}
+  ${row('6. Formazione e cambi','<ul><li><b>Prima formazione.</b> Ogni squadra può essere composta in qualsiasi giorno. Vale dalle gare del giorno successivo al salvataggio.</li><li><b>Modifiche.</b> Dopo la prima formazione si possono modificare solo il martedì e il mercoledì (ora locale), per un massimo di '+MAXSWAP+' atleti sostituiti a settimana per squadra. La settimana va dal lunedì alla domenica.</li><li><b>Conteggio.</b> Si contano gli atleti diversi rispetto alla formazione precedente. Salvare più volte nella stessa giornata non consuma altri cambi. Cambiare il capitano è consentito negli stessi giorni e non conta come sostituzione.</li><li><b>Decorrenza.</b> Una modifica salvata vale dalle gare del giorno successivo. Le gare dello stesso giorno restano con la formazione precedente.</li><li><b>Atleti non disponibili.</b> Un atleta infortunato o ritirato resta in squadra e porta zero punti finché non viene sostituito, secondo le regole dei cambi.</li></ul>')}
+  ${row('7. Risultati e classifica','<p>I risultati vengono inseriti dall’organizzatore della lega a partire dalle classifiche ufficiali FIS. Possono essere importati con una ricerca web: le gare importate così sono segnalate come da verificare finché l’organizzatore non le conferma. Atleti con lo stesso punteggio occupano la stessa posizione in classifica.</p>')}
+  ${row('8. Disposizioni generali','<p>L’elenco degli atleti e i prezzi sono una selezione dell’organizzatore e non l’elenco ufficiale FIS: l’organizzatore può aggiungere atleti, modificarne il prezzo o nasconderli. Il calendario può cambiare per neve e meteo. Le decisioni dell’organizzatore sono definitive.</p>')}
+  </div>`;
+}
+function render(){
+  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===S.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  renderNext();
+  const m=$('#main');
+  if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
+  m.innerHTML=S.view==='classifica'?viewClassifica():S.view==='gare'?viewGare():S.view==='regole'?viewRegole():viewSquadra();
+}
+function safeRender(){
+  const ae=document.activeElement;
+  if(ae&&ae!==document.body&&(ae.tagName==='INPUT'||ae.tagName==='SELECT')&&$('#main').contains(ae)){S.pending=true;return}
+  render();
+}
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(S.pending&&!(document.activeElement&&['INPUT','SELECT'].includes(document.activeElement.tagName))){S.pending=false;render()}},0)});
+function route(){
+  const h=(location.hash||'#squadra').slice(1);
+  S.view=['squadra','classifica','gare','regole'].includes(h)?h:'squadra';render();
+}
+window.addEventListener('hashchange',route);
+
+function initDraft(){
+  if(S.draftInit||!S.tl)return;S.draftInit=true;
+  const t=myTeam();if(!t)return;
+  S.name=t.name||'';
+  ['M','F'].forEach(g=>{const e=lastEntry(t,g);if(e)S.dr[g]={ids:[...e.ids],cap:e.cap||''}});
+}
+
+async function save(){
+  const g=S.sg;if(S.saving)return;const st=dstats(g);if(!st.valid)return;
+  S.saving=true;S.err='';render();
+  try{
+    const t=myTeam(),d=S.dr[g],w=st.w;
+    const log=logOf(t,g).slice();
+    if(log.length&&log[log.length-1].from===w.from)log.pop();
+    log.push({from:w.from,wk:w.wk,swaps:w.need,ids:[...d.ids],cap:d.cap});
+    const doc={name:S.name.trim(),M:logOf(t,'M'),F:logOf(t,'F')};
+    doc[g]=log;
+    await S.db.doc('teams/'+S.uid).set(doc);
+    S.saved='Squadra salvata.';
+  }catch(e){S.err=e&&e.code==='invalid_argument'?'Non hai il permesso di salvare. Serve l’accesso come Contributore.':'Salvataggio non riuscito. Riprova tra poco.';if(e&&e.code==='invalid_argument')S.canWrite=false}
+  S.saving=false;render();
+}
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id,d=S.dr[S.sg];
+  if(a==='add'){if(d.ids.length<SQUAD&&!d.ids.includes(id)){d.ids.push(id);S.saved=''}render()}
+  else if(a==='rm'){d.ids=d.ids.filter(x=>x!==id);if(d.cap===id)d.cap='';S.saved='';render()}
+  else if(a==='cap'){d.cap=d.cap===id?'':id;S.saved='';render()}
+  else if(a==='sg'){S.sg=b.dataset.v;S.saved='';S.err='';S.f.q='';S.f.nat='all';render()}
+  else if(a==='save')save();
+  else if(a==='openTeam'){S.openTeam=S.openTeam===id?null:id;render()}
+  else if(a==='toggleAdd'){S.showAdd=!S.showAdd;render()}
+  else if(a==='toggleAth'){S.showAth=!S.showAth;render()}
+  else if(a==='editRace'){S.openRace=S.openRace===id?null:id;render()}
+  else if(a==='gf'){S.gf=b.dataset.v;render()}
+  else if(a==='ds'){const v=b.dataset.v;S.f.ds=S.f.ds.includes(v)?S.f.ds.filter(x=>x!==v):[...S.f.ds,v];render()}
+  else if(a==='addRace'){
+    const name=$('#rn').value.trim(),date=$('#rd').value;if(!name||!date)return;
+    try{await S.db.collection('races').add({name,date,g:$('#rg').value,d:$('#rs').value});S.showAdd=false}catch(e){}
+    render();
+  }
+  else if(a==='delRace'){
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Elimina?';return}
+    const r=S.races.find(x=>x.id===id);
+    try{if(r&&r.base)await S.db.doc('races/'+id).set({...(S.rraw[id]||{}),deleted:true});else await S.db.doc('races/'+id).delete()}catch(e){}
+  }
+  else if(a==='saveRes'){
+    const sel=[...document.querySelectorAll('select[data-pos]')].map(s=>s.value);
+    const used=sel.filter(Boolean);
+    if(new Set(used).size!==used.length){$('#reserr').textContent='Un atleta compare due volte.';return}
+    try{await S.db.doc('races/'+id).set({...(S.rraw[id]||{}),order:sel,auto:false});S.openRace=null;S.imp=''}catch(e){$('#reserr').textContent='Salvataggio non riuscito.';return}
+    render();
+  }
+  else if(a==='import')importRes(id,b);
+  else if(a==='importAll')importAll(b);
+  else if(a==='off'){
+    const at=BY[id];if(!at)return;
+    try{
+      if(!at.base&&!at.off){await S.db.doc('athletes/'+id).delete()}
+      else await S.db.doc('athletes/'+id).set({...(OVR[id]||{}),off:!at.off});
+    }catch(e){}
+  }
+  else if(a==='addAth'){
+    const n=$('#an').value.trim(),c=$('#ac').value.trim().toUpperCase(),p=+$('#ap').value;
+    if(n.length<2||c.length<2||!(p>0))return;
+    let id=slug(n);if(!id)return;if(BY[id])id+=S.sg.toLowerCase();
+    try{await S.db.doc('athletes/'+id).set({custom:true,n,c,g:S.sg,d:$('#ad').value,p});S.showAth=false}catch(e){}
+    render();
+  }
+});
+document.addEventListener('input',ev=>{
+  const id=ev.target.id;
+  if(id==='tname'){S.name=ev.target.value;S.saved='';const st=dstats(S.sg);const btn=document.querySelector('[data-act=save]');if(btn)btn.disabled=!st.valid||!changed(S.sg)||S.saving||S.canWrite===false;
+    const li=document.querySelectorAll('.msgs li');if(li[3]){const ok=S.name.trim().length>=2;li[3].className=ok?'ok':'bad';li[3].textContent=(ok?'✓ ':'• ')+'Nome della squadra'}}
+  else if(id==='q'){S.f.q=ev.target.value;const pos=ev.target.selectionStart;S.pending=false;render();const q=$('#q');if(q){q.focus();q.setSelectionRange(pos,pos)}}
+});
+document.addEventListener('change',async ev=>{
+  const t=ev.target;
+  if(t.id==='sort'){S.f.sort=t.value;render()}
+  else if(t.id==='fnat'){S.f.nat=t.value;render()}
+  else if(t.id==='foff'){S.f.off=t.checked;render()}
+  else if(t.dataset&&t.dataset.price){
+    const id=t.dataset.price,p=Math.round(+t.value);if(!(p>0&&p<=60))return;
+    try{await S.db.doc('athletes/'+id).set({...(OVR[id]||{}),p})}catch(e){}
+  }
+});
+
+
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s-]/g,' ').split(/[\s-]+/).filter(Boolean);
+function matchAth(name,g){
+  const t=new Set(norm(name));if(t.size<2)return '';
+  let best='';
+  for(const a of ATH){if(a.g!==g)continue;
+    const u=norm(a.n),k=u.filter(x=>t.has(x)).length;
+    if(k===u.length&&k===t.size)return a.id;
+    if(k>=2&&(k===u.length||k===t.size)&&!best)best=a.id;
+  }
+  return best;
+}
+async function fetchOrder(r){
+  const prompt=`Search the web for the official FIS results of the ${r.w?'FIS Alpine World Ski Championships 2027':'Audi FIS Alpine Ski World Cup'} ${r.g==='F'?'women':'men'} ${({DH:'downhill',SG:'super-G',GS:'giant slalom',SL:'slalom'})[r.d]} race in ${r.name} on ${r.date}. Use fis-ski.com or a reliable results source. Reply with only a JSON array of the athletes in finishing order, first place first, up to 30 entries, each written as "First Last" in the spelling of the official results. If the race has not been run, or results are not available, reply with an empty array []. Do not guess.`;
+  const names=await S.sample.json(prompt,{webSearch:true,modelTier:'default'});
+  if(!Array.isArray(names)||!names.length)return null;
+  const seen=new Set(),order=[],unm=[];
+  for(let i=0;i<PTS.length;i++){
+    const nm=names[i];let v='';
+    if(typeof nm==='string'){v=matchAth(nm,r.g);if(v&&seen.has(v))v='';if(!v&&nm.trim())unm.push(nm.trim().slice(0,60))}
+    if(v)seen.add(v);order.push(v);
+  }
+  return{order,unm,n:Math.min(names.length,PTS.length)};
+}
+async function importRes(id,btn){
+  const r=S.races.find(x=>x.id===id);if(!r||!S.sample)return;
+  const msg=document.getElementById('impmsg');
+  btn.disabled=true;S.imp='Cerco i risultati…';if(msg)msg.textContent=S.imp;
+  try{
+    const o=await fetchOrder(r);
+    if(!o){S.imp='Risultati non trovati. Inseriscili a mano.'}
+    else{
+      const sels=[...document.querySelectorAll('select[data-pos]')];
+      sels.forEach((sel,i)=>{sel.value=o.order[i]||''});
+      const ok=o.order.filter(Boolean).length;
+      S.imp=`Importati ${o.n} nomi, ${ok} nella lista del gioco. Controlla e premi Salva.`;
+    }
+  }catch(e){
+    S.imp=e&&e.code==='not_granted'?'Permesso negato.':e&&e.code==='rate_limited'?'Troppe richieste, riprova tra poco.':'Importazione non riuscita. Inserisci i risultati a mano.';
+  }
+  const m2=document.getElementById('impmsg');if(m2)m2.textContent=S.imp;btn.disabled=false;
+}
+function minFrom(){let m='';S.teams.forEach(t=>['M','F'].forEach(g=>logOf(t,g).forEach(e=>{if(!m||e.from<m)m=e.from})));return m}
+function pendingRaces(){const m=minFrom();if(!m)return [];return raceOrdered().filter(r=>!r.order&&!r.cancelled&&!r.closed&&r.date<today()&&r.date>=m)}
+let bulk=false;
+async function importAll(btn){
+  if(bulk||!S.sample)return;bulk=true;btn.disabled=true;
+  const todo=pendingRaces();
+  let done=0,miss=0;
+  const out=document.getElementById('bulkmsg');
+  for(const r of todo){
+    if(out)out.textContent=`Importo ${done+miss+1} di ${todo.length}: ${r.name}…`;
+    try{
+      const o=await fetchOrder(r);
+      if(!o||o.order.filter(Boolean).length===0){miss++;continue}
+      await S.db.doc('races/'+r.id).set({...(S.rraw[r.id]||{}),order:o.order,auto:true,unm:o.unm.slice(0,30)});
+      done++;
+    }catch(e){miss++;if(e&&(e.code==='not_granted'||e.code==='rate_limited'))break}
+  }
+  bulk=false;
+  const o2=document.getElementById('bulkmsg');
+  const t=`Importate ${done} gare${miss?`, ${miss} non trovate o non riuscite`:''}. Controlla quelle segnate “da verificare”.`;
+  if(o2)o2.textContent=t;
+  render();const o3=document.getElementById('bulkmsg');if(o3)o3.textContent=t;
+}
+
+async function boot(){
+  route();
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!db||!user){render();return}
+  try{const sm=await claude.use('sample');if(sm&&sm.limits){const l=await sm.limits().catch(()=>null);if(l&&l.webSearch)S.sample=sm}}catch(e){}
+  S.db=db;S.uid=await user.id();S.admin=await user.canEdit();S.canWrite=await user.can('data.write');
+  if(!S.uid){S.db=null;render();return}
+  const fail=()=>{S.err='Non riesco a raggiungere i dati della lega.';render()};
+  db.collection('teams').onSnapshot(s=>{S.teams=s.docs.map(d=>({id:d.id,...d.data()}));S.tl=true;initDraft();safeRender()},fail);
+  db.collection('races').onSnapshot(s=>{S.rraw={};s.docs.forEach(d=>S.rraw[d.id]=d.data());S.races=buildRaces(S.rraw);S.rl=true;safeRender()},fail);
+  db.collection('athletes').onSnapshot(s=>{OVR={};s.docs.forEach(d=>OVR[d.id]=d.data());buildAth();S.al=true;safeRender()},fail);
+  render();
+}
+boot().catch(()=>render());
+})();
+</script>
