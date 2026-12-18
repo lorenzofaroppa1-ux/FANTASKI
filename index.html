@@ -148,6 +148,15 @@ table{width:100%;border-collapse:collapse}
 .win.closed{border-left-color:var(--accent)}
 .pop{font-size:12px;color:var(--muted);margin-left:8px}
 .tag.nx{background:var(--accent);color:var(--on-accent)}
+
+.rlink{all:unset;cursor:pointer;display:inline;color:inherit}.rlink:hover,.rlink:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(3,10,28,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.mbox{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:3px;width:100%;max-width:560px;padding:14px 16px}
+.mhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.rtab{font-size:14px}.rtab th{text-align:left;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
+.rtab td{padding:6px;border-bottom:1px solid var(--line)}.rtab td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.rtab td:last-child,.rtab th:last-child{text-align:right;font-family:var(--mono);font-weight:700}
+.rtab tr.mine{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 </style>
 
 <div class="hero">
@@ -714,7 +723,7 @@ const dayName=()=>new Date().toLocaleDateString('it-IT',{weekday:'long'});
 const fmtD=s=>{const d=new Date(s+'T12:00:00');return{d:d.getDate(),m:d.toLocaleDateString('it-IT',{month:'short'}).replace('.','')}};
 
 const S={db:null,uid:null,admin:false,canWrite:null,teams:[],races:buildRaces({}),rraw:{},tl:false,rl:false,al:false,err:'',sample:null,imp:'',gf:'all',
-  nm:{M:'',F:''},gd:'all',lg:'M',_nx:[],dr:{M:{ids:[],cap:''},F:{ids:[],cap:''}},sg:'M',draftInit:false,saving:false,saved:'',
+  nm:{M:'',F:''},gd:'all',lg:'M',vr:null,_nx:[],dr:{M:{ids:[],cap:''},F:{ids:[],cap:''}},sg:'M',draftInit:false,saving:false,saved:'',
   view:'squadra',f:{q:'',ds:[],nat:'all',sort:'price',off:false},openTeam:null,openRace:null,showAdd:false,showAth:false,pending:false};
 
 const logOf=(t,g)=>(t&&t[g])||[];
@@ -881,7 +890,7 @@ function viewClassifica(){
       const lines=(T?['M','F']:[g]).map(k=>{const e=lastEntry(x.t,k);return `<div style="margin-bottom:8px"><b>${GN[k]}</b>${T&&tn(x.t,k)?' · '+esc(tn(x.t,k)):''} · ${x.sc[k]} punti<div class="sub">${esc(e?e.ids.map(id=>(BY[id]?.n||id)+(id===e.cap?' (C)':'')).join(' · '):'Squadra non ancora composta')}</div></div>`}).join('');
       const rr=x.sc.rows.filter(r=>T||r.r.g===g);
       det=`<div class="detail">${lines}`+
-      (rr.length?`<table>${rr.map(r=>`<tr><td><span class="tag ${r.r.g==='F'?'f':'m'}">${r.r.g}</span>${esc(r.r.name)} <span class="muted">· ${fmtD(r.r.date).d} ${fmtD(r.r.date).m}</span></td><td>${r.has?r.s:'—'}</td></tr>`).join('')}</table>`:'<span class="muted">Ancora nessuna gara conclusa.</span>')+`</div>`;
+      (rr.length?`<table>${rr.map(r=>`<tr><td><button class="rlink" data-act="showRace" data-id="${esc(r.r.id)}"><span class="tag ${r.r.g==='F'?'f':'m'}">${r.r.g}</span>${esc(r.r.name)} <span class="muted">· ${esc(DISC[r.r.d]||r.r.d)} · ${fmtD(r.r.date).d} ${fmtD(r.r.date).m}</span></button></td><td>${r.has?r.s:'—'}</td></tr>`).join('')}</table>`:'<span class="muted">Ancora nessuna gara conclusa.</span>')+`</div>`;
     }
     const sub=T?`Uomini ${x.sc.M} · Donne ${x.sc.F}`:`${x.sc.rows.filter(r=>r.r.g===g).length} gare disputate`;
     return `<div><button class="team ${x.t.id===S.uid?'me':''}" data-act="openTeam" data-id="${esc(key)}" aria-expanded="${open}">
@@ -902,7 +911,7 @@ function raceCard(r){
   let h=`<div class="race" ${r.cancelled?'style="opacity:.55"':''}><div class="date">${x.d}<small>${x.m}</small></div>
     <div style="min-width:0"><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${r.w?'<span class="tag">MONDIALI</span>':''}${(S._nx||[]).includes(r.id)?'<span class="tag nx">PROSSIMA</span>':''}${esc(r.name)}</div>
     <div class="sub">${esc(DISC[r.d]||r.d)}${note}</div></div>
-    <div>${canEdit?`<button data-act="editRace" data-id="${r.id}">${done?'Modifica':'Risultati'}</button>`:''}${S.admin&&!r.cancelled?`<button class="ghost" data-act="delRace" data-id="${r.id}" aria-label="Elimina gara">✕</button>`:''}</div></div>`;
+    <div>${done?`<button class="ghost" data-act="showRace" data-id="${r.id}">Classifica</button>`:''}${canEdit?`<button data-act="editRace" data-id="${r.id}">${done?'Modifica':'Risultati'}</button>`:''}${S.admin&&!r.cancelled?`<button class="ghost" data-act="delRace" data-id="${r.id}" aria-label="Elimina gara">✕</button>`:''}</div></div>`;
   if(open&&canEdit){
     const opts=ATH.filter(a=>a.g===r.g).sort((a,b)=>a.n.localeCompare(b.n));
     h+=`<div class="editor"><div class="sub">Scegli chi è arrivato nelle prime ${PTS.length} posizioni (punti FIS: 100, 80, 60… fino a 1). “Altro” per atleti fuori lista.</div>
@@ -958,12 +967,24 @@ function viewRegole(){
   ${row('8. Disposizioni generali','<p>L’elenco degli atleti e i prezzi sono una selezione dell’organizzatore e non l’elenco ufficiale FIS: l’organizzatore può aggiungere atleti, modificarne il prezzo o nasconderli. Il calendario può cambiare per neve e meteo. Le decisioni dell’organizzatore sono definitive.</p>')}
   </div>`;
 }
+function raceModal(){
+  const r=S.vr&&S.races.find(x=>x.id===S.vr);if(!r||!r.order)return '';
+  const x=fmtD(r.date),mine=myTeam(),e=mine?entryFor(mine,r.g,r.date):null;
+  const rows=r.order.map((id,i)=>{
+    const a=id?BY[id]:null,inSq=!!(e&&id&&e.ids.includes(id)),cap=!!(e&&id===e.cap);
+    return `<tr class="${inSq?'mine':''}"><td>${i+1}°</td><td>${a?esc(a.n):'<span class="muted">Altro atleta</span>'}${inSq?` <span class="tag">${cap?'TUO CAPITANO ×2':'TUA SQUADRA'}</span>`:''}</td><td>${a?esc(a.c):''}</td><td>${PTS[i]}</td></tr>`}).join('');
+  return `<div class="modal" role="dialog" aria-modal="true" aria-label="Classifica della gara"><div class="mbox">
+    <div class="mhead"><div><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${esc(r.name)}</div><div class="sub">${esc(DISC[r.d]||r.d)} · ${x.d} ${x.m}${r.auto?' · importata, da verificare':''}</div></div><button data-act="closeRace" id="closeRace" aria-label="Chiudi">✕</button></div>
+    <table class="rtab"><thead><tr><th>Pos.</th><th>Atleta</th><th>Naz.</th><th>Punti</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="small muted" style="margin:10px 0 0">Prime ${PTS.length} posizioni con i punti della scala FIS.${e?' In evidenza i tuoi atleti.':''}</p></div></div>`;
+}
 function render(){
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===S.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   renderNext();
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
-  m.innerHTML=S.view==='classifica'?viewClassifica():S.view==='gare'?viewGare():S.view==='regole'?viewRegole():viewSquadra();
+  m.innerHTML=(S.view==='classifica'?viewClassifica():S.view==='gare'?viewGare():S.view==='regole'?viewRegole():viewSquadra())+raceModal();
+  if(S.vr){const c=document.getElementById('closeRace');if(c&&!S._vrf){c.focus();S._vrf=true}}
 }
 function safeRender(){
   const ae=document.activeElement;
@@ -1000,7 +1021,9 @@ async function save(){
   }catch(e){S.err=e&&e.code==='invalid_argument'?'Non hai il permesso di salvare. Serve l’accesso come Contributore.':'Salvataggio non riuscito. Riprova tra poco.';if(e&&e.code==='invalid_argument')S.canWrite=false}
   S.saving=false;render();
 }
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.vr){S.vr=null;S._vrf=false;render()}});
 document.addEventListener('click',async ev=>{
+  if(ev.target.classList&&ev.target.classList.contains('modal')){S.vr=null;S._vrf=false;render();return}
   const b=ev.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id,d=S.dr[S.sg];
   if(a==='add'){if(d.ids.length<SQUAD&&!d.ids.includes(id)){d.ids.push(id);S.saved=''}render()}
@@ -1013,6 +1036,8 @@ document.addEventListener('click',async ev=>{
   else if(a==='toggleAth'){S.showAth=!S.showAth;render()}
   else if(a==='editRace'){S.openRace=S.openRace===id?null:id;render()}
   else if(a==='gf'){S.gf=b.dataset.v;render()}
+  else if(a==='showRace'){S.vr=id;S._vrf=false;render()}
+  else if(a==='closeRace'){S.vr=null;S._vrf=false;render()}
   else if(a==='pasteApply'){applyPasted(id)}
   else if(a==='gd'){S.gd=b.dataset.v;render()}
   else if(a==='lg'){S.lg=b.dataset.v;S.openTeam=null;render()}
