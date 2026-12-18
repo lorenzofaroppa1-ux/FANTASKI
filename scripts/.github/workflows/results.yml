@@ -1,0 +1,22 @@
+name: Importa risultati FIS
+on:
+  schedule:
+    - cron: "20 * * * *"      # ogni ora; lo script non fa nulla se non ci sono gare in attesa
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Quanti giorni indietro cercare gare senza risultati"
+        default: "10"
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/import-results.mjs index.html
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          FORCE_DAYS: ${{ github.event.inputs.days }}
