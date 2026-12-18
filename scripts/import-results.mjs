@@ -100,12 +100,18 @@ async function main(){
 
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'fis-'));
   const codices=[];for(let i=1;i<=250;i++)codices.push(String(i).padStart(4,'0'));for(let i=5001;i<=5200;i++)codices.push(String(i));
-  const years=[2027];
+  // Prova di raggiungibilita: un PDF FIS noto della stagione scorsa (Beaver Creek SG, dic 2025)
+  for(const host of ['www.fis-ski.com/DB','medias2.fis-ski.com']){
+    try{const r=await fetch(`https://${host}/pdf/2026/AL/0020/2026AL0020RLR0.pdf`,{headers:{'User-Agent':'Mozilla/5.0 (fantasci results bot)'}});console.log('Prova',host,'->',r.status)}
+    catch(e){console.log('Prova',host,'-> errore',e.message)}
+  }
+  const years=[2027,2026];
   const urls=[];for(const y of years)for(const c of codices)urls.push({y,c,url:`https://www.fis-ski.com/DB/pdf/${y}/AL/${c}/${y}AL${c}RLR0.pdf`});
-  const found=[];let idx=0;
+  const found=[];let idx=0;const stat={};
   async function worker(){
     while(idx<urls.length){const u=urls[idx++];
       try{const r=await fetch(u.url,{headers:{'User-Agent':'Mozilla/5.0 (fantasci results bot)'}});
+        stat[r.status]=(stat[r.status]||0)+1;
         if(r.status!==200)continue;
         const buf=Buffer.from(await r.arrayBuffer());if(buf.slice(0,4).toString()!=='%PDF')continue;
         const f=path.join(tmp,`${u.y}-${u.c}.pdf`);fs.writeFileSync(f,buf);
@@ -115,11 +121,13 @@ async function main(){
     }
   }
   await Promise.all(Array.from({length:12},worker));
+  console.log('Risposte HTTP:',JSON.stringify(stat));
   console.log('PDF trovati:',found.length);
   let saved=0;
   for(const f of found){
     const p=f.parsed;
     console.log(`  ${f.y}/${f.c}: ${p.g||'?'} ${p.d||'?'} ${p.date||'?'} righe ${p.rows.length}`);
+    if(p.date&&p.date<'2026-10-01')continue;
     const race=pending.find(r=>r.g===p.g&&r.d===p.d&&r.date===p.date);
     if(!race||p.rows.length<10)continue;
     const {order,unm}=buildOrder(game,p);
