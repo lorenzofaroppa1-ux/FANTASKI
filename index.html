@@ -1,3 +1,6 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B1B3A"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+</style>
 <title>Fanta Sci</title>
 <meta name="claude:search" content="Gioco fantasy della Coppa del Mondo di sci alpino 2026-27, con Mondiali di Crans-Montana e finali di Sun Valley. Si compongono una squadra maschile e una femminile da dieci atleti con budget di crediti, si sceglie il capitano e si segue la classifica di una lega tra amici. Tabellone dei tempi, pettorali e porte da slalom. Chiamato anche fantasci, fanta sci, fantasy ski.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -169,6 +172,97 @@ table{width:100%;border-collapse:collapse}
 .stt th:first-child,.stt td:first-child{text-align:left}
 .thb{all:unset;cursor:pointer;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.thb[aria-pressed="true"]{color:var(--accent)}
 .stt .dtl td{background:var(--bg);text-align:left}.dt{font-size:13px}.dt td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left!important}.dt td:last-child{text-align:right!important;font-family:var(--mono);font-weight:700}
+
+/* ---- rifinitura grafica ---- */
+nav a .ic{display:none}
+@keyframes fsUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){#main>*{animation:fsUp .35s ease both}}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:34px;background:var(--bg);z-index:2;pointer-events:none;
+  clip-path:polygon(0 100%,0 62%,6% 44%,11% 58%,19% 30%,27% 54%,34% 38%,43% 64%,52% 26%,60% 52%,68% 36%,77% 60%,85% 28%,93% 50%,100% 40%,100% 100%)}
+.hero .in{z-index:3}
+h1 span{text-shadow:0 0 28px rgba(255,59,80,.45)}
+.card,.race,.team,.hl,.mbox,.stwrap,.stick,.fact{border-radius:6px}
+.card,.hl,.race,.team{box-shadow:0 1px 2px rgba(10,29,69,.06),0 8px 20px -14px rgba(10,29,69,.28)}
+.race,.team,.row,.slot{transition:transform .15s,box-shadow .15s,border-color .15s}
+@media(hover:hover){.team:hover,.race:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(10,29,69,.08),0 14px 26px -14px rgba(10,29,69,.38)}.row:hover{background:var(--soft)}}
+button{border-radius:5px;transition:background .15s,transform .1s,box-shadow .15s,border-color .15s}
+button:active{transform:scale(.97)}
+button.pri{background:linear-gradient(180deg,#EA1A35,#C20019);border-color:#C20019;box-shadow:0 6px 14px -8px rgba(214,0,28,.8)}
+button.pri:disabled{box-shadow:none;background:var(--accent)}
+.chip,.seg{border-radius:6px}
+.seg button[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--accent)}
+.bib.r1,.bib.r2,.bib.r3{color:#1A1A1A;border-color:rgba(0,0,0,.35);border-top-width:6px}
+.bib.r1{background:linear-gradient(160deg,#F7DE7A,#D9A81E);border-top-color:#9B7410}
+.bib.r2{background:linear-gradient(160deg,#EEF2F6,#B7C1CC);border-top-color:#7D8996}
+.bib.r3{background:linear-gradient(160deg,#EBB98A,#B87333);border-top-color:#7B4A1D}
+.fact{background:linear-gradient(155deg,var(--navy),var(--navy2));box-shadow:0 10px 22px -14px rgba(10,29,69,.8)}
+.race .date{background:linear-gradient(170deg,var(--navy),var(--navy2))}
+h2{position:relative}
+.av{box-shadow:0 2px 6px rgba(10,29,69,.25)}
+@media(max-width:700px){
+  nav a .ic{display:block;width:21px;height:21px;margin:0 auto 3px}
+  nav a[aria-current="page"] .ic{color:var(--accent)}
+  .hero::after{height:22px}
+}
+/* accesso */
+.fsl{position:fixed;inset:0;z-index:200;overflow:auto;color:#fff;font-family:var(--body,system-ui),system-ui,sans-serif;
+  background:radial-gradient(120% 80% at 80% -10%,#1D4BA3 0%,rgba(29,75,163,0) 55%),linear-gradient(170deg,#0A1D45 0%,#0B2A63 55%,#103A82 100%);
+  display:flex;align-items:flex-start;justify-content:center;padding:calc(28px + env(safe-area-inset-top,0px)) 16px calc(140px + env(safe-area-inset-bottom,0px))}
+.fsl svg.bg{position:fixed;left:0;right:0;bottom:0;width:100%;height:46vh;min-height:220px;pointer-events:none}
+.fsl .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.fsl .snow i{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.7;animation:fsFall linear infinite}
+@keyframes fsFall{to{transform:translate3d(30px,105vh,0)}}
+@media(prefers-reduced-motion:reduce){.fsl .snow{display:none}}
+.fsl .wrap{position:relative;z-index:2;width:100%;max-width:400px;margin-top:5vh}
+.fsl .eb{display:flex;align-items:center;gap:10px;font:600 12px var(--display,system-ui);letter-spacing:.14em;white-space:nowrap;text-transform:uppercase;color:#FF8A96}
+.fsl .eb::before{content:"";width:28px;height:3px;background:#FF3B50;transform:skewX(-30deg)}
+.fsl .logo{white-space:nowrap;font:italic 800 clamp(50px,15vw,70px)/.9 var(--display,system-ui);text-transform:uppercase;margin:8px 0 6px}
+.fsl .logo span{color:#FF3B50;text-shadow:0 0 30px rgba(255,59,80,.5)}
+.fsl .ln{margin:0 0 20px;color:#C7D6EE;font-size:15px;line-height:1.45}
+.fsl form{background:rgba(255,255,255,.97);color:#0B1B3A;border-radius:10px;padding:22px;display:grid;gap:8px;box-shadow:0 24px 60px -20px rgba(0,0,0,.6);border-top:4px solid #D6001C}
+.fsl label{font:600 12px var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:#566A85;margin-top:4px}
+.fsl input{width:100%;box-sizing:border-box;padding:13px 14px;font:16px system-ui,sans-serif;border:1.5px solid #D2DCE8;border-radius:6px;background:#F4F8FC;color:#0B1B3A;outline:0;transition:border-color .15s,box-shadow .15s}
+.fsl input:focus{border-color:#0A5EB0;box-shadow:0 0 0 3px rgba(10,94,176,.18);background:#fff}
+.fsl .pw{position:relative}.fsl .pw input{padding-right:84px}
+.fsl .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:6px 10px;font-size:13px;border:0;background:transparent;color:#0A5EB0;cursor:pointer}
+.fsl .go{margin-top:6px;padding:14px;font:italic 800 19px var(--display,system-ui);letter-spacing:.08em;text-transform:uppercase;color:#fff;border:0;border-radius:6px;cursor:pointer;background:linear-gradient(180deg,#EA1A35,#C20019);box-shadow:0 10px 20px -10px rgba(214,0,28,.9)}
+.fsl .go:disabled{opacity:.6}
+.fsl .lnk{padding:6px 0;background:none;border:0;color:#0A5EB0;cursor:pointer;font-size:14px;text-decoration:underline;justify-self:center}
+.fsl .lnk.l{justify-self:start;padding:0;margin-top:2px}
+.fsl .er{min-height:1.3em;color:#B00020;font-size:14px}
+.fsl .facts{display:flex;gap:8px;margin-top:16px;position:relative;z-index:2}
+.fsl .facts div{flex:1;background:rgba(10,29,69,.72);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:9px 6px;text-align:center;backdrop-filter:blur(4px)}
+.fsl .facts b{display:block;font:italic 800 24px/1 var(--display,system-ui)}
+.fsl .facts small{font:500 11px var(--mono,monospace);color:#DCE8F8;letter-spacing:.04em}
+
+/* ---- telefono ---- */
+nav a .sh{display:none}
+.stick{display:none}
+@media(max-width:820px){
+  .stick{display:flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:6;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:3px;padding:8px 12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(3,10,28,.12)}
+  .stick .tx{font:700 14px var(--mono);line-height:1.25}.stick .tx small{display:block;font:500 11px var(--mono);color:var(--muted);letter-spacing:.04em}
+  .stick.over{border-top-color:var(--accent)}.stick.over .tx{color:var(--accent)}
+  .stick button{min-height:40px;padding:0 14px}
+}
+@media(max-width:700px){
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+  nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:40;overflow:visible;border-bottom:0;border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(3,10,28,.12);padding-bottom:env(safe-area-inset-bottom,0px)}
+  nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0}
+  nav a{padding:8px 1px 7px;font-size:10.5px;letter-spacing:0;text-align:center;border-bottom:0;border-top:3px solid transparent;line-height:1.1}
+  nav a .lg{display:none}nav a .sh{display:inline}
+  nav a[aria-current="page"]{border-top-color:var(--accent)}
+  .hero{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+  h1{font-size:46px}
+  .lead{font-size:14px;margin-top:8px}
+  .next{margin-top:12px;max-width:100%}.next span{padding:6px 10px;font-size:11.5px}.next span:nth-last-child(2){display:none}
+  .eyebrow{font-size:12px;letter-spacing:.12em}.hero svg{display:none}
+  .hero-end{height:14px}
+  .filters input{flex:1 1 100%}.filters select{flex:1 1 calc(50% - 4px);min-width:0}
+  .slot button,.row button{min-height:40px}.cap{width:36px;height:36px}.slot .ghost{min-width:40px}
+  .row{padding:8px 6px}
+  .modal{padding:0}.mbox{max-width:none;min-height:100%;border-radius:0;border-left:0;border-right:0}
+  h2{font-size:30px}
+}
 </style>
 
 <div class="hero">
@@ -192,11 +286,11 @@ table{width:100%;border-collapse:collapse}
   </div>
 </div>
 <nav id="nav" aria-label="Sezioni"><div class="in">
-  <a href="#squadra" data-v="squadra">La mia squadra</a>
-  <a href="#classifica" data-v="classifica">Classifica</a>
-  <a href="#statistiche" data-v="statistiche">Statistiche</a>
-  <a href="#gare" data-v="gare">Gare</a>
-  <a href="#regole" data-v="regole">Regole</a>
+  <a href="#squadra" data-v="squadra"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.8 2 1.9 2 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z"/></svg><span class="lg">La mia squadra</span><span class="sh">Squadra</span></a>
+  <a href="#classifica" data-v="classifica"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 4h-2V3H7v1H5a1 1 0 0 0-1 1v2a4 4 0 0 0 3.6 4 5 5 0 0 0 3.4 2.9V17H8v2h8v-2h-3v-3.1a5 5 0 0 0 3.4-2.9A4 4 0 0 0 20 7V5a1 1 0 0 0-1-1zM6 7V6h1v3.8A2 2 0 0 1 6 7zm12 0a2 2 0 0 1-1 2.8V6h1z"/></svg><span class="lg">Classifica</span><span class="sh">Classifica</span></a>
+  <a href="#statistiche" data-v="statistiche"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 20h16v-2H4zM5 16h3v-5H5zm5 0h3V6h-3zm5 0h3v-8h-3z"/></svg><span class="lg">Statistiche</span><span class="sh">Statistiche</span></a>
+  <a href="#gare" data-v="gare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 3v18h2v-7h9l-2-3.5L17 7H8V3z"/></svg><span class="lg">Gare</span><span class="sh">Gare</span></a>
+  <a href="#regole" data-v="regole"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13V3zm0 2h11v11H6zm0 13h11v1H6z"/></svg><span class="lg">Regole</span><span class="sh">Regole</span></a>
 </div></nav>
 <div class="in"><main id="main"></main></div>
 
@@ -223,7 +317,8 @@ const FANTASCI_CONFIG = {
   }catch(e){}
   const save=x=>{sess=x;if(x)ls.set('fs_sess',JSON.stringify(x));else ls.del('fs_sess')};
   const mkSess=j=>({access:j.access_token,refresh:j.refresh_token,exp:j.expires_at?j.expires_at*1000:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email});
-  const isAdmin=()=>!!(C.ADMIN_EMAIL&&sess&&sess.email&&sess.email.toLowerCase()===C.ADMIN_EMAIL.toLowerCase());
+  const isOwner=()=>!!(C.ADMIN_EMAIL&&sess&&sess.email&&sess.email.toLowerCase()===C.ADMIN_EMAIL.toLowerCase());
+  const isAdmin=()=>isOwner()&&ls.get('fs_mode')!=='player';
   const err=m=>{const e=new Error(m);e.code='unavailable';return e};
   async function auth(path,body){
     const r=await fetch(API+'/auth/v1/'+path,{method:'POST',headers:{apikey:C.SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -297,22 +392,29 @@ const FANTASCI_CONFIG = {
       document.body.prepend(n);return;
     }
     const bar=document.createElement('div');
-    bar.style.cssText='position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;font:500 12px system-ui,sans-serif;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)';
-    const b=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;x.style.cssText='padding:6px 10px;border:1px solid #8896ab;background:#fff;color:#0b1b3f;border-radius:3px;cursor:pointer';return x};
+    bar.style.cssText='font:500 13px system-ui,sans-serif;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:20px 16px 28px';
+    const b=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;x.style.cssText='padding:8px 12px;border:1px solid #8896ab;background:#fff;color:#0b1b3f;border-radius:3px;cursor:pointer';return x};
     const showBar=()=>{
       bar.textContent='';
-      bar.append(b((isAdmin()?'Organizzatore · ':'')+'Esci ('+(sess?sess.email:'')+')',()=>{save(null);location.reload()}));
+      if(isOwner())bar.append(b(isAdmin()?'Passa a giocatore':'Passa a organizzatore',()=>{if(isAdmin())ls.set('fs_mode','player');else ls.del('fs_mode');location.reload()}));
+      bar.append(b((isAdmin()?'Modalità organizzatore · ':isOwner()?'Modalità giocatore · ':'')+'Esci ('+(sess?sess.email:'')+')',()=>{save(null);location.reload()}));
       if(!bar.isConnected)document.body.append(bar);
     };
     if(rec){
-      const ov=document.createElement('div');
-      ov.style.cssText='position:fixed;inset:0;z-index:200;overflow:auto;background:var(--bg,#EDF3F9);color:var(--ink,#0B1B3A);display:flex;align-items:flex-start;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 24px;'+css;
-      ov.innerHTML=`<form id="fsn" style="width:100%;max-width:380px;margin-top:6vh;background:var(--surface,#fff);border:1px solid var(--line,#D2DCE8);border-top:4px solid var(--accent,#D6001C);border-radius:3px;padding:20px;display:grid;gap:10px">
-        <div style="font:italic 800 34px/1 var(--display,system-ui)">FANTA <span style="color:var(--accent,#D6001C)">SCI</span></div>
-        <p style="margin:0;color:var(--muted,#566A85)">Scegli la nuova password.</p>
-        <label for="fsq">Nuova password</label><input id="fsq" type="password" autocomplete="new-password" minlength="6" required style="padding:10px;font-size:16px">
-        <div id="fsx" role="alert" style="color:#B00020;min-height:1.4em"></div>
-        <button id="fsy" type="submit" style="padding:11px;font:700 16px system-ui;background:var(--navy,#0B1B3A);color:#fff;border:0;border-radius:3px;cursor:pointer">Salva password</button></form>`;
+      const ov=document.createElement('div');ov.className='fsl';
+      ov.innerHTML=`<div class="snow" aria-hidden="true"><i style="left:0%;animation-duration:9s;animation-delay:-0s;width:3px;height:3px;opacity:0.35"></i><i style="left:37%;animation-duration:16s;animation-delay:-1s;width:4px;height:4px;opacity:0.45"></i><i style="left:74%;animation-duration:14s;animation-delay:-2s;width:5px;height:5px;opacity:0.55"></i><i style="left:11%;animation-duration:12s;animation-delay:-3s;width:6px;height:6px;opacity:0.65"></i><i style="left:48%;animation-duration:10s;animation-delay:-4s;width:3px;height:3px;opacity:0.75"></i><i style="left:85%;animation-duration:17s;animation-delay:-5s;width:4px;height:4px;opacity:0.35"></i><i style="left:22%;animation-duration:15s;animation-delay:-6s;width:5px;height:5px;opacity:0.45"></i><i style="left:59%;animation-duration:13s;animation-delay:-7s;width:6px;height:6px;opacity:0.55"></i><i style="left:96%;animation-duration:11s;animation-delay:-8s;width:3px;height:3px;opacity:0.65"></i><i style="left:33%;animation-duration:9s;animation-delay:-9s;width:4px;height:4px;opacity:0.75"></i><i style="left:70%;animation-duration:16s;animation-delay:-10s;width:5px;height:5px;opacity:0.35"></i><i style="left:7%;animation-duration:14s;animation-delay:-11s;width:6px;height:6px;opacity:0.45"></i><i style="left:44%;animation-duration:12s;animation-delay:-0s;width:3px;height:3px;opacity:0.55"></i><i style="left:81%;animation-duration:10s;animation-delay:-1s;width:4px;height:4px;opacity:0.65"></i><i style="left:18%;animation-duration:17s;animation-delay:-2s;width:5px;height:5px;opacity:0.75"></i><i style="left:55%;animation-duration:15s;animation-delay:-3s;width:6px;height:6px;opacity:0.35"></i><i style="left:92%;animation-duration:13s;animation-delay:-4s;width:3px;height:3px;opacity:0.45"></i><i style="left:29%;animation-duration:11s;animation-delay:-5s;width:4px;height:4px;opacity:0.55"></i><i style="left:66%;animation-duration:9s;animation-delay:-6s;width:5px;height:5px;opacity:0.65"></i><i style="left:3%;animation-duration:16s;animation-delay:-7s;width:6px;height:6px;opacity:0.75"></i><i style="left:40%;animation-duration:14s;animation-delay:-8s;width:3px;height:3px;opacity:0.35"></i><i style="left:77%;animation-duration:12s;animation-delay:-9s;width:4px;height:4px;opacity:0.45"></i><i style="left:14%;animation-duration:10s;animation-delay:-10s;width:5px;height:5px;opacity:0.55"></i><i style="left:51%;animation-duration:17s;animation-delay:-11s;width:6px;height:6px;opacity:0.65"></i><i style="left:88%;animation-duration:15s;animation-delay:-0s;width:3px;height:3px;opacity:0.75"></i><i style="left:25%;animation-duration:13s;animation-delay:-1s;width:4px;height:4px;opacity:0.35"></i></div><svg class="bg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="fsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#DCE8F5"/></linearGradient></defs>
+<path d="M0 300V170l70-60 60 40 90-100 80 90 60-50 100 120 80-90 70 70 90-110 100 120V300z" fill="#12306B" opacity=".75"/>
+<path d="M0 300V210l90-70 70 50 100-90 90 100 70-60 110 110 90-80 80 60 100-90V300z" fill="#1B4A93" opacity=".8"/>
+<path d="M0 300V250l120-60 80 50 120-70 120 90 90-50 110 70 160-70V300z" fill="url(#fsg)"/>
+<g><rect x="610" y="150" width="3" height="110" fill="#fff"/><path d="M613 152l46 16-46 16z" fill="#FF3B50"/></g>
+<g><rect x="680" y="170" width="3" height="95" fill="#fff"/><path d="M683 172l40 14-40 14z" fill="#2F7BD6"/></g>
+<g><rect x="150" y="190" width="3" height="80" fill="#fff"/><path d="M153 192l36 12-36 12z" fill="#FF3B50"/></g></svg><div class="wrap">
+        <div class="eb">Coppa del Mondo di sci alpino 2026-27</div>
+        <div class="logo">Fanta <span>Sci</span></div>
+        <p class="ln">Scegli una nuova password per il tuo account.</p>
+        <form id="fsn"><label for="fsq">Nuova password</label><input id="fsq" type="password" autocomplete="new-password" minlength="6" required placeholder="almeno 6 caratteri">
+        <div id="fsx" class="er" role="alert"></div>
+        <button id="fsy" type="submit" class="go">Salva password</button></form></div>`;
       document.body.append(ov);
       ov.querySelector('#fsn').onsubmit=async ev=>{
         ev.preventDefault();const x=ov.querySelector('#fsx'),y=ov.querySelector('#fsy');x.textContent='';y.disabled=true;
@@ -327,20 +429,31 @@ const FANTASCI_CONFIG = {
     }
     if(sess){showBar();return}
     // schermata di accesso
-    const ov=document.createElement('div');
-    ov.style.cssText='position:fixed;inset:0;z-index:200;overflow:auto;background:var(--bg,#EDF3F9);color:var(--ink,#0B1B3A);display:flex;align-items:flex-start;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 24px;'+css;
-    ov.innerHTML=`<form id="fsl" style="width:100%;max-width:380px;margin-top:6vh;background:var(--surface,#fff);border:1px solid var(--line,#D2DCE8);border-top:4px solid var(--accent,#D6001C);border-radius:3px;padding:20px;display:grid;gap:10px">
-      <div style="font:italic 800 34px/1 var(--display,system-ui)">FANTA <span style="color:var(--accent,#D6001C)">SCI</span></div>
-      <p id="fsm" style="margin:0;color:var(--muted,#566A85)">Accedi per usare la tua squadra da qualsiasi dispositivo.</p>
-      <label for="fse">Email</label><input id="fse" type="email" autocomplete="username" required style="padding:10px;font-size:16px">
-      <label for="fsp">Password</label><input id="fsp" type="password" autocomplete="current-password" minlength="6" required style="padding:10px;font-size:16px">
-      <div id="fsr" role="alert" style="color:#B00020;min-height:1.4em"></div>
-      <button id="fsf" type="button" style="padding:0;background:none;border:0;color:var(--blue,#0A5EB0);cursor:pointer;font-size:14px;text-decoration:underline;justify-self:start">Password dimenticata?</button>
-      <button id="fsb" type="submit" style="padding:11px;font:700 16px system-ui;background:var(--navy,#0B1B3A);color:#fff;border:0;border-radius:3px;cursor:pointer">Accedi</button>
-      <button id="fst" type="button" style="padding:8px;background:none;border:0;color:var(--blue,#0A5EB0);cursor:pointer;font-size:14px;text-decoration:underline">Non hai un account? Creane uno</button></form>`;
+    const ov=document.createElement('div');ov.className='fsl';
+    ov.innerHTML=`<div class="snow" aria-hidden="true"><i style="left:0%;animation-duration:9s;animation-delay:-0s;width:3px;height:3px;opacity:0.35"></i><i style="left:37%;animation-duration:16s;animation-delay:-1s;width:4px;height:4px;opacity:0.45"></i><i style="left:74%;animation-duration:14s;animation-delay:-2s;width:5px;height:5px;opacity:0.55"></i><i style="left:11%;animation-duration:12s;animation-delay:-3s;width:6px;height:6px;opacity:0.65"></i><i style="left:48%;animation-duration:10s;animation-delay:-4s;width:3px;height:3px;opacity:0.75"></i><i style="left:85%;animation-duration:17s;animation-delay:-5s;width:4px;height:4px;opacity:0.35"></i><i style="left:22%;animation-duration:15s;animation-delay:-6s;width:5px;height:5px;opacity:0.45"></i><i style="left:59%;animation-duration:13s;animation-delay:-7s;width:6px;height:6px;opacity:0.55"></i><i style="left:96%;animation-duration:11s;animation-delay:-8s;width:3px;height:3px;opacity:0.65"></i><i style="left:33%;animation-duration:9s;animation-delay:-9s;width:4px;height:4px;opacity:0.75"></i><i style="left:70%;animation-duration:16s;animation-delay:-10s;width:5px;height:5px;opacity:0.35"></i><i style="left:7%;animation-duration:14s;animation-delay:-11s;width:6px;height:6px;opacity:0.45"></i><i style="left:44%;animation-duration:12s;animation-delay:-0s;width:3px;height:3px;opacity:0.55"></i><i style="left:81%;animation-duration:10s;animation-delay:-1s;width:4px;height:4px;opacity:0.65"></i><i style="left:18%;animation-duration:17s;animation-delay:-2s;width:5px;height:5px;opacity:0.75"></i><i style="left:55%;animation-duration:15s;animation-delay:-3s;width:6px;height:6px;opacity:0.35"></i><i style="left:92%;animation-duration:13s;animation-delay:-4s;width:3px;height:3px;opacity:0.45"></i><i style="left:29%;animation-duration:11s;animation-delay:-5s;width:4px;height:4px;opacity:0.55"></i><i style="left:66%;animation-duration:9s;animation-delay:-6s;width:5px;height:5px;opacity:0.65"></i><i style="left:3%;animation-duration:16s;animation-delay:-7s;width:6px;height:6px;opacity:0.75"></i><i style="left:40%;animation-duration:14s;animation-delay:-8s;width:3px;height:3px;opacity:0.35"></i><i style="left:77%;animation-duration:12s;animation-delay:-9s;width:4px;height:4px;opacity:0.45"></i><i style="left:14%;animation-duration:10s;animation-delay:-10s;width:5px;height:5px;opacity:0.55"></i><i style="left:51%;animation-duration:17s;animation-delay:-11s;width:6px;height:6px;opacity:0.65"></i><i style="left:88%;animation-duration:15s;animation-delay:-0s;width:3px;height:3px;opacity:0.75"></i><i style="left:25%;animation-duration:13s;animation-delay:-1s;width:4px;height:4px;opacity:0.35"></i></div><svg class="bg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="fsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#DCE8F5"/></linearGradient></defs>
+<path d="M0 300V170l70-60 60 40 90-100 80 90 60-50 100 120 80-90 70 70 90-110 100 120V300z" fill="#12306B" opacity=".75"/>
+<path d="M0 300V210l90-70 70 50 100-90 90 100 70-60 110 110 90-80 80 60 100-90V300z" fill="#1B4A93" opacity=".8"/>
+<path d="M0 300V250l120-60 80 50 120-70 120 90 90-50 110 70 160-70V300z" fill="url(#fsg)"/>
+<g><rect x="610" y="150" width="3" height="110" fill="#fff"/><path d="M613 152l46 16-46 16z" fill="#FF3B50"/></g>
+<g><rect x="680" y="170" width="3" height="95" fill="#fff"/><path d="M683 172l40 14-40 14z" fill="#2F7BD6"/></g>
+<g><rect x="150" y="190" width="3" height="80" fill="#fff"/><path d="M153 192l36 12-36 12z" fill="#FF3B50"/></g></svg><div class="wrap">
+      <div class="eb">Coppa del Mondo di sci alpino 2026-27</div>
+      <div class="logo">Fanta <span>Sci</span></div>
+      <p class="ln" id="fsm">Dieci atleti, 150 crediti, una lega di amici. Accedi per giocare da qualsiasi dispositivo.</p>
+      <form id="fsl">
+        <label for="fse">Email</label><input id="fse" type="email" autocomplete="username" inputmode="email" required placeholder="nome@esempio.it">
+        <label for="fsp">Password</label><div class="pw"><input id="fsp" type="password" autocomplete="current-password" minlength="6" required placeholder="almeno 6 caratteri"><button id="fsv" type="button">Mostra</button></div>
+        <button id="fsf" type="button" class="lnk l">Password dimenticata?</button>
+        <div id="fsr" class="er" role="alert"></div>
+        <button id="fsb" type="submit" class="go">Accedi</button>
+        <button id="fst" type="button" class="lnk">Non hai un account? Creane uno</button>
+      </form>
+      <div class="facts"><div><b>10</b><small>atleti</small></div><div><b>150</b><small>crediti</small></div><div><b>×2</b><small>capitano</small></div></div>
+    </div>`;
     document.body.append(ov);
     let mode='login';const $=id=>ov.querySelector('#'+id);
     if(hashErr)$('fsr').textContent=hashErr;
+    $('fsv').onclick=()=>{const p=$('fsp'),h=p.type==='password';p.type=h?'text':'password';$('fsv').textContent=h?'Nascondi':'Mostra'};
     $('fsf').onclick=async()=>{
       const em=$('fse').value.trim();
       if(!em){$('fsr').style.color='#B00020';$('fsr').textContent='Scrivi prima la tua email nel campo qui sopra.';return}
@@ -793,11 +906,13 @@ Valentina Rings-Wanner|AUT|GS|2
 Victoria Olivier|AUT|GS|2`};
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
 const BASE=[];
-for(const g of ['M','F'])RAW[g].split('\n').forEach(l=>{const [n,c,d,p]=l.split('|');BASE.push({id:slug(n),n,c,g,d,p:+p})});
+const bump=x=>Math.ceil(Math.round(x*105)/100);   // +5%, arrotondato per eccesso al credito intero
+for(const g of ['M','F'])RAW[g].split('\n').forEach(l=>{const [n,c,d,p]=l.split('|');BASE.push({id:slug(n),n,c,g,d,p:bump(+p)})});
+const RETIRED=new Set(['Alexis Pinturault','Tommy Ford','Jared Goldberg','Romed Baumann','Niels Hintermann','Dave Ryding','Riley Seger','Stephanie Venier','Joana Hählen','Mirjam Puchner','Ana Bucik Jogan'].map(slug));
 let ATH=[],BY={},OVR={};
 function buildAth(){
   const out=[];
-  BASE.forEach(a=>{const o=OVR[a.id]||{};out.push({...a,p:o.p!=null?+o.p:a.p,off:!!o.off,base:true})});
+  BASE.forEach(a=>{const o=OVR[a.id]||{};out.push({...a,p:o.p!=null?+o.p:a.p,off:!!o.off,ret:RETIRED.has(a.id),base:true})});
   Object.entries(OVR).forEach(([id,o])=>{if(o.custom)out.push({id,n:o.n,c:o.c,g:o.g,d:o.d,p:+o.p,off:!!o.off,base:false})});
   ATH=out;BY=Object.fromEntries(out.map(a=>[a.id,a]));
 }
@@ -857,7 +972,7 @@ function swapInfo(g){
   return{prev,used,need,left:Math.max(0,MAXSWAP-used),wk,from};
 }
 function dstats(g){
-  const d=S.dr[g],ids=d.ids,sp=ids.reduce((s,id)=>s+(BY[id]?.p||0),0);
+  const d=S.dr[g],ids=d.ids,sp=Math.round(ids.reduce((s,id)=>s+(BY[id]?.p||0),0)*10)/10;
   const w=swapInfo(g),msgs=[];
   msgs.push([ids.length===SQUAD,`${ids.length} di ${SQUAD} atleti`]);
   msgs.push([sp<=BUDGET,sp<=BUDGET?'Budget rispettato':`Sforato di ${sp-BUDGET} crediti`]);
@@ -910,7 +1025,7 @@ function renderNext(){
   $('#next').innerHTML=h;tickCd();
 }
 setInterval(tickCd,1000);
-function topTen(g){return ATH.filter(a=>a.g===g&&!a.off).map(a=>a.p).sort((a,b)=>b-a).slice(0,SQUAD).reduce((s,x)=>s+x,0)}
+function topTen(g){return Math.round(ATH.filter(a=>a.g===g&&!a.off&&!a.ret).map(a=>a.p).sort((a,b)=>b-a).slice(0,SQUAD).reduce((s,x)=>s+x,0)*10)/10}
 function viewSquadra(){
   const g=S.sg,d=S.dr[g],st=dstats(g),over=st.sp>BUDGET,left=BUDGET-st.sp;
   const t=myTeam(),e=lastEntry(t,g),ro=S.canWrite===false;
@@ -919,7 +1034,7 @@ function viewSquadra(){
     const id=d.ids[i],a=BY[id];
     if(!a){slots.push(`<div class="slot empty"><span class="bib" style="opacity:.45">${i+1}</span><span>Posto libero</span><span></span></div>`);continue}
     slots.push(`<div class="slot ${a.g==='F'?'f':''}">${avatar(a)}
-      <div><div class="nm">${esc(a.n)}${a.off?' <span class="tag">NON DISPONIBILE</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span>${a.p} crediti</div></div>
+      <div><div class="nm">${esc(a.n)}${a.ret?' <span class="tag">RITIRATO</span>':a.off?' <span class="tag">NON DISPONIBILE</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span>${a.p} crediti</div></div>
       <div><button class="cap ${d.cap===id?'on':''}" data-act="cap" data-id="${id}" aria-pressed="${d.cap===id}" title="Capitano: punti doppi">C</button>
       <button class="ghost" data-act="rm" data-id="${id}" aria-label="Togli ${esc(a.n)}">✕</button></div></div>`);
   }
@@ -949,7 +1064,7 @@ function viewSquadra(){
   </div>`;
   const pop={};S.teams.forEach(t=>{const e=lastEntry(t,g);if(e)e.ids.forEach(id=>{pop[id]=(pop[id]||0)+1})});
   const q=S.f.q.trim().toLowerCase();
-  let list=ATH.filter(a=>a.g===g&&(S.admin&&S.f.off?true:!a.off)&&(!S.f.ds.length||S.f.ds.some(x=>a.d.split(' ').includes(x)))&&(S.f.nat==='all'||a.c===S.f.nat)&&(!q||a.n.toLowerCase().includes(q)||a.c.toLowerCase()===q));
+  let list=ATH.filter(a=>a.g===g&&(S.admin&&S.f.off?true:!a.off&&!a.ret)&&(!S.f.ds.length||S.f.ds.some(x=>a.d.split(' ').includes(x)))&&(S.f.nat==='all'||a.c===S.f.nat)&&(!q||a.n.toLowerCase().includes(q)||a.c.toLowerCase()===q));
   list.sort((a,b)=>S.f.sort==='price'?b.p-a.p||a.n.localeCompare(b.n):a.n.localeCompare(b.n));
   const mk=`<div>
     <h2>Mercato ${GN[g].toLowerCase()}</h2>
@@ -959,24 +1074,26 @@ function viewSquadra(){
     </div>
     <div class="filters">
       <input type="text" id="q" placeholder="Cerca nome o nazione (ITA)" value="${esc(S.f.q)}" aria-label="Cerca atleta">
-      <select id="fnat" aria-label="Nazione"><option value="all">Tutte le nazioni</option>${[...new Set(ATH.filter(a=>a.g===g&&!a.off).map(a=>a.c))].sort().map(c=>`<option ${S.f.nat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+      <select id="fnat" aria-label="Nazione"><option value="all">Tutte le nazioni</option>${[...new Set(ATH.filter(a=>a.g===g&&!a.off&&!a.ret).map(a=>a.c))].sort().map(c=>`<option ${S.f.nat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
       <select id="sort" aria-label="Ordina"><option value="price" ${S.f.sort==='price'?'selected':''}>Prezzo</option><option value="name" ${S.f.sort==='name'?'selected':''}>Nome</option></select>
     </div>
     <div class="list">${list.map(a=>{const inn=d.ids.includes(a.id);
-      const adm=S.admin?`<span class="adm"><input type="number" min="1" max="60" value="${a.p}" data-price="${a.id}" aria-label="Prezzo ${esc(a.n)}"><button class="ghost" data-act="off" data-id="${a.id}">${a.off?'Ripristina':(a.base?'Nascondi':'Elimina')}</button></span>`:'';
-      return `<div class="row" data-in="${inn?1:0}">${avatar(a)}<div style="min-width:0"><div class="nm">${esc(a.n)}${a.off?' <span class="tag">NASCOSTO</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span><span class="disc">${a.d.split(' ').map(x=>`<i>${x}</i>`).join('')}</span>${pop[a.id]?`<span class="pop">in ${pop[a.id]} ${pop[a.id]===1?'squadra':'squadre'}</span>`:''}</div>${adm}</div>
+      const adm=S.admin?`<span class="adm"><input type="number" min="1" max="60" step="1" value="${a.p}" data-price="${a.id}" aria-label="Prezzo ${esc(a.n)}"><button class="ghost" data-act="off" data-id="${a.id}">${a.off?'Ripristina':(a.base?'Nascondi':'Elimina')}</button></span>`:'';
+      return `<div class="row" data-in="${inn?1:0}">${avatar(a)}<div style="min-width:0"><div class="nm">${esc(a.n)}${a.ret?' <span class="tag">RITIRATO</span>':a.off?' <span class="tag">NASCOSTO</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span><span class="disc">${a.d.split(' ').map(x=>`<i>${x}</i>`).join('')}</span>${pop[a.id]?`<span class="pop">in ${pop[a.id]} ${pop[a.id]===1?'squadra':'squadre'}</span>`:''}</div>${adm}</div>
       <span class="cr">${a.p}</span>
-      <button data-act="add" data-id="${a.id}" ${inn||a.off?'disabled':''}>${inn?'In squadra':'Aggiungi'}</button></div>`}).join('')||'<div class="notice">Nessun atleta trovato.</div>'}</div>
+      <button data-act="add" data-id="${a.id}" ${inn||a.off||a.ret?'disabled':''}>${inn?'In squadra':'Aggiungi'}</button></div>`}).join('')||'<div class="notice">Nessun atleta trovato.</div>'}</div>
     <p class="small muted">${list.length} atleti. Elenco e prezzi sono una selezione nostra, non l’elenco ufficiale FIS.</p>
     ${S.admin?`<div style="margin-top:10px"><button data-act="toggleAth">${S.showAth?'Chiudi':'Aggiungi un atleta mancante'}</button> <label class="small muted"><input type="checkbox" id="foff" ${S.f.off?'checked':''}> mostra nascosti</label></div>
     ${S.showAth?`<div class="card" style="margin-top:10px"><div class="form">
       <div><label class="f" for="an">Nome</label><input type="text" id="an"></div>
       <div><label class="f" for="ac">Nazione</label><input type="text" id="ac" maxlength="3" placeholder="ITA"></div>
       <div><label class="f" for="ad">Discipline</label><select id="ad">${['DH SG','SG GS','GS SL','SL','GS','SG','DH','DH SG GS','SG GS SL'].map(x=>`<option>${x}</option>`).join('')}</select></div>
-      <div><label class="f" for="ap">Prezzo</label><input type="number" id="ap" min="1" max="60" value="8" style="width:100%"></div>
+      <div><label class="f" for="ap">Prezzo</label><input type="number" id="ap" min="1" max="60" step="1" value="8" style="width:100%"></div>
       <button class="pri" data-act="addAth">Aggiungi a ${GN[g].toLowerCase()}</button></div></div>`:''}`:''}
   </div>`;
-  return `<div class="grid">${sq}${mk}</div>`;
+  const nfil=d.ids.filter(Boolean).length;
+  const stick=`<div class="stick ${over?'over':''}" role="status"><div class="tx">${nfil}/${SQUAD} atleti · ${left>=0?left+' crediti liberi':'sforato di '+(-left)}<small>${GN[g]} · budget ${BUDGET}</small></div><button class="pri" data-act="save" ${(!st.valid||!changed(g)||S.saving||ro)?'disabled':''}>${S.saving?'Salvo…':'Salva'}</button></div>`;
+  return stick+`<div class="grid">${sq}${mk}</div>`;
 }
 function viewClassifica(){
   if(!S.tl)return '<div class="notice">Carico le squadre…</div>';
@@ -1001,7 +1118,7 @@ function viewClassifica(){
     }
     const sub=T?`Uomini ${x.sc.M} · Donne ${x.sc.F}`:`${x.sc.rows.filter(r=>r.r.g===g).length} gare disputate`;
     return `<div><button class="team ${x.t.id===S.uid?'me':''}" data-act="openTeam" data-id="${esc(key)}" aria-expanded="${open}">
-      <span class="bib">${rank}</span><span style="min-width:0"><span class="nm">${esc(nm(x.t))}</span><br><span class="sub">${sub}</span></span>
+      <span class="bib ${rank<=3?'r'+rank:''}">${rank}</span><span style="min-width:0"><span class="nm">${esc(nm(x.t))}</span><br><span class="sub">${sub}</span></span>
       <span class="pts">${x.pt}<small>punti</small></span></button>${det}</div>`}).join('')+`</div>`;
 }
 function raceCard(r){
@@ -1050,7 +1167,9 @@ function viewGare(){
       <button class="pri" data-act="addRace">Aggiungi</button></div></div>`;
   }
   h+=`<h2>Da correre</h2><div class="races">${up.map(raceCard).join('')||'<div class="notice">Nessuna gara in programma.</div>'}</div>`;
-  h+=`<h2 style="margin-top:26px">Concluse</h2><div class="races">${dn.map(raceCard).join('')||'<div class="notice">Nessun risultato inserito.</div>'}</div>`;
+  h+=`<h2 style="margin-top:26px">Concluse <span class="small muted">(${dn.length})</span></h2>`;
+  if(dn.length>6&&!S.dnAll){h+=`<div class="races">${dn.slice(0,6).map(raceCard).join('')}</div><p><button data-act="togDn">Mostra tutte le ${dn.length} gare concluse</button></p>`}
+  else h+=`<div class="races">${dn.map(raceCard).join('')||'<div class="notice">Nessun risultato inserito.</div>'}</div>${dn.length>6?'<p><button data-act="togDn">Mostra meno</button></p>':''}`;
   h+='<p class="small muted">Calendario FIS 2026-27 incrociato da più fonti. Le gare già disputate prima dell’inizio del gioco non danno punti. Il calendario può cambiare per neve e meteo: l’organizzatore della lega può correggerlo.</p>';
   return h;
 }
@@ -1203,6 +1322,7 @@ document.addEventListener('click',async ev=>{
   else if(a==='toggleAth'){S.showAth=!S.showAth;render()}
   else if(a==='editRace'){S.openRace=S.openRace===id?null:id;render()}
   else if(a==='gf'){S.gf=b.dataset.v;render()}
+  else if(a==='togDn'){S.dnAll=!S.dnAll;render()}
   else if(a==='stG'){S.sx=b.dataset.v;S.so=null;render()}
   else if(a==='stSort'){S.ss=b.dataset.v;render()}
   else if(a==='stOpen'){S.so=S.so===id?null:id;render()}
@@ -1249,7 +1369,7 @@ document.addEventListener('click',async ev=>{
     }catch(e){}
   }
   else if(a==='addAth'){
-    const n=$('#an').value.trim(),c=$('#ac').value.trim().toUpperCase(),p=+$('#ap').value;
+    const n=$('#an').value.trim(),c=$('#ac').value.trim().toUpperCase(),p=Math.round(+$('#ap').value);
     if(n.length<2||c.length<2||!(p>0))return;
     let id=slug(n);if(!id)return;if(BY[id])id+=S.sg.toLowerCase();
     try{await S.db.doc('athletes/'+id).set({custom:true,n,c,g:S.sg,d:$('#ad').value,p});S.showAth=false}catch(e){}
@@ -1393,3 +1513,4 @@ async function boot(){
 boot().catch(()=>render());
 })();
 </script>
+</body></html>
