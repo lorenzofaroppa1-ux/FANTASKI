@@ -1016,9 +1016,9 @@ function raceCard(r){
   else if(r.date<today())note=' · risultati da inserire';
   const canEdit=S.admin&&!r.cancelled&&(!r.closed||done);
   let h=`<div class="race" ${r.cancelled?'style="opacity:.55"':''}><div class="date">${x.d}<small>${x.m}</small></div>
-    <div style="min-width:0"><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${r.w?'<span class="tag">MONDIALI</span>':''}${(S._nx||[]).includes(r.id)?'<span class="tag nx">PROSSIMA</span>':''}${esc(r.name)}</div>
+    <div style="min-width:0"><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${r.w?'<span class="tag">MONDIALI</span>':''}${r.cancelled?'<span class="tag">ANNULLATA</span>':''}${(S._nx||[]).includes(r.id)?'<span class="tag nx">PROSSIMA</span>':''}${esc(r.name)}</div>
     <div class="sub">${esc(DISC[r.d]||r.d)}${note}</div></div>
-    <div>${done?`<button class="ghost" data-act="showRace" data-id="${r.id}">Classifica</button>`:''}${canEdit?`<button data-act="editRace" data-id="${r.id}">${done?'Modifica':'Risultati'}</button>`:''}${S.admin&&!r.cancelled?`<button class="ghost" data-act="delRace" data-id="${r.id}" aria-label="Elimina gara">✕</button>`:''}</div></div>`;
+    <div>${done?`<button class="ghost" data-act="showRace" data-id="${r.id}">Classifica</button>`:''}${canEdit?`<button data-act="editRace" data-id="${r.id}">${done?'Modifica':'Risultati'}</button>`:''}${S.admin&&!r.cancelled&&!r.closed?`<button class="ghost" data-act="cancelRace" data-id="${r.id}">Segna annullata</button>`:''}${S.admin&&r.cancelled?`<button class="ghost" data-act="restoreRace" data-id="${r.id}">Ripristina</button>`:''}${S.admin&&!r.cancelled?`<button class="ghost" data-act="delRace" data-id="${r.id}" aria-label="Elimina gara">✕</button>`:''}</div></div>`;
   if(open&&canEdit){
     const opts=ATH.filter(a=>a.g===r.g).sort((a,b)=>a.n.localeCompare(b.n));
     h+=`<div class="editor"><div class="sub">Scegli chi è arrivato nelle prime ${PTS.length} posizioni (punti FIS: 100, 80, 60… fino a 1). “Altro” per atleti fuori lista.</div>
@@ -1216,6 +1216,16 @@ document.addEventListener('click',async ev=>{
     const name=$('#rn').value.trim(),date=$('#rd').value;if(!name||!date)return;
     try{await S.db.collection('races').add({name,date,g:$('#rg').value,d:$('#rs').value});S.showAdd=false}catch(e){}
     render();
+  }
+  else if(a==='cancelRace'){
+    const r=S.races.find(x=>x.id===id);if(!r)return;
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=r.order?'Annullare? Perdi i risultati inseriti':'Confermi annullamento?';return}
+    const o={...(S.rraw[id]||{}),cancelled:true};delete o.order;delete o.auto;delete o.unm;
+    try{await S.db.doc('races/'+id).set(o);S.openRace=null}catch(e){alert('Operazione non riuscita.');return}
+  }
+  else if(a==='restoreRace'){
+    const r=S.races.find(x=>x.id===id);if(!r)return;
+    try{await S.db.doc('races/'+id).set({...(S.rraw[id]||{}),cancelled:false,closed:r.date<CLOSED_BEFORE})}catch(e){alert('Operazione non riuscita.');return}
   }
   else if(a==='delRace'){
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Elimina?';return}
