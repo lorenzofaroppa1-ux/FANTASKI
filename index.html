@@ -157,6 +157,18 @@ table{width:100%;border-collapse:collapse}
 .rtab td{padding:6px;border-bottom:1px solid var(--line)}.rtab td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap}
 .rtab td:last-child,.rtab th:last-child{text-align:right;font-family:var(--mono);font-weight:700}
 .rtab tr.mine{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+
+.stctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.stctl select{max-width:100%;min-width:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:18px 0}
+.hl{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:3px;padding:10px 12px;min-width:0}
+.hl h3,.sth{font:italic 800 19px/1.1 var(--display);letter-spacing:.03em;margin:0 0 8px}.sth{margin:22px 0 6px}
+.hl ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}.hl li{display:flex;justify-content:space-between;gap:10px;font-size:14px}.hl li span{min-width:0;overflow-wrap:anywhere}.hl li b{font-family:var(--mono);white-space:nowrap}
+.stwrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+.stt{min-width:520px;font-size:14px}.stt th,.stt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.stt th:first-child,.stt td:first-child{text-align:left}
+.thb{all:unset;cursor:pointer;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.thb[aria-pressed="true"]{color:var(--accent)}
+.stt .dtl td{background:var(--bg);text-align:left}.dt{font-size:13px}.dt td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left!important}.dt td:last-child{text-align:right!important;font-family:var(--mono);font-weight:700}
 </style>
 
 <div class="hero">
@@ -182,6 +194,7 @@ table{width:100%;border-collapse:collapse}
 <nav id="nav" aria-label="Sezioni"><div class="in">
   <a href="#squadra" data-v="squadra">La mia squadra</a>
   <a href="#classifica" data-v="classifica">Classifica</a>
+  <a href="#statistiche" data-v="statistiche">Statistiche</a>
   <a href="#gare" data-v="gare">Gare</a>
   <a href="#regole" data-v="regole">Regole</a>
 </div></nav>
@@ -192,20 +205,37 @@ table{width:100%;border-collapse:collapse}
 const FANTASCI_CONFIG = {
   SUPABASE_URL: "https://ltqfmszrdhwdmweuiywi.supabase.co",
   SUPABASE_KEY: "sb_publishable_D_wsmbXwioJyzmszSdTkGg_XDe4wy9K",
-  ADMIN_CODE: "187876491263204"
+  ADMIN_EMAIL: "lorenzo.faroppa1@gmail.com"   // l'organizzatore è chi accede con questa email
 };
 (function(){
   if(window.claude&&window.claude.use)return;
   const C=FANTASCI_CONFIG,ok=C.SUPABASE_URL&&C.SUPABASE_KEY;
   const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-  let uid=ls.get('fs_uid');if(!uid){uid='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);ls.set('fs_uid',uid)}
-  const isAdmin=()=>!!C.ADMIN_CODE&&ls.get('fs_admin')===C.ADMIN_CODE;
-  const base=(C.SUPABASE_URL||'').replace(/\/+$/,'')+'/rest/v1/kv';
-  const hdr=()=>{const h={apikey:C.SUPABASE_KEY,'Content-Type':'application/json'};if(/^eyJ/.test(C.SUPABASE_KEY))h.Authorization='Bearer '+C.SUPABASE_KEY;return h};
+  const API=(C.SUPABASE_URL||'').replace(/\/+$/,''),base=API+'/rest/v1/kv';
+  let sess=null;try{sess=JSON.parse(ls.get('fs_sess')||'null')}catch(e){}
+  const save=x=>{sess=x;if(x)ls.set('fs_sess',JSON.stringify(x));else ls.del('fs_sess')};
+  const mkSess=j=>({access:j.access_token,refresh:j.refresh_token,exp:j.expires_at?j.expires_at*1000:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email});
+  const isAdmin=()=>!!(C.ADMIN_EMAIL&&sess&&sess.email&&sess.email.toLowerCase()===C.ADMIN_EMAIL.toLowerCase());
   const err=m=>{const e=new Error(m);e.code='unavailable';return e};
+  async function auth(path,body){
+    const r=await fetch(API+'/auth/v1/'+path,{method:'POST',headers:{apikey:C.SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    let j={};try{j=await r.json()}catch(e){}
+    if(!r.ok){const e=new Error([j.error_code,j.msg,j.error_description,j.message].filter(Boolean).join(' ')||('auth '+r.status));throw e}
+    return j;
+  }
+  async function token(){
+    if(!sess)throw err('nessun accesso');
+    if(sess.exp-Date.now()<60000){
+      try{save(mkSess(await auth('token?grant_type=refresh_token',{refresh_token:sess.refresh})))}
+      catch(e){save(null);location.reload();throw err('sessione scaduta')}
+    }
+    return sess.access;
+  }
+  const hdr=async()=>({apikey:C.SUPABASE_KEY,'Content-Type':'application/json',Authorization:'Bearer '+await token()});
+  async function onAuthFail(r){if(r.status===401){save(null);location.reload()}}
   async function list(col){
-    const r=await fetch(base+'?select=path,data&path=like.'+encodeURIComponent(col+'/*'),{headers:hdr()});
-    if(!r.ok)throw err('read '+r.status);
+    const r=await fetch(base+'?select=path,data&path=like.'+encodeURIComponent(col+'/*'),{headers:await hdr()});
+    if(!r.ok){await onAuthFail(r);throw err('read '+r.status)}
     return (await r.json()).map(x=>({id:x.path.slice(col.length+1),data:x.data}));
   }
   const subs={};
@@ -217,12 +247,12 @@ const FANTASCI_CONFIG = {
     catch(e){s.cbs.forEach(f=>f.err&&f.err(e))}
   }
   async function put(path,data){
-    const r=await fetch(base,{method:'POST',headers:{...hdr(),Prefer:'resolution=merge-duplicates'},body:JSON.stringify({path,data,updated_at:new Date().toISOString()})});
-    if(!r.ok)throw err('write '+r.status);poll(path.split('/')[0]);
+    const r=await fetch(base,{method:'POST',headers:{...await hdr(),Prefer:'resolution=merge-duplicates'},body:JSON.stringify({path,data,updated_at:new Date().toISOString()})});
+    if(!r.ok){await onAuthFail(r);throw err('write '+r.status)}poll(path.split('/')[0]);
   }
   async function del(path){
-    const r=await fetch(base+'?path=eq.'+encodeURIComponent(path),{method:'DELETE',headers:hdr()});
-    if(!r.ok)throw err('delete '+r.status);poll(path.split('/')[0]);
+    const r=await fetch(base+'?path=eq.'+encodeURIComponent(path),{method:'DELETE',headers:await hdr()});
+    if(!r.ok){await onAuthFail(r);throw err('delete '+r.status)}poll(path.split('/')[0]);
   }
   const db={
     collection(col){return{
@@ -236,24 +266,59 @@ const FANTASCI_CONFIG = {
     }},
     doc(path){return{set:d=>put(path,d),delete:()=>del(path)}}
   };
-  const user={id:async()=>uid,canEdit:async()=>isAdmin(),isOwner:async()=>isAdmin(),can:async()=>true};
-  window.claude={use:async n=>!ok?null:n==='db'?db:n==='user'?user:null};
+  const user={id:async()=>sess&&sess.uid,canEdit:async()=>isAdmin(),isOwner:async()=>isAdmin(),can:async()=>true};
+  let go;const ready=new Promise(r=>{go=r});
+  if(sess)go();
+  window.claude={use:async n=>{if(!ok)return null;await ready;return n==='db'?db:n==='user'?user:null}};
+
+  const msgOf=e=>{const m=(e&&e.message)||'';
+    return /invalid_credentials|invalid login/i.test(m)?'Email o password non corretti.'
+      :/already|exists/i.test(m)?'Esiste già un account con questa email: usa Accedi.'
+      :/weak|short|least|password/i.test(m)?'Password troppo corta o debole (almeno 6 caratteri).'
+      :/not confirmed|email_not_confirmed/i.test(m)?'Conferma prima l’email dal messaggio che hai ricevuto, poi accedi.'
+      :/rate|too many|over_/i.test(m)?'Troppi tentativi, riprova tra qualche minuto.'
+      :/email/i.test(m)?'Controlla l’indirizzo email.':'Non riesco a collegarmi. Riprova.'};
+
   document.addEventListener('DOMContentLoaded',()=>{
-    const bar=document.createElement('div');
-    bar.style.cssText='position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;font:500 12px system-ui,sans-serif;display:flex;gap:6px';
-    const b=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;x.style.cssText='padding:6px 10px;border:1px solid #8896ab;background:#fff;color:#0b1b3f;border-radius:3px;cursor:pointer';return x};
-    if(ok){
-      if(isAdmin())bar.append(b('Esci da organizzatore',()=>{ls.del('fs_admin');location.reload()}));
-      else if(C.ADMIN_CODE)bar.append(b('Organizzatore',()=>{const c=prompt('Codice organizzatore');if(c===null)return;if(c===C.ADMIN_CODE){ls.set('fs_admin',c);location.reload()}else alert('Codice errato')}));
-      bar.append(b('Il mio codice',()=>{prompt('Questo è il tuo codice giocatore. Per usare la stessa squadra su un altro dispositivo, incollalo lì con "Inserisci codice".',uid)}));
-      bar.append(b('Inserisci codice',()=>{const c=prompt('Incolla il codice giocatore');if(c&&/^[\w-]{6,40}$/.test(c)){ls.set('fs_uid',c);location.reload()}}));
-      document.body.append(bar);
-    }else{
+    const css='font:14px/1.45 system-ui,sans-serif;';
+    if(!ok){
       const n=document.createElement('div');
-      n.style.cssText='margin:80px auto 0;max-width:640px;padding:16px;border:2px solid #D6001C;background:#fff;color:#0b1b3f;font:14px/1.5 system-ui,sans-serif';
-      n.innerHTML='<b>Database non collegato.</b> Apri il file in un editor di testo e compila <code>FANTASCI_CONFIG</code> (URL e chiave Supabase, codice organizzatore). Poi, nel progetto Supabase, esegui in SQL Editor:<pre style="white-space:pre-wrap;background:#eef2f8;padding:8px">create table kv(path text primary key, data jsonb not null, updated_at timestamptz default now());\nalter table kv enable row level security;\ncreate policy "lega" on kv for all to anon using (true) with check (true);</pre>';
-      document.body.prepend(n);
+      n.style.cssText='margin:80px auto 0;max-width:640px;padding:16px;border:2px solid #D6001C;background:#fff;color:#0b1b3f;'+css;
+      n.innerHTML='<b>Database non collegato.</b> Apri il file in un editor di testo e compila <code>FANTASCI_CONFIG</code> (URL e chiave Supabase, email dell’organizzatore). Poi, nel progetto Supabase, esegui in SQL Editor:<pre style="white-space:pre-wrap;background:#eef2f8;padding:8px">create table if not exists kv(path text primary key, data jsonb not null, updated_at timestamptz default now());\nalter table kv enable row level security;\ngrant usage on schema public to authenticated;\ngrant select, insert, update, delete on public.kv to authenticated;\ncreate policy "leggi" on kv for select to authenticated using (true);\ncreate policy "squadre" on kv for all to authenticated using (path = \'teams/\'||auth.uid()::text) with check (path = \'teams/\'||auth.uid()::text);\ncreate policy "organizzatore" on kv for all to authenticated using ((auth.jwt()->>\'email\')=\'LA-TUA-EMAIL\') with check ((auth.jwt()->>\'email\')=\'LA-TUA-EMAIL\');</pre>E in Authentication, Sign In / Providers, Email, disattiva "Confirm email".';
+      document.body.prepend(n);return;
     }
+    const bar=document.createElement('div');
+    bar.style.cssText='position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;font:500 12px system-ui,sans-serif;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)';
+    const b=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;x.style.cssText='padding:6px 10px;border:1px solid #8896ab;background:#fff;color:#0b1b3f;border-radius:3px;cursor:pointer';return x};
+    const showBar=()=>{
+      bar.textContent='';
+      bar.append(b((isAdmin()?'Organizzatore · ':'')+'Esci ('+(sess?sess.email:'')+')',()=>{save(null);location.reload()}));
+      if(!bar.isConnected)document.body.append(bar);
+    };
+    if(sess){showBar();return}
+    // schermata di accesso
+    const ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:200;overflow:auto;background:var(--bg,#EDF3F9);color:var(--ink,#0B1B3A);display:flex;align-items:flex-start;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 24px;'+css;
+    ov.innerHTML=`<form id="fsl" style="width:100%;max-width:380px;margin-top:6vh;background:var(--surface,#fff);border:1px solid var(--line,#D2DCE8);border-top:4px solid var(--accent,#D6001C);border-radius:3px;padding:20px;display:grid;gap:10px">
+      <div style="font:italic 800 34px/1 var(--display,system-ui)">FANTA <span style="color:var(--accent,#D6001C)">SCI</span></div>
+      <p id="fsm" style="margin:0;color:var(--muted,#566A85)">Accedi per usare la tua squadra da qualsiasi dispositivo.</p>
+      <label for="fse">Email</label><input id="fse" type="email" autocomplete="username" required style="padding:10px;font-size:16px">
+      <label for="fsp">Password</label><input id="fsp" type="password" autocomplete="current-password" minlength="6" required style="padding:10px;font-size:16px">
+      <div id="fsr" role="alert" style="color:#B00020;min-height:1.4em"></div>
+      <button id="fsb" type="submit" style="padding:11px;font:700 16px system-ui;background:var(--navy,#0B1B3A);color:#fff;border:0;border-radius:3px;cursor:pointer">Accedi</button>
+      <button id="fst" type="button" style="padding:8px;background:none;border:0;color:var(--blue,#0A5EB0);cursor:pointer;font-size:14px;text-decoration:underline">Non hai un account? Creane uno</button></form>`;
+    document.body.append(ov);
+    let mode='login';const $=id=>ov.querySelector('#'+id);
+    $('fst').onclick=()=>{mode=mode==='login'?'signup':'login';$('fsb').textContent=mode==='login'?'Accedi':'Crea account';$('fst').textContent=mode==='login'?'Non hai un account? Creane uno':'Hai già un account? Accedi';$('fsp').autocomplete=mode==='login'?'current-password':'new-password';$('fsr').textContent=''};
+    $('fsl').onsubmit=async ev=>{
+      ev.preventDefault();const em=$('fse').value.trim(),pw=$('fsp').value;$('fsr').textContent='';$('fsb').disabled=true;
+      try{
+        const j=await auth(mode==='login'?'token?grant_type=password':'signup',{email:em,password:pw});
+        if(!j.access_token){$('fsm').textContent='Account creato. Controlla la tua email, conferma l’indirizzo e poi accedi.';mode='signup';$('fst').click();return}
+        save(mkSess(j));ov.remove();showBar();go();
+      }catch(e){$('fsr').textContent=msgOf(e)}
+      finally{$('fsb').disabled=false}
+    };
   });
 })();
 
@@ -723,7 +788,7 @@ const dayName=()=>new Date().toLocaleDateString('it-IT',{weekday:'long'});
 const fmtD=s=>{const d=new Date(s+'T12:00:00');return{d:d.getDate(),m:d.toLocaleDateString('it-IT',{month:'short'}).replace('.','')}};
 
 const S={db:null,uid:null,admin:false,canWrite:null,teams:[],races:buildRaces({}),rraw:{},tl:false,rl:false,al:false,err:'',sample:null,imp:'',gf:'all',
-  nm:{M:'',F:''},gd:'all',lg:'M',vr:null,_nx:[],dr:{M:{ids:[],cap:''},F:{ids:[],cap:''}},sg:'M',draftInit:false,saving:false,saved:'',
+  nm:{M:'',F:''},gd:'all',lg:'M',vr:null,sx:'M',su:'',ss:'pts',so:null,_nx:[],dr:{M:{ids:[],cap:''},F:{ids:[],cap:''}},sg:'M',draftInit:false,saving:false,saved:'',
   view:'squadra',f:{q:'',ds:[],nat:'all',sort:'price',off:false},openTeam:null,openRace:null,showAdd:false,showAth:false,pending:false};
 
 const logOf=(t,g)=>(t&&t[g])||[];
@@ -967,6 +1032,66 @@ function viewRegole(){
   ${row('8. Disposizioni generali','<p>L’elenco degli atleti e i prezzi sono una selezione dell’organizzatore e non l’elenco ufficiale FIS: l’organizzatore può aggiungere atleti, modificarne il prezzo o nasconderli. Il calendario può cambiare per neve e meteo. Le decisioni dell’organizzatore sono definitive.</p>')}
   </div>`;
 }
+
+/* statistiche */
+function athStats(team,g){
+  const map={};let rc=0,rwin=0;
+  const get=id=>map[id]||(map[id]={id,races:0,pts:0,base:0,wins:0,pod:0,top:0,best:99,capBonus:0,det:[]});
+  const cur=lastEntry(team,g);if(cur)cur.ids.forEach(get);
+  for(const r of raceOrdered()){
+    if(!r.order||r.g!==g)continue;
+    const e=entryFor(team,g,r.date);if(!e)continue;rc++;
+    e.ids.forEach(id=>{
+      const a=get(id);a.races++;const i=r.order.indexOf(id),m=id===e.cap?2:1;let p=0;
+      if(i>-1&&i<PTS.length){p=PTS[i]*m;a.pts+=p;a.base+=PTS[i];a.top++;if(i<3)a.pod++;if(i===0)a.wins++;a.best=Math.min(a.best,i+1);if(m===2)a.capBonus+=PTS[i]}
+      a.det.push({r,pos:i>-1&&i<PTS.length?i+1:0,p,cap:m===2});
+    });
+  }
+  return{list:Object.values(map),rc};
+}
+function viewStatistiche(){
+  if(!S.tl)return '<div class="notice">Carico le statistiche…</div>';
+  if(!S.teams.length)return '<div class="notice">Nessuna squadra in lega: le statistiche compaiono dopo la prima squadra e le prime gare.</div>';
+  const g=S.sx,tid=S.su&&S.teams.some(t=>t.id===S.su)?S.su:(myTeam()?S.uid:S.teams[0].id),team=S.teams.find(t=>t.id===tid);
+  const lab=t=>([tn(t,g),tn(t,g==='M'?'F':'M')].find(Boolean)||'Senza nome')+(t.id===S.uid?' (tu)':'');
+  const ctr=`<div class="stctl"><div class="seg" role="group" aria-label="Squadra">${[['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="stG" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div>
+    <label class="sr" for="stu">Giocatore</label><select id="stu">${S.teams.map(t=>`<option value="${esc(t.id)}"${t.id===tid?' selected':''}>${esc(lab(t))}</option>`).join('')}</select></div>`;
+  const head=`<h2>Statistiche ${g==='F'?'donne':'uomini'}</h2>`;
+  if(!lastEntry(team,g))return head+ctr+`<div class="notice">${tid===S.uid?'Non hai ancora composto la squadra '+(g==='F'?'femminile':'maschile')+'. Vai su “La mia squadra”.':'Questo giocatore non ha ancora composto la squadra '+(g==='F'?'femminile':'maschile')+'.'}</div>`;
+  const {list,rc}=athStats(team,g);
+  const nm=a=>BY[a.id]?BY[a.id].n:a.id,nat=a=>BY[a.id]?BY[a.id].c:'';
+  const tot=k=>list.reduce((x,a)=>x+a[k],0);
+  const tiles=[[tot('pts'),'punti totali'],[rc,rc===1?'gara conteggiata':'gare conteggiate'],[tot('wins'),'vittorie'],[tot('pod'),'podi'],[tot('top'),'piazzamenti top 30'],[tot('capBonus'),'punti bonus capitano']];
+  const tl=`<div class="facts">${tiles.map(([v,l])=>`<div class="fact"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const avg=a=>a.races?a.pts/a.races:0;
+  const hl=(t,arr,f)=>`<div class="hl"><h3>${t}</h3>${arr.length?`<ol>${arr.map(a=>`<li><span>${esc(nm(a))}</span><b>${f(a)}</b></li>`).join('')}</ol>`:'<p class="small muted">Ancora nessun dato.</p>'}</div>`;
+  const played=list.filter(a=>a.races>0);
+  const price=a=>BY[a.id]?+BY[a.id].p||0:0;
+  const hls=rc?`<div class="hlgrid">
+    ${hl('Più utilizzati',[...played].sort((a,b)=>b.races-a.races||b.pts-a.pts).slice(0,3),a=>a.races+' gare')}
+    ${hl('Migliori',[...played].filter(a=>a.pts>0).sort((a,b)=>b.pts-a.pts).slice(0,3),a=>a.pts+' pt')}
+    ${hl('Peggiori',[...played].sort((a,b)=>avg(a)-avg(b)||b.races-a.races).slice(0,3),a=>a.pts+' pt in '+a.races)}
+    ${hl('Miglior affare',[...played].filter(a=>price(a)>0&&a.pts>0).sort((a,b)=>b.pts/price(b)-a.pts/price(a)).slice(0,3),a=>(a.pts/price(a)).toFixed(1)+' pt/cr.')}
+  </div>`:`<div class="notice">Le classifiche degli atleti si riempiono dopo le prime gare con risultati.</div>`;
+  const key={n:a=>nm(a).toLowerCase(),races:a=>a.races,pts:a=>a.pts,avg:avg,pod:a=>a.pod,wins:a=>a.wins,top:a=>a.top,best:a=>a.best};
+  const k=key[S.ss]||key.pts,asc=S.ss==='n'||S.ss==='best';
+  const sorted=[...list].sort((a,b)=>{const x=k(a),y=k(b);const c=x<y?-1:x>y?1:0;return (asc?c:-c)||b.pts-a.pts||nm(a).localeCompare(nm(b))});
+  const th=(v,l)=>`<th><button class="thb" data-act="stSort" data-v="${v}" aria-pressed="${S.ss===v}">${l}</button></th>`;
+  const rows=sorted.map(a=>{
+    const open=S.so===a.id;
+    const det=open?`<tr class="dtl"><td colspan="8">${a.det.length?`<table class="dt">${a.det.map(d=>`<tr><td>${fmtD(d.r.date).d} ${fmtD(d.r.date).m}</td><td>${esc(d.r.name)} · ${esc(DISC[d.r.d]||d.r.d)}</td><td>${d.pos?d.pos+'°':'fuori top 30'}${d.cap&&d.p?' · capitano ×2':''}</td><td>${d.p}</td></tr>`).join('')}</table>`:'<span class="muted">Nessuna gara ancora con questo atleta in squadra.</span>'}</td></tr>`:'';
+    return `<tr><td><button class="rlink" data-act="stOpen" data-id="${esc(a.id)}" aria-expanded="${open}">${esc(nm(a))}</button> <span class="muted small">${esc(nat(a))}</span></td><td>${a.races}</td><td><b>${a.pts}</b></td><td>${a.races?avg(a).toFixed(1):'–'}</td><td>${a.pod}</td><td>${a.wins}</td><td>${a.top}</td><td>${a.best<99?a.best+'°':'–'}</td></tr>${det}`}).join('');
+  const table=`<h3 class="sth">Atleta per atleta</h3><p class="small muted" style="margin:0 0 8px">Contano solo le gare disputate mentre l’atleta era in squadra. Tocca un nome per vedere il dettaglio gara per gara.</p>
+    <div class="stwrap"><table class="stt"><thead><tr>${th('n','Atleta')}${th('races','Gare')}${th('pts','Punti')}${th('avg','Media')}${th('pod','Podi')}${th('wins','Vitt.')}${th('top','Top 30')}${th('best','Migl.')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  // lega
+  const sq=S.teams.map(t=>lastEntry(t,g)).filter(Boolean),cnt={},cc={};
+  sq.forEach(e=>{e.ids.forEach(i=>cnt[i]=(cnt[i]||0)+1);if(e.cap)cc[e.cap]=(cc[e.cap]||0)+1});
+  const topN=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]||(BY[a[0]]?.n||'').localeCompare(BY[b[0]]?.n||'')).slice(0,n);
+  const li=(arr)=>`<ol>${arr.map(([id,c])=>`<li><span>${esc(BY[id]?BY[id].n:id)}</span><b>${c} su ${sq.length}</b></li>`).join('')}</ol>`;
+  const lega=sq.length?`<h3 class="sth">Nella lega</h3><div class="hlgrid"><div class="hl"><h3>Atleti più scelti</h3>${li(topN(cnt,5))}</div><div class="hl"><h3>Capitani più scelti</h3>${li(topN(cc,3))}</div></div>`:'';
+  return head+ctr+tl+hls+table+lega;
+}
+
 function raceModal(){
   const r=S.vr&&S.races.find(x=>x.id===S.vr);if(!r||!r.order)return '';
   const x=fmtD(r.date),mine=myTeam(),e=mine?entryFor(mine,r.g,r.date):null;
@@ -983,7 +1108,7 @@ function render(){
   renderNext();
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
-  m.innerHTML=(S.view==='classifica'?viewClassifica():S.view==='gare'?viewGare():S.view==='regole'?viewRegole():viewSquadra())+raceModal();
+  m.innerHTML=(S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='gare'?viewGare():S.view==='regole'?viewRegole():viewSquadra())+raceModal();
   if(S.vr){const c=document.getElementById('closeRace');if(c&&!S._vrf){c.focus();S._vrf=true}}
 }
 function safeRender(){
@@ -994,7 +1119,7 @@ function safeRender(){
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(S.pending&&!(document.activeElement&&['INPUT','SELECT'].includes(document.activeElement.tagName))){S.pending=false;render()}},0)});
 function route(){
   const h=(location.hash||'#squadra').slice(1);
-  S.view=['squadra','classifica','gare','regole'].includes(h)?h:'squadra';render();
+  S.view=['squadra','classifica','statistiche','gare','regole'].includes(h)?h:'squadra';render();
 }
 window.addEventListener('hashchange',route);
 
@@ -1036,6 +1161,9 @@ document.addEventListener('click',async ev=>{
   else if(a==='toggleAth'){S.showAth=!S.showAth;render()}
   else if(a==='editRace'){S.openRace=S.openRace===id?null:id;render()}
   else if(a==='gf'){S.gf=b.dataset.v;render()}
+  else if(a==='stG'){S.sx=b.dataset.v;S.so=null;render()}
+  else if(a==='stSort'){S.ss=b.dataset.v;render()}
+  else if(a==='stOpen'){S.so=S.so===id?null:id;render()}
   else if(a==='showRace'){S.vr=id;S._vrf=false;render()}
   else if(a==='closeRace'){S.vr=null;S._vrf=false;render()}
   else if(a==='pasteApply'){applyPasted(id)}
@@ -1086,6 +1214,7 @@ document.addEventListener('change',async ev=>{
   const t=ev.target;
   if(t.id==='sort'){S.f.sort=t.value;render()}
   else if(t.id==='fnat'){S.f.nat=t.value;render()}
+  else if(t.id==='stu'){S.su=t.value;S.so=null;render()}
   else if(t.id==='foff'){S.f.off=t.checked;render()}
   else if(t.dataset&&t.dataset.price){
     const id=t.dataset.price,p=Math.round(+t.value);if(!(p>0&&p<=60))return;
