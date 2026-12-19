@@ -163,6 +163,13 @@ table{width:100%;border-collapse:collapse}
 
 .stctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.stctl select{max-width:100%;min-width:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.chartbox{border:1px solid var(--line);border-radius:3px;background:var(--surface);padding:12px 12px 8px}
+.lgds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lgd{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font:500 12.5px var(--body);cursor:pointer}
+.lgd i{width:10px;height:10px;border-radius:50%;flex:none}
+.lgd[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.wa{background:#1FA855;color:#fff;border:0;border-radius:3px;padding:9px 14px;font:600 13.5px var(--body);cursor:pointer}
 .hlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:18px 0}
 .hl{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:3px;padding:10px 12px;min-width:0}
 .hl h3,.sth{font:italic 800 19px/1.1 var(--display);letter-spacing:.03em;margin:0 0 8px}.sth{margin:22px 0 6px}
@@ -670,8 +677,8 @@ Johannes Strolz|AUT|SL GS|8
 Victor Muffat-Jeandet|FRA|SL GS|8
 Nils Allègre|FRA|DH SG|8
 Marco Kohler|SUI|DH SG|8
-Justin Murisier|SUI|GS DH|8
-Bryce Bennett|USA|DH|8
+Justin Murisier|SUI|GS DH SG|8
+Bryce Bennett|USA|DH SG|8
 Sam Morse|USA|DH SG|8
 Fabio Gstrein|AUT|SL|7
 Patrick Feurstein|AUT|GS SL|7
@@ -688,7 +695,7 @@ Otmar Striedinger|AUT|DH|6
 Luca Aerni|SUI|SL|6
 Albert Popov|BUL|SL|6
 Stefan Hadalin|SLO|SL|6
-Miha Hrobat|SLO|SL SG|6
+Miha Hrobat|SLO|DH SG|6
 Kyle Negomir|USA|DH|6
 Jared Goldberg|USA|SG|6
 Tommy Ford|USA|GS|6
@@ -819,7 +826,7 @@ Ricarda Haaser|AUT|SG GS|9
 Tamara Tippler|AUT|DH SG|9
 Priska Ming-Nufer|SUI|DH SG|9
 Kira Weidle-Winkelmann|GER|DH SG|9
-Estelle Alphand|SWE|GS SL|9
+Estelle Alphand|SWE|GS SL SG|9
 Andreja Slokar|SLO|SL|9
 Valérie Grenier|CAN|GS|9
 Laurence St-Germain|CAN|SL|9
@@ -913,7 +920,7 @@ Elisabeth Bocock|USA|GS|4
 Anna Trocker|ITA|GS|4
 Doriane Escané|FRA|GS|4
 Simone Wild|SUI|GS|4
-Fabiana Dorigo|GER|GS DH|4
+Fabiana Dorigo|GER|DH SG GS|4
 Sara Allemand|ITA|SG|4
 Elvedina Muzaferija|BIH|DH SG|4
 Carmen Spielberger|AUT|DH SG|4
@@ -951,7 +958,7 @@ const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 const BASE=[];
 const bump=x=>Math.ceil(Math.round(x*105)/100);   // +5%, arrotondato per eccesso al credito intero
 for(const g of ['M','F'])RAW[g].split('\n').forEach(l=>{const [n,c,d,p]=l.split('|');BASE.push({id:slug(n),n,c,g,d,p:bump(+p)})});
-const RETIRED=new Set(['Alexis Pinturault','Tommy Ford','Jared Goldberg','Romed Baumann','Niels Hintermann','Dave Ryding','Riley Seger','Stephanie Venier','Joana Hählen','Mirjam Puchner','Ana Bucik Jogan'].map(slug));
+const RETIRED=new Set(['Alexis Pinturault','Tommy Ford','Jared Goldberg','Romed Baumann','Niels Hintermann','Dave Ryding','Riley Seger','Stephanie Venier','Joana Hählen','Mirjam Puchner','Ana Bucik Jogan','Michelle Gisin'].map(slug));
 let ATH=[],BY={},OVR={};
 function buildAth(){
   const out=[];
@@ -1002,6 +1009,21 @@ function scoreTeam(team){
   for(const r of S.races){if(!r.order)continue;const e=entryFor(team,r.g,r.date);const s=e?raceScore(r.order,e.ids,e.cap):0;total[r.g]+=s;rows.push({r,s,has:!!e})}
   rows.sort((a,b)=>a.r.date<b.r.date?-1:1);return{M:total.M,F:total.F,total:total.M+total.F,rows};
 }
+
+/* orari indicativi, ora italiana */
+function raceTimes(r){
+  const n=(r.name||'').toLowerCase(),has=(...k)=>k.some(x=>n.includes(x)),d=r.d,f=r.g==='F';
+  if(has('beaver creek'))return d==='GS'||d==='SL'?['18:00','21:00']:['19:00'];
+  if(has('copper mountain'))return d==='SG'?['19:45']:['18:00','21:00'];
+  if(has('killington','tremblant'))return ['15:30','18:30'];
+  if(has('sun valley'))return d==='DH'||d==='SG'?['18:30']:['17:30','20:30'];
+  if(d==='DH')return ['11:30'];
+  if(d==='SG')return [f?'11:00':'11:30'];
+  if(has('madonna','schladming','flachau','courchevel'))return ['17:45','20:45'];
+  if(has('alta badia','kranjska'))return ['09:30','12:30'];
+  return ['10:00','13:00'];
+}
+function timeTxt(r){const t=raceTimes(r);return t.length>1?`1ª manche ${t[0]} · 2ª ${t[1]}`:`ore ${t[0]}`}
 const raceOrdered=()=>[...S.races].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
 
 /* regole cambi */
@@ -1062,7 +1084,7 @@ function renderNext(){
   S._nx=ups.map(r=>r.id);
   let h='';
   if(ups.length){h+=`<span class="lab">${ups.length>1?'Prossime gare':'Prossima gara'}</span>`;
-    ups.forEach(up=>{const x=fmtD(up.date);h+=`<span><b>${esc(up.name)}</b> · ${x.d} ${x.m} · ${up.g==='F'?'donne':'uomini'} ${(DISC[up.d]||'').toLowerCase()}</span>`})}
+    ups.forEach(up=>{const x=fmtD(up.date);h+=`<span><b>${esc(up.name)}</b> · ${x.d} ${x.m} · ${up.g==='F'?'donne':'uomini'} ${(DISC[up.d]||'').toLowerCase()} · ${timeTxt(up)}</span>`})}
   else h+='<span class="lab">Nessuna gara in programma</span>';
   h+=`<span>${done} ${done===1?'gara conclusa':'gare concluse'}</span><span id="cdw"></span>`;
   $('#next').innerHTML=h;tickCd();
@@ -1149,7 +1171,10 @@ function viewClassifica(){
   const title=T?'Classifica generale':g==='F'?'Classifica donne':'Classifica uomini';
   if(!rows.length)return seg+`<h2>${title}</h2><div class="notice">Nessuna squadra ${g==='F'?'femminile':'maschile'} composta finora.</div>`;
   let rank=0,prev=null;
-  return seg+`<h2>${title}</h2><div class="lb">`+rows.map((x,i)=>{
+  {const nrace=S.races.filter(r=>r.order&&!r.cancelled&&(T||r.g===g)).length;let rk=0,pv=null;
+   const ml=['🥇','🥈','🥉'];
+   S._lb=`🎿 *Fanta Sci* · ${title}\n`+(nrace?`Dopo ${nrace} ${nrace===1?'gara':'gare'}\n`:'')+'\n'+rows.map((x,i)=>{if(x.pt!==pv){rk=i+1;pv=x.pt}return (rk<=3?ml[rk-1]:rk+'.')+' '+nm(x.t)+' — '+x.pt+' pt'}).join('\n')+'\n\n'+location.origin+location.pathname}
+  return seg+`<h2>${title}</h2><p style="margin:-4px 0 12px"><button data-act="shareLb" class="wa">Condividi su WhatsApp</button></p><div class="lb">`+rows.map((x,i)=>{
     if(x.pt!==prev){rank=i+1;prev=x.pt}
     const key=g+':'+x.t.id,open=S.openTeam===key;
     let det='';
@@ -1177,7 +1202,7 @@ function raceCard(r){
   const canEdit=S.admin&&!r.cancelled&&(!r.closed||done);
   let h=`<div class="race" ${r.cancelled?'style="opacity:.55"':''}><div class="date">${x.d}<small>${x.m}</small></div>
     <div style="min-width:0"><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${r.w?'<span class="tag">MONDIALI</span>':''}${r.cancelled?'<span class="tag">ANNULLATA</span>':''}${(S._nx||[]).includes(r.id)?'<span class="tag nx">PROSSIMA</span>':''}${esc(r.name)}</div>
-    <div class="sub">${esc(DISC[r.d]||r.d)}${note}</div></div>
+    <div class="sub">${esc(DISC[r.d]||r.d)}${!done&&!r.cancelled&&!r.closed&&r.date>=today()?' · '+timeTxt(r):''}${note}</div></div>
     <div>${done?`<button class="ghost" data-act="showRace" data-id="${r.id}">Classifica</button>`:''}${canEdit?`<button data-act="editRace" data-id="${r.id}">${done?'Modifica':'Risultati'}</button>`:''}${S.admin&&!r.cancelled&&!r.closed?`<button class="ghost" data-act="cancelRace" data-id="${r.id}">Segna annullata</button>`:''}${S.admin&&r.cancelled?`<button class="ghost" data-act="restoreRace" data-id="${r.id}">Ripristina</button>`:''}${S.admin&&!r.cancelled?`<button class="ghost" data-act="delRace" data-id="${r.id}" aria-label="Elimina gara">✕</button>`:''}</div></div>`;
   if(open&&canEdit){
     const opts=ATH.filter(a=>a.g===r.g).sort((a,b)=>a.n.localeCompare(b.n));
@@ -1213,7 +1238,7 @@ function viewGare(){
   h+=`<h2 style="margin-top:26px">Concluse <span class="small muted">(${dn.length})</span></h2>`;
   if(dn.length>6&&!S.dnAll){h+=`<div class="races">${dn.slice(0,6).map(raceCard).join('')}</div><p><button data-act="togDn">Mostra tutte le ${dn.length} gare concluse</button></p>`}
   else h+=`<div class="races">${dn.map(raceCard).join('')||'<div class="notice">Nessun risultato inserito.</div>'}</div>${dn.length>6?'<p><button data-act="togDn">Mostra meno</button></p>':''}`;
-  h+='<p class="small muted">Calendario FIS 2026-27 incrociato da più fonti. Le gare già disputate prima dell’inizio del gioco non danno punti. Il calendario può cambiare per neve e meteo: l’organizzatore della lega può correggerlo.</p>';
+  h+='<p class="small muted">Calendario FIS 2026-27 incrociato da più fonti. Le gare già disputate prima dell’inizio del gioco non danno punti. Il calendario può cambiare per neve e meteo: l’organizzatore della lega può correggerlo.</p><p class="small muted">Gli orari delle gare da correre sono in <b>ora italiana</b> e sono indicativi (orari tipici per sede e disciplina): controlla sempre il programma ufficiale FIS.</p>';
   return h;
 }
 function viewRegole(){
@@ -1252,6 +1277,27 @@ function athStats(team,g){
     });
   }
   return{list:Object.values(map),rc};
+}
+
+function progChart(g,sel){
+  const rs=S.races.filter(r=>r.order&&!r.cancelled&&r.g===g).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
+  const ts=S.teams.filter(t=>lastEntry(t,g));
+  if(rs.length<2||!ts.length)return '';
+  const PAL=['#0A5EB0','#12795A','#B35A00','#6B3FA0','#0B7285','#8A1C4B','#4F7A00','#3B4A63','#7A3E1D','#C4162A'];
+  const ser=ts.map((t,i)=>{let c=0;const pts=[0];rs.forEach(r=>{const e=entryFor(t,g,r.date);c+=e?raceScore(r.order,e.ids,e.cap):0;pts.push(c)});return{t,pts,col:t.id===sel?'var(--accent)':PAL[i%PAL.length]}});
+  const mx=Math.max(10,...ser.map(x=>x.pts[x.pts.length-1])),step=[10,20,50,100,200,500,1000,2000].find(v=>mx/v<=5)||5000,top=Math.ceil(mx/step)*step;
+  const W=640,H=250,L=44,R=14,T=12,B=34,X=i=>L+(W-L-R)*i/rs.length,Y=v=>T+(H-T-B)*(1-v/top);
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento dei punti gara dopo gara" style="width:100%;height:auto;display:block">`;
+  for(let v=0;v<=top;v+=step)svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
+  const every=Math.ceil(rs.length/8);
+  rs.forEach((r,i)=>{if(i%every===0||i===rs.length-1){const x=fmtD(r.date);svg+=`<text x="${X(i+1)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--muted)">${x.d} ${x.m}</text>`}});
+  const order=[...ser].sort((a,b)=>(a.t.id===sel)-(b.t.id===sel));
+  order.forEach(x=>{const on=x.t.id===sel;
+    svg+=`<polyline fill="none" stroke="${x.col}" stroke-width="${on?3.5:2}" stroke-linejoin="round" stroke-linecap="round" opacity="${on?1:.8}" points="${x.pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
+    svg+=`<circle cx="${X(rs.length)}" cy="${Y(x.pts[rs.length])}" r="${on?5:3.5}" fill="${x.col}"/>`});
+  svg+='</svg>';
+  const leg=[...ser].sort((a,b)=>b.pts[rs.length]-a.pts[rs.length]).map(x=>`<button class="lgd" data-act="stPick" data-id="${esc(x.t.id)}" aria-pressed="${x.t.id===sel}"><i style="background:${x.col}"></i>${esc(tn(x.t,g)||'Senza nome')} <b>${x.pts[rs.length]}</b></button>`).join('');
+  return `<h3 class="sth">Andamento della lega</h3><div class="chartbox">${svg}<div class="lgds">${leg}</div></div><p class="small muted" style="margin:6px 0 0">Punti accumulati gara dopo gara. Tocca un nome per evidenziare la squadra.</p>`;
 }
 function viewStatistiche(){
   if(!S.tl)return '<div class="notice">Carico le statistiche…</div>';
@@ -1293,7 +1339,7 @@ function viewStatistiche(){
   const topN=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]||(BY[a[0]]?.n||'').localeCompare(BY[b[0]]?.n||'')).slice(0,n);
   const li=(arr)=>`<ol>${arr.map(([id,c])=>`<li><span>${esc(BY[id]?BY[id].n:id)}</span><b>${c} su ${sq.length}</b></li>`).join('')}</ol>`;
   const lega=sq.length?`<h3 class="sth">Nella lega</h3><div class="hlgrid"><div class="hl"><h3>Atleti più scelti</h3>${li(topN(cnt,5))}</div><div class="hl"><h3>Capitani più scelti</h3>${li(topN(cc,3))}</div></div>`:'';
-  return head+ctr+tl+hls+table+lega;
+  return head+ctr+tl+progChart(g,tid)+hls+table+lega;
 }
 
 function raceModal(){
@@ -1373,6 +1419,8 @@ document.addEventListener('click',async ev=>{
   else if(a==='closeRace'){S.vr=null;S._vrf=false;render()}
   else if(a==='pasteApply'){applyPasted(id)}
   else if(a==='gd'){S.gd=b.dataset.v;render()}
+  else if(a==='shareLb'){if(S._lb)window.open('https://wa.me/?text='+encodeURIComponent(S._lb),'_blank','noopener')}
+  else if(a==='stPick'){S.su=id;S.so=null;render()}
   else if(a==='lg'){S.lg=b.dataset.v;S.openTeam=null;render()}
   else if(a==='ds'){const v=b.dataset.v;S.f.ds=S.f.ds.includes(v)?S.f.ds.filter(x=>x!==v):[...S.f.ds,v];render()}
   else if(a==='addRace'){
