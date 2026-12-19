@@ -599,6 +599,7 @@ const CAL=`2026-10-25|M|GS|Sölden
 2027-01-16|F|DH|Cortina d'Ampezzo
 2027-01-17|F|SG|Cortina d'Ampezzo
 2027-01-19|F|GS|Kronplatz
+2027-01-20|F|GS|Kronplatz
 2027-01-23|F|GS|Jasná
 2027-01-24|F|SL|Jasná
 2027-01-29|F|GS|Kranjska Gora
@@ -1011,7 +1012,13 @@ function scoreTeam(team){
 }
 
 /* orari indicativi, ora italiana */
+const TM={'f-20261220-gs':['09:30','12:30'],'m-20261220-gs':['10:30','13:30'],'m-20261221-sl':['17:45','21:00'],'f-20261222-sl':['17:45','20:45'],'m-20261223-sl':['17:45','21:00'],
+ 'f-20261228-gs':['10:00','13:00'],'m-20261228-dh':['11:30'],'f-20261229-sl':['10:00','13:00'],'m-20261229-sg':['11:30'],'m-20270102-gs':['10:00','13:00'],'m-20270103-sl':['10:00','13:00'],
+ 'f-20270104-gs':['17:45','20:45'],'f-20270105-sl':['18:00','21:00'],'m-20270109-gs':['10:30','13:30'],'f-20270109-dh':['11:30'],'m-20270110-sl':['10:30','13:30'],'f-20270110-sg':['11:30'],
+ 'f-20270115-dh':['11:00'],'m-20270115-sg':['12:30'],'f-20270116-dh':['11:00'],'m-20270116-dh':['12:30'],'m-20270117-sl':['10:00','13:00'],'f-20270117-sg':['11:15'],
+ 'f-20270119-gs':['10:30','13:30'],'f-20270120-gs':['10:30','13:30']};
 function raceTimes(r){
+  if(TM[r.id])return TM[r.id];
   const n=(r.name||'').toLowerCase(),has=(...k)=>k.some(x=>n.includes(x)),d=r.d,f=r.g==='F';
   if(has('beaver creek'))return d==='GS'||d==='SL'?['18:00','21:00']:['19:00'];
   if(has('copper mountain'))return d==='SG'?['19:45']:['18:00','21:00'];
@@ -1023,7 +1030,7 @@ function raceTimes(r){
   if(has('alta badia','kranjska'))return ['09:30','12:30'];
   return ['10:00','13:00'];
 }
-function timeTxt(r){const t=raceTimes(r);return t.length>1?`1ª manche ${t[0]} · 2ª ${t[1]}`:`ore ${t[0]}`}
+function timeTxt(r){const t=raceTimes(r),o=TM[r.id]?'':' (indicativo)';return (t.length>1?`1ª manche ${t[0]} · 2ª ${t[1]}`:`ore ${t[0]}`)+o}
 const raceOrdered=()=>[...S.races].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
 
 /* regole cambi */
@@ -1238,7 +1245,7 @@ function viewGare(){
   h+=`<h2 style="margin-top:26px">Concluse <span class="small muted">(${dn.length})</span></h2>`;
   if(dn.length>6&&!S.dnAll){h+=`<div class="races">${dn.slice(0,6).map(raceCard).join('')}</div><p><button data-act="togDn">Mostra tutte le ${dn.length} gare concluse</button></p>`}
   else h+=`<div class="races">${dn.map(raceCard).join('')||'<div class="notice">Nessun risultato inserito.</div>'}</div>${dn.length>6?'<p><button data-act="togDn">Mostra meno</button></p>':''}`;
-  h+='<p class="small muted">Calendario FIS 2026-27 incrociato da più fonti. Le gare già disputate prima dell’inizio del gioco non danno punti. Il calendario può cambiare per neve e meteo: l’organizzatore della lega può correggerlo.</p><p class="small muted">Gli orari delle gare da correre sono in <b>ora italiana</b> e sono indicativi (orari tipici per sede e disciplina): controlla sempre il programma ufficiale FIS.</p>';
+  h+='<p class="small muted">Calendario FIS 2026-27 incrociato da più fonti. Le gare già disputate prima dell’inizio del gioco non danno punti. Il calendario può cambiare per neve e meteo: l’organizzatore della lega può correggerlo.</p><p class="small muted">Gli orari sono in <b>ora italiana</b>. Fino al 20 gennaio sono quelli del programma ufficiale; per le gare successive sono indicativi (orari tipici per sede e disciplina) e verranno aggiornati.</p>';
   return h;
 }
 function viewRegole(){
