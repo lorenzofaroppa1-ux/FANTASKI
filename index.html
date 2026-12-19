@@ -980,7 +980,7 @@ function buildRaces(raw){
     const o=raw[x.id]||{},b=m.get(x.id);
     if(!b){
       if(x.date<today()||x.st==='c'||o.deleted)return;
-      m.set(x.id,{id:x.id,date:x.date,g:x.g,d:x.d,name:(x.place||'Gara').replace(/-Groeden.*$/,'')+(x.rep?' (recupero '+x.rep+')':''),cancelled:false,w:false,closed:false,base:true,synced:true});
+      m.set(x.id,{id:x.id,date:x.date,g:x.g,d:x.d,name:(x.place||'Gara').replace(/-Groeden.*$/,'').replace(/\s*\([A-Z]{3}\)\s*$/,'')+(x.rep?' (recupero '+x.rep+')':''),cancelled:false,w:false,closed:false,base:true,synced:true});
     }else if(x.st==='c'&&!o.order&&o.cancelled===undefined&&!b.cancelled){b.cancelled=true;b.closed=true}
   });
   Object.entries(raw).forEach(([id,o])=>{
