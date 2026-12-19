@@ -970,8 +970,19 @@ function buildAth(){
 buildAth();
 const BASER=CAL.split('\n').map(l=>{const [date,g,d,name,fl]=l.split('|');
   const x=fl==='x';return{id:g.toLowerCase()+'-'+date.replace(/-/g,'')+'-'+d.toLowerCase(),date,g,d,name,cancelled:x,w:fl==='w',closed:date<CLOSED_BEFORE||x,base:true}});
+let SYNC={};
+const RR=id=>{const r=S.races.find(x=>x.id===id),b=S.rraw[id]||{};return r&&r.synced&&!b.date?{name:r.name,date:r.date,g:r.g,d:r.d,...b}:b};
 function buildRaces(raw){
   const m=new Map(BASER.map(r=>[r.id,{...r}]));
+  // calendario sincronizzato dalla FIS (solo sovrapposizione: non cancella nulla, non tocca risultati)
+  ((SYNC&&SYNC.races)||[]).forEach(x=>{
+    if(!x||!x.id||!x.date)return;
+    const o=raw[x.id]||{},b=m.get(x.id);
+    if(!b){
+      if(x.date<today()||x.st==='c'||o.deleted)return;
+      m.set(x.id,{id:x.id,date:x.date,g:x.g,d:x.d,name:(x.place||'Gara').replace(/-Groeden.*$/,'')+(x.rep?' (recupero '+x.rep+')':''),cancelled:false,w:false,closed:false,base:true,synced:true});
+    }else if(x.st==='c'&&!o.order&&o.cancelled===undefined&&!b.cancelled){b.cancelled=true;b.closed=true}
+  });
   Object.entries(raw).forEach(([id,o])=>{
     if(m.has(id))Object.assign(m.get(id),o);else m.set(id,{id,...o});
   });
@@ -1438,23 +1449,23 @@ document.addEventListener('click',async ev=>{
   else if(a==='cancelRace'){
     const r=S.races.find(x=>x.id===id);if(!r)return;
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=r.order?'Annullare? Perdi i risultati inseriti':'Confermi annullamento?';return}
-    const o={...(S.rraw[id]||{}),cancelled:true};delete o.order;delete o.auto;delete o.unm;
+    const o={...RR(id),cancelled:true};delete o.order;delete o.auto;delete o.unm;
     try{await S.db.doc('races/'+id).set(o);S.openRace=null}catch(e){alert('Operazione non riuscita.');return}
   }
   else if(a==='restoreRace'){
     const r=S.races.find(x=>x.id===id);if(!r)return;
-    try{await S.db.doc('races/'+id).set({...(S.rraw[id]||{}),cancelled:false,closed:r.date<CLOSED_BEFORE})}catch(e){alert('Operazione non riuscita.');return}
+    try{await S.db.doc('races/'+id).set({...RR(id),cancelled:false,closed:r.date<CLOSED_BEFORE})}catch(e){alert('Operazione non riuscita.');return}
   }
   else if(a==='delRace'){
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Elimina?';return}
     const r=S.races.find(x=>x.id===id);
-    try{if(r&&r.base)await S.db.doc('races/'+id).set({...(S.rraw[id]||{}),deleted:true});else await S.db.doc('races/'+id).delete()}catch(e){}
+    try{if(r&&r.base)await S.db.doc('races/'+id).set({...RR(id),deleted:true});else await S.db.doc('races/'+id).delete()}catch(e){}
   }
   else if(a==='saveRes'){
     const sel=[...document.querySelectorAll('select[data-pos]')].map(s=>s.value);
     const used=sel.filter(Boolean);
     if(new Set(used).size!==used.length){$('#reserr').textContent='Un atleta compare due volte.';return}
-    try{await S.db.doc('races/'+id).set({...(S.rraw[id]||{}),order:sel,auto:false});S.openRace=null;S.imp=''}catch(e){$('#reserr').textContent='Salvataggio non riuscito.';return}
+    try{await S.db.doc('races/'+id).set({...RR(id),order:sel,auto:false});S.openRace=null;S.imp=''}catch(e){$('#reserr').textContent='Salvataggio non riuscito.';return}
     render();
   }
   else if(a==='import')importRes(id,b);
@@ -1584,7 +1595,7 @@ async function importAll(btn){
     try{
       const o=await fetchOrder(r);
       if(!o||o.order.filter(Boolean).length===0){miss++;continue}
-      await S.db.doc('races/'+r.id).set({...(S.rraw[r.id]||{}),order:o.order,auto:true,unm:o.unm.slice(0,30)});
+      await S.db.doc('races/'+r.id).set({...RR(r.id),order:o.order,auto:true,unm:o.unm.slice(0,30)});
       done++;
     }catch(e){miss++;if(e&&(e.code==='not_granted'||e.code==='rate_limited'))break}
   }
@@ -1605,6 +1616,7 @@ async function boot(){
   const fail=()=>{S.err='Non riesco a raggiungere i dati della lega.';render()};
   db.collection('teams').onSnapshot(s=>{S.teams=s.docs.map(d=>({id:d.id,...d.data()}));S.tl=true;initDraft();safeRender()},fail);
   db.collection('races').onSnapshot(s=>{S.rraw={};s.docs.forEach(d=>S.rraw[d.id]=d.data());S.races=buildRaces(S.rraw);S.rl=true;safeRender()},fail);
+  db.collection('sync').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='calendar');SYNC=d?d.data():{};S.races=buildRaces(S.rraw);safeRender()},()=>{});
   db.collection('athletes').onSnapshot(s=>{OVR={};s.docs.forEach(d=>OVR[d.id]=d.data());buildAth();S.al=true;safeRender()},fail);
   render();
 }
