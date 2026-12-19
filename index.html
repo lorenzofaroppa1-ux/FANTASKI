@@ -213,6 +213,14 @@ const FANTASCI_CONFIG = {
   const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
   const API=(C.SUPABASE_URL||'').replace(/\/+$/,''),base=API+'/rest/v1/kv';
   let sess=null;try{sess=JSON.parse(ls.get('fs_sess')||'null')}catch(e){}
+  // ritorno dal link di recupero password: #access_token=...&type=recovery
+  let rec=null,hashErr='';
+  try{
+    const hp=new URLSearchParams(location.hash.replace(/^#/,''));
+    if(hp.get('type')==='recovery'&&hp.get('access_token'))rec={access:hp.get('access_token'),refresh:hp.get('refresh_token')||'',exp:Date.now()+(+hp.get('expires_in')||3600)*1000};
+    else if(hp.get('error_code'))hashErr=hp.get('error_code')==='otp_expired'?'Il link è scaduto o già usato: richiedine uno nuovo.':'Link non valido: richiedine uno nuovo.';
+    if(rec||hashErr||hp.get('error'))history.replaceState(null,'',location.pathname+location.search);
+  }catch(e){}
   const save=x=>{sess=x;if(x)ls.set('fs_sess',JSON.stringify(x));else ls.del('fs_sess')};
   const mkSess=j=>({access:j.access_token,refresh:j.refresh_token,exp:j.expires_at?j.expires_at*1000:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email});
   const isAdmin=()=>!!(C.ADMIN_EMAIL&&sess&&sess.email&&sess.email.toLowerCase()===C.ADMIN_EMAIL.toLowerCase());
@@ -272,7 +280,8 @@ const FANTASCI_CONFIG = {
   window.claude={use:async n=>{if(!ok)return null;await ready;return n==='db'?db:n==='user'?user:null}};
 
   const msgOf=e=>{const m=(e&&e.message)||'';
-    return /invalid_credentials|invalid login/i.test(m)?'Email o password non corretti.'
+    return /same_password|different from the old/i.test(m)?'Scegli una password diversa da quella attuale.'
+      :/invalid_credentials|invalid login/i.test(m)?'Email o password non corretti.'
       :/already|exists/i.test(m)?'Esiste già un account con questa email: usa Accedi.'
       :/weak|short|least|password/i.test(m)?'Password troppo corta o debole (almeno 6 caratteri).'
       :/not confirmed|email_not_confirmed/i.test(m)?'Conferma prima l’email dal messaggio che hai ricevuto, poi accedi.'
@@ -295,6 +304,27 @@ const FANTASCI_CONFIG = {
       bar.append(b((isAdmin()?'Organizzatore · ':'')+'Esci ('+(sess?sess.email:'')+')',()=>{save(null);location.reload()}));
       if(!bar.isConnected)document.body.append(bar);
     };
+    if(rec){
+      const ov=document.createElement('div');
+      ov.style.cssText='position:fixed;inset:0;z-index:200;overflow:auto;background:var(--bg,#EDF3F9);color:var(--ink,#0B1B3A);display:flex;align-items:flex-start;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 24px;'+css;
+      ov.innerHTML=`<form id="fsn" style="width:100%;max-width:380px;margin-top:6vh;background:var(--surface,#fff);border:1px solid var(--line,#D2DCE8);border-top:4px solid var(--accent,#D6001C);border-radius:3px;padding:20px;display:grid;gap:10px">
+        <div style="font:italic 800 34px/1 var(--display,system-ui)">FANTA <span style="color:var(--accent,#D6001C)">SCI</span></div>
+        <p style="margin:0;color:var(--muted,#566A85)">Scegli la nuova password.</p>
+        <label for="fsq">Nuova password</label><input id="fsq" type="password" autocomplete="new-password" minlength="6" required style="padding:10px;font-size:16px">
+        <div id="fsx" role="alert" style="color:#B00020;min-height:1.4em"></div>
+        <button id="fsy" type="submit" style="padding:11px;font:700 16px system-ui;background:var(--navy,#0B1B3A);color:#fff;border:0;border-radius:3px;cursor:pointer">Salva password</button></form>`;
+      document.body.append(ov);
+      ov.querySelector('#fsn').onsubmit=async ev=>{
+        ev.preventDefault();const x=ov.querySelector('#fsx'),y=ov.querySelector('#fsy');x.textContent='';y.disabled=true;
+        try{
+          const r=await fetch(API+'/auth/v1/user',{method:'PUT',headers:{apikey:C.SUPABASE_KEY,'Content-Type':'application/json',Authorization:'Bearer '+rec.access},body:JSON.stringify({password:ov.querySelector('#fsq').value})});
+          let j={};try{j=await r.json()}catch(e){}
+          if(!r.ok)throw new Error([j.error_code,j.msg,j.message].filter(Boolean).join(' ')||'err');
+          save({access:rec.access,refresh:rec.refresh,exp:rec.exp,uid:j.id,email:j.email});location.reload();
+        }catch(e){x.textContent=msgOf(e);y.disabled=false}
+      };
+      return;
+    }
     if(sess){showBar();return}
     // schermata di accesso
     const ov=document.createElement('div');
@@ -305,11 +335,23 @@ const FANTASCI_CONFIG = {
       <label for="fse">Email</label><input id="fse" type="email" autocomplete="username" required style="padding:10px;font-size:16px">
       <label for="fsp">Password</label><input id="fsp" type="password" autocomplete="current-password" minlength="6" required style="padding:10px;font-size:16px">
       <div id="fsr" role="alert" style="color:#B00020;min-height:1.4em"></div>
+      <button id="fsf" type="button" style="padding:0;background:none;border:0;color:var(--blue,#0A5EB0);cursor:pointer;font-size:14px;text-decoration:underline;justify-self:start">Password dimenticata?</button>
       <button id="fsb" type="submit" style="padding:11px;font:700 16px system-ui;background:var(--navy,#0B1B3A);color:#fff;border:0;border-radius:3px;cursor:pointer">Accedi</button>
       <button id="fst" type="button" style="padding:8px;background:none;border:0;color:var(--blue,#0A5EB0);cursor:pointer;font-size:14px;text-decoration:underline">Non hai un account? Creane uno</button></form>`;
     document.body.append(ov);
     let mode='login';const $=id=>ov.querySelector('#'+id);
-    $('fst').onclick=()=>{mode=mode==='login'?'signup':'login';$('fsb').textContent=mode==='login'?'Accedi':'Crea account';$('fst').textContent=mode==='login'?'Non hai un account? Creane uno':'Hai già un account? Accedi';$('fsp').autocomplete=mode==='login'?'current-password':'new-password';$('fsr').textContent=''};
+    if(hashErr)$('fsr').textContent=hashErr;
+    $('fsf').onclick=async()=>{
+      const em=$('fse').value.trim();
+      if(!em){$('fsr').style.color='#B00020';$('fsr').textContent='Scrivi prima la tua email nel campo qui sopra.';return}
+      $('fsr').style.color='';$('fsr').textContent='Invio in corso…';
+      try{
+        const r=await fetch(API+'/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:C.SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em})});
+        if(!r.ok&&r.status!==200){let j={};try{j=await r.json()}catch(e){}throw new Error([j.error_code,j.msg].filter(Boolean).join(' '))}
+        $('fsr').textContent='Se l’email è registrata, riceverai un link per scegliere una nuova password. Controlla anche lo spam.';
+      }catch(e){$('fsr').style.color='#B00020';$('fsr').textContent=/rate|over_email/i.test(e.message)?'Troppe richieste, riprova tra qualche minuto.':'Non sono riuscito a inviare l’email. Riprova più tardi.'}
+    };
+    $('fst').onclick=()=>{mode=mode==='login'?'signup':'login';$('fsb').textContent=mode==='login'?'Accedi':'Crea account';$('fst').textContent=mode==='login'?'Non hai un account? Creane uno':'Hai già un account? Accedi';$('fsp').autocomplete=mode==='login'?'current-password':'new-password';$('fsr').textContent='';$('fsf').hidden=mode==='signup'};
     $('fsl').onsubmit=async ev=>{
       ev.preventDefault();const em=$('fse').value.trim(),pw=$('fsp').value;$('fsr').textContent='';$('fsb').disabled=true;
       try{
