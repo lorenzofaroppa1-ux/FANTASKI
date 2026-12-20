@@ -999,7 +999,7 @@ function buildRaces(raw){
   });
   m.forEach(b=>{ // risultati FIS automatici: solo dove non ci sono risultati inseriti a mano
     if(!b.order&&!b.cancelled&&!b.deleted&&SYNCR&&SYNCR.races&&SYNCR.races[b.id]){
-      try{const o=syncOrder(b.id,b.g);if(o){b.order=o.order.slice(0,30);b.auto=true;b.unm=o.unm.slice(0,30);b.fis=true;b.ties=(o.ties||[]).filter(i=>i<30)}}catch(e){}
+      try{const o=syncOrder(b.id,b.g);if(o){b.order=o.order.slice(0,36);b.auto=true;b.unm=o.unm.slice(0,30);b.fis=true;b.ties=(o.ties||[]).filter(i=>i<36)}}catch(e){}
     }
     if(b.order){const ts=new Set(b.ties||[]),rk=[];b.order.forEach((_,i)=>rk.push(i>0&&ts.has(i)?rk[i-1]:i));b.rk=rk}
   });
@@ -1252,13 +1252,13 @@ function raceCard(r){
     <div>${done?`<button class="ghost" data-act="showRace" data-id="${r.id}">Classifica</button>`:''}${canEdit?`<button data-act="editRace" data-id="${r.id}">${done?'Modifica':'Risultati'}</button>`:''}${S.admin&&!r.cancelled&&!r.closed?`<button class="ghost" data-act="cancelRace" data-id="${r.id}">Segna annullata</button>`:''}${S.admin&&r.cancelled?`<button class="ghost" data-act="restoreRace" data-id="${r.id}">Ripristina</button>`:''}${S.admin&&!r.cancelled?`<button class="ghost" data-act="delRace" data-id="${r.id}" aria-label="Elimina gara">✕</button>`:''}</div></div>`;
   if(open&&canEdit){
     const opts=ATH.filter(a=>a.g===r.g).sort((a,b)=>a.n.localeCompare(b.n));
-    h+=`<div class="editor"><div class="sub">Scegli chi è arrivato nelle prime ${PTS.length} posizioni (punti FIS: 100, 80, 60… fino a 1). “Altro” per atleti fuori lista.</div>
+    h+=`<div class="editor"><div class="sub">Scegli chi è arrivato nelle prime ${PTS.length} posizioni (punti FIS: 100, 80, 60… fino a 1). “Altro” per atleti fuori lista. Le posizioni 31–36 servono solo per i pari merito al 30° posto (spunta “=”).</div>
     <div style="margin:10px 0"><label class="f" for="pasteres">Incolla la classifica (copiata da FIS, Sportschau o altro sito)</label>
       <textarea id="pasteres" rows="4" style="width:100%;box-sizing:border-box;font:13px var(--mono)" placeholder="1 Marco Odermatt SUI 1:44.72&#10;2 Loïc Meillard SUI +0.48&#10;…"></textarea>
       <button data-act="pasteApply" data-id="${r.id}">Riconosci i nomi</button> <span class="small muted" id="pastemsg"></span></div>
     ${S.sample?`<div style="margin:10px 0"><button data-act="import" data-id="${r.id}">Importa risultati dal web</button> <span class="small muted" id="impmsg">${esc(S.imp)}</span></div>`:''}
     <div class="pos">`+
-    PTS.map((p,i)=>`<div><b>${i+1}</b><select data-pos="${i}" aria-label="Posizione ${i+1}"><option value="">Altro</option>${opts.map(a=>`<option value="${a.id}" ${r.order&&r.order[i]===a.id?'selected':''}>${esc(a.n)}</option>`).join('')}</select>${i?`<label class="small muted" title="Pari merito con la posizione precedente"><input type="checkbox" data-tie="${i}" ${(r.ties||[]).includes(i)?'checked':''}> =</label>`:'<span></span>'}</div>`).join('')+
+    Array.from({length:36},(_,i)=>`<div><b>${i+1}</b><select data-pos="${i}" aria-label="Posizione ${i+1}"><option value="">Altro</option>${opts.map(a=>`<option value="${a.id}" ${r.order&&r.order[i]===a.id?'selected':''}>${esc(a.n)}</option>`).join('')}</select>${i?`<label class="small muted" title="Pari merito con la posizione precedente"><input type="checkbox" data-tie="${i}" ${(r.ties||[]).includes(i)?'checked':''}> =</label>`:'<span></span>'}</div>`).join('')+
     `</div><button class="pri" data-act="saveRes" data-id="${r.id}">Salva risultati</button> <button data-act="editRace" data-id="${r.id}">Chiudi</button> <span class="small" id="reserr" style="color:var(--accent)"></span></div>`;
   }
   return h;
@@ -1392,6 +1392,7 @@ function raceModal(){
   const r=S.vr&&S.races.find(x=>x.id===S.vr);if(!r||!r.order)return '';
   const x=fmtD(r.date),mine=myTeam(),e=mine?entryFor(mine,r.g,r.date):null;
   const rows=r.order.map((id,i)=>{
+    if(i>=PTS.length&&!id)return '';
     const a=id?BY[id]:null,inSq=!!(e&&id&&e.ids.includes(id)),cap=!!(e&&id===e.cap);
     return `<tr class="${inSq?'mine':''}"><td>${(r.rk?r.rk[i]:i)+1}°${r.rk&&((i>0&&r.rk[i-1]===r.rk[i])||r.rk[i+1]===r.rk[i])?' <span class="muted" title="pari merito">=</span>':''}</td><td>${a?esc(a.n):'<span class="muted">Altro atleta</span>'}${inSq?` <span class="tag">${cap?'TUO CAPITANO ×1,5':'TUA SQUADRA'}</span>`:''}</td><td>${a?esc(a.c):''}</td><td>${PTS[r.rk?r.rk[i]:i]??0}</td></tr>`}).join('');
   return `<div class="modal" role="dialog" aria-modal="true" aria-label="Classifica della gara"><div class="mbox">
@@ -1582,7 +1583,7 @@ function parsePasted(text,g){
   }
   const order=[],unm=[],seen=new Set(),ties=[];let lastRk=-1;
   for(const r of recs){
-    if(order.length>=PTS.length)break;
+    if(r.rank>PTS.length||order.length>=36)break;
     if(/\b(DNF|DNS|DSQ|DQ|DNQ|NPS)\b/i.test(r.t))continue;
     if((r.t.match(/[A-Za-zÀ-ÿ]{2,}/g)||[]).length<2)continue;
     const id=matchLine(r.t,g);
