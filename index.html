@@ -360,7 +360,7 @@ const FANTASCI_CONFIG = {
   }
   async function put(path,data){
     const r=await fetch(base,{method:'POST',headers:{...await hdr(),Prefer:'resolution=merge-duplicates'},body:JSON.stringify({path,data,updated_at:new Date().toISOString()})});
-    if(!r.ok){await onAuthFail(r);throw err('write '+r.status)}poll(path.split('/')[0]);
+    if(!r.ok){await onAuthFail(r);let m='';try{m=((await r.json()).message)||''}catch(e){}const e2=err('write '+r.status);e2.dbMsg=m;throw e2}poll(path.split('/')[0]);
   }
   async function del(path){
     const r=await fetch(base+'?path=eq.'+encodeURIComponent(path),{method:'DELETE',headers:await hdr()});
@@ -1420,7 +1420,7 @@ async function save(){
     doc[g]=log;
     await S.db.doc('teams/'+S.uid).set(doc);
     S.saved='Squadra salvata.';
-  }catch(e){S.err=e&&e.code==='invalid_argument'?'Non hai il permesso di salvare. Serve l’accesso come Contributore.':'Salvataggio non riuscito. Riprova tra poco.';if(e&&e.code==='invalid_argument')S.canWrite=false}
+  }catch(e){S.err=e&&e.dbMsg&&/bloccata|cambi|storico|formazione|Data di inizio|cancellare/i.test(e.dbMsg)?e.dbMsg:e&&e.code==='invalid_argument'?'Non hai il permesso di salvare. Serve l’accesso come Contributore.':'Salvataggio non riuscito. Riprova tra poco.';if(e&&e.code==='invalid_argument')S.canWrite=false}
   S.saving=false;render();
 }
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.vr){S.vr=null;S._vrf=false;render()}});
