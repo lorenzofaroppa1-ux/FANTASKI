@@ -124,7 +124,9 @@ table{width:100%;border-collapse:collapse}
 .tag.f{color:var(--accent)} .tag.m{color:var(--blue)}
 .editor{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:14px;margin-top:-4px}
 .pos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-block:10px}
-.pos div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;align-items:center}
+.pos div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:center}
+.pos label{white-space:nowrap;display:flex;align-items:center;gap:3px;cursor:pointer}
+.pos select{min-width:0;width:100%}
 .pos b{font:italic 800 17px var(--display);text-align:right}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
 .notice{padding:16px;border:1px dashed var(--line);border-radius:3px;color:var(--muted);background:var(--surface)}
@@ -500,7 +502,7 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
         <button id="fsb" type="submit" class="go">Accedi</button>
         <button id="fst" type="button" class="lnk">Non hai un account? Creane uno</button>
       </form>
-      <div class="facts"><div><b>10</b><small>atleti</small></div><div><b>150</b><small>crediti</small></div><div><b>×2</b><small>capitano</small></div></div>
+      <div class="facts"><div><b>10</b><small>atleti</small></div><div><b>150</b><small>crediti</small></div><div><b>×1,5</b><small>capitano</small></div></div>
     </div>`;
     document.body.append(ov);
     let mode='login';const $=id=>ov.querySelector('#'+id);
@@ -1035,8 +1037,8 @@ const lastEntry=(t,g)=>{const l=logOf(t,g);return l.length?l[l.length-1]:null};
 const myTeam=()=>S.teams.find(t=>t.id===S.uid);
 const tn=(t,g)=>(t&&(t['name'+g]||t.name))||'';
 function entryFor(team,g,date){let e=null;for(const x of logOf(team,g))if(x.from<=date)e=x;return e}
-let LSTART='';const counted=r=>!LSTART||r.date>=LSTART;
-function raceScore(r,ids,cap){let t=0;ids.forEach(id=>{const i=r.order.indexOf(id),k=i>-1?(r.rk?r.rk[i]:i):-1;if(k>-1&&k<PTS.length)t+=PTS[k]*(id===cap?2:1)});return t}
+const CAPM=1.5;let LSTART='';const counted=r=>!LSTART||r.date>=LSTART;
+function raceScore(r,ids,cap){let t=0;ids.forEach(id=>{const i=r.order.indexOf(id),k=i>-1?(r.rk?r.rk[i]:i):-1;if(k>-1&&k<PTS.length)t+=PTS[k]*(id===cap?CAPM:1)});return t}
 function scoreTeam(team){
   let total={M:0,F:0};const rows=[];
   for(const r of S.races){if(!r.order||!counted(r))continue;const e=entryFor(team,r.g,r.date);const s=e?raceScore(r,e.ids,e.cap):0;total[r.g]+=s;rows.push({r,s,has:!!e})}
@@ -1080,7 +1082,7 @@ function dstats(g){
   const w=swapInfo(g),msgs=[];
   msgs.push([ids.length===SQUAD,`${ids.length} di ${SQUAD} atleti`]);
   msgs.push([sp<=BUDGET,sp<=BUDGET?'Budget rispettato':`Sforato di ${sp-BUDGET} crediti`]);
-  msgs.push([!!d.cap&&ids.includes(d.cap),'Capitano scelto (punti doppi)']);
+  msgs.push([!!d.cap&&ids.includes(d.cap),'Capitano scelto (punti ×1,5)']);
   msgs.push([S.nm[g].trim().length>=2,'Nome della squadra']);
   let win=true;
   if(w.prev){
@@ -1140,7 +1142,7 @@ function viewSquadra(){
     if(!a){slots.push(`<div class="slot empty"><span class="bib" style="opacity:.45">${i+1}</span><span>Posto libero</span><span></span></div>`);continue}
     slots.push(`<div class="slot ${a.g==='F'?'f':''}">${avatar(a)}
       <div><div class="nm">${esc(a.n)}${a.ret?' <span class="tag">RITIRATO</span>':a.off?' <span class="tag">NON DISPONIBILE</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span>${a.p} crediti</div></div>
-      <div><button class="cap ${d.cap===id?'on':''}" data-act="cap" data-id="${id}" aria-pressed="${d.cap===id}" title="Capitano: punti doppi" ${lk?'disabled':''}>C</button>
+      <div><button class="cap ${d.cap===id?'on':''}" data-act="cap" data-id="${id}" aria-pressed="${d.cap===id}" title="Capitano: punti ×1,5" ${lk?'disabled':''}>C</button>
       <button class="ghost" data-act="rm" data-id="${id}" aria-label="Togli ${esc(a.n)}" ${lk?'disabled':''}>✕</button></div></div>`);
   }
   const nextWin=()=>{const w=romeDow();return w===1?'domani, martedì':'martedì'};
@@ -1256,7 +1258,7 @@ function raceCard(r){
       <button data-act="pasteApply" data-id="${r.id}">Riconosci i nomi</button> <span class="small muted" id="pastemsg"></span></div>
     ${S.sample?`<div style="margin:10px 0"><button data-act="import" data-id="${r.id}">Importa risultati dal web</button> <span class="small muted" id="impmsg">${esc(S.imp)}</span></div>`:''}
     <div class="pos">`+
-    PTS.map((p,i)=>`<div><b>${i+1}</b>${i?`<label class="small muted" title="Pari merito con la posizione precedente"><input type="checkbox" data-tie="${i}" ${(r.ties||[]).includes(i)?'checked':''}> =</label>`:''}<select data-pos="${i}" aria-label="Posizione ${i+1}"><option value="">Altro</option>${opts.map(a=>`<option value="${a.id}" ${r.order&&r.order[i]===a.id?'selected':''}>${esc(a.n)}</option>`).join('')}</select></div>`).join('')+
+    PTS.map((p,i)=>`<div><b>${i+1}</b><select data-pos="${i}" aria-label="Posizione ${i+1}"><option value="">Altro</option>${opts.map(a=>`<option value="${a.id}" ${r.order&&r.order[i]===a.id?'selected':''}>${esc(a.n)}</option>`).join('')}</select>${i?`<label class="small muted" title="Pari merito con la posizione precedente"><input type="checkbox" data-tie="${i}" ${(r.ties||[]).includes(i)?'checked':''}> =</label>`:'<span></span>'}</div>`).join('')+
     `</div><button class="pri" data-act="saveRes" data-id="${r.id}">Salva risultati</button> <button data-act="editRace" data-id="${r.id}">Chiudi</button> <span class="small" id="reserr" style="color:var(--accent)"></span></div>`;
   }
   return h;
@@ -1292,12 +1294,12 @@ function viewRegole(){
   <div class="facts">
     <div class="fact"><b>${SQUAD}</b><span>atleti per squadra</span></div>
     <div class="fact"><b>${BUDGET}</b><span>crediti per squadra</span></div>
-    <div class="fact"><b>×2</b><span>punti del capitano</span></div>
+    <div class="fact"><b>×1,5</b><span>punti del capitano</span></div>
     <div class="fact"><b>${MAXSWAP}</b><span>cambi a settimana</span></div>
   </div>
   ${row('1. Squadre','<p>Ogni partecipante gestisce due squadre indipendenti, una maschile e una femminile, composte da '+SQUAD+' atleti ciascuna. Ogni squadra ha un proprio nome, scelto dal partecipante. Ogni squadra può includere soltanto atleti del proprio sesso. Lo stesso atleta può far parte delle squadre di più partecipanti.</p>')}
   ${row('2. Budget','<p>Ogni squadra dispone di '+BUDGET+' crediti. La somma dei prezzi dei '+SQUAD+' atleti non può superare il budget. I prezzi sono stabiliti dall’organizzatore in base al valore atteso di ciascun atleta e sono calibrati in modo che i '+SQUAD+' atleti più costosi non rientrino mai nel budget: ai campioni vanno affiancati atleti meno quotati.</p><p>Una variazione di prezzo vale per le formazioni salvate dopo la modifica e non altera quelle già in vigore.</p>')}
-  ${row('3. Capitano','<p>In ogni squadra va indicato un capitano, scelto tra i '+SQUAD+' atleti. I punti del capitano sono raddoppiati. Una squadra senza capitano non può essere salvata.</p>')}
+  ${row('3. Capitano','<p>In ogni squadra va indicato un capitano, scelto tra i '+SQUAD+' atleti. I punti del capitano sono moltiplicati per 1,5. Una squadra senza capitano non può essere salvata.</p>')}
   ${row('4. Punteggio','<p>In ogni gara ricevono punti i primi 30 classificati, secondo la scala della Coppa del Mondo FIS:</p><div class="scale">'+PTS.map((p,i)=>`<span><b>${i+1}°</b>${p}</span>`).join('')+'</div><p>Ogni gara assegna alla squadra la somma dei punti dei propri atleti, con il capitano contato due volte. Gli atleti non classificati, squalificati, ritirati o non partiti ottengono zero punti. Le gare maschili valgono per la squadra maschile, quelle femminili per la squadra femminile. Il punteggio del partecipante è la somma delle due squadre.</p>')}
   ${row('5. Gare valide','<p>Sono valide tutte le gare individuali di Coppa del Mondo (discesa, super-G, gigante e slalom), comprese le finali di Sun Valley, e le gare individuali dei Campionati del Mondo di Crans-Montana. Le gare a squadre (parallelo e combinata a squadre) sono escluse.</p><p>Ai Mondiali la FIS non assegna punti di Coppa del Mondo: in questo gioco si applica la stessa scala della Coppa. Una gara annullata non assegna punti. Se viene recuperata in un’altra data, vale alla data del recupero. Una gara conta solo se è disputata a partire dal giorno in cui la formazione è in vigore.</p>')}
   ${row('6. Formazione e cambi','<ul><li><b>Prima formazione.</b> Ogni squadra può essere composta in qualsiasi giorno. Vale dalle gare del giorno successivo al salvataggio.</li><li><b>Modifiche.</b> Dopo la prima formazione si possono modificare solo il martedì e il mercoledì (ora locale), per un massimo di '+MAXSWAP+' atleti sostituiti a settimana per squadra. La settimana va dal lunedì alla domenica.</li><li><b>Conteggio.</b> Si contano gli atleti diversi rispetto alla formazione precedente. Salvare più volte nella stessa giornata non consuma altri cambi. Cambiare il capitano è consentito negli stessi giorni e non conta come sostituzione.</li><li><b>Decorrenza.</b> Una modifica salvata vale dalle gare del giorno successivo. Le gare dello stesso giorno restano con la formazione precedente.</li><li><b>Atleti non disponibili.</b> Un atleta infortunato o ritirato resta in squadra e porta zero punti finché non viene sostituito, secondo le regole dei cambi.</li></ul>')}
@@ -1315,8 +1317,8 @@ function athStats(team,g){
     if(!r.order||r.g!==g||!counted(r))continue;
     const e=entryFor(team,g,r.date);if(!e)continue;rc++;
     e.ids.forEach(id=>{
-      const a=get(id);a.races++;const i0=r.order.indexOf(id),i=i0>-1&&r.rk?r.rk[i0]:i0,m=id===e.cap?2:1;let p=0;
-      if(i>-1&&i<PTS.length){p=PTS[i]*m;a.pts+=p;a.base+=PTS[i];a.top++;if(i<3)a.pod++;if(i===0)a.wins++;a.best=Math.min(a.best,i+1);if(m===2)a.capBonus+=PTS[i]}
+      const a=get(id);a.races++;const i0=r.order.indexOf(id),i=i0>-1&&r.rk?r.rk[i0]:i0,m=id===e.cap?CAPM:1;let p=0;
+      if(i>-1&&i<PTS.length){p=PTS[i]*m;a.pts+=p;a.base+=PTS[i];a.top++;if(i<3)a.pod++;if(i===0)a.wins++;a.best=Math.min(a.best,i+1);if(m===CAPM)a.capBonus+=PTS[i]*(CAPM-1)}
       a.det.push({r,pos:i>-1&&i<PTS.length?i+1:0,p,cap:m===2});
     });
   }
@@ -1373,7 +1375,7 @@ function viewStatistiche(){
   const th=(v,l)=>`<th><button class="thb" data-act="stSort" data-v="${v}" aria-pressed="${S.ss===v}">${l}</button></th>`;
   const rows=sorted.map(a=>{
     const open=S.so===a.id;
-    const det=open?`<tr class="dtl"><td colspan="8">${a.det.length?`<table class="dt">${a.det.map(d=>`<tr><td>${fmtD(d.r.date).d} ${fmtD(d.r.date).m}</td><td>${esc(d.r.name)} · ${esc(DISC[d.r.d]||d.r.d)}</td><td>${d.pos?d.pos+'°':'fuori top 30'}${d.cap&&d.p?' · capitano ×2':''}</td><td>${d.p}</td></tr>`).join('')}</table>`:'<span class="muted">Nessuna gara ancora con questo atleta in squadra.</span>'}</td></tr>`:'';
+    const det=open?`<tr class="dtl"><td colspan="8">${a.det.length?`<table class="dt">${a.det.map(d=>`<tr><td>${fmtD(d.r.date).d} ${fmtD(d.r.date).m}</td><td>${esc(d.r.name)} · ${esc(DISC[d.r.d]||d.r.d)}</td><td>${d.pos?d.pos+'°':'fuori top 30'}${d.cap&&d.p?' · capitano ×1,5':''}</td><td>${d.p}</td></tr>`).join('')}</table>`:'<span class="muted">Nessuna gara ancora con questo atleta in squadra.</span>'}</td></tr>`:'';
     return `<tr><td><button class="rlink" data-act="stOpen" data-id="${esc(a.id)}" aria-expanded="${open}">${esc(nm(a))}</button> <span class="muted small">${esc(nat(a))}</span></td><td>${a.races}</td><td><b>${a.pts}</b></td><td>${a.races?avg(a).toFixed(1):'–'}</td><td>${a.pod}</td><td>${a.wins}</td><td>${a.top}</td><td>${a.best<99?a.best+'°':'–'}</td></tr>${det}`}).join('');
   const table=`<h3 class="sth">Atleta per atleta</h3><p class="small muted" style="margin:0 0 8px">Contano solo le gare disputate mentre l’atleta era in squadra. Tocca un nome per vedere il dettaglio gara per gara.</p>
     <div class="stwrap"><table class="stt"><thead><tr>${th('n','Atleta')}${th('races','Gare')}${th('pts','Punti')}${th('avg','Media')}${th('pod','Podi')}${th('wins','Vitt.')}${th('top','Top 30')}${th('best','Migl.')}</tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -1391,7 +1393,7 @@ function raceModal(){
   const x=fmtD(r.date),mine=myTeam(),e=mine?entryFor(mine,r.g,r.date):null;
   const rows=r.order.map((id,i)=>{
     const a=id?BY[id]:null,inSq=!!(e&&id&&e.ids.includes(id)),cap=!!(e&&id===e.cap);
-    return `<tr class="${inSq?'mine':''}"><td>${(r.rk?r.rk[i]:i)+1}°${r.rk&&((i>0&&r.rk[i-1]===r.rk[i])||r.rk[i+1]===r.rk[i])?' <span class="muted" title="pari merito">=</span>':''}</td><td>${a?esc(a.n):'<span class="muted">Altro atleta</span>'}${inSq?` <span class="tag">${cap?'TUO CAPITANO ×2':'TUA SQUADRA'}</span>`:''}</td><td>${a?esc(a.c):''}</td><td>${PTS[r.rk?r.rk[i]:i]??0}</td></tr>`}).join('');
+    return `<tr class="${inSq?'mine':''}"><td>${(r.rk?r.rk[i]:i)+1}°${r.rk&&((i>0&&r.rk[i-1]===r.rk[i])||r.rk[i+1]===r.rk[i])?' <span class="muted" title="pari merito">=</span>':''}</td><td>${a?esc(a.n):'<span class="muted">Altro atleta</span>'}${inSq?` <span class="tag">${cap?'TUO CAPITANO ×1,5':'TUA SQUADRA'}</span>`:''}</td><td>${a?esc(a.c):''}</td><td>${PTS[r.rk?r.rk[i]:i]??0}</td></tr>`}).join('');
   return `<div class="modal" role="dialog" aria-modal="true" aria-label="Classifica della gara"><div class="mbox">
     <div class="mhead"><div><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${esc(r.name)}</div><div class="sub">${esc(DISC[r.d]||r.d)} · ${x.d} ${x.m}${r.auto?' · importata, da verificare':''}</div></div><button data-act="closeRace" id="closeRace" aria-label="Chiudi">✕</button></div>
     <table class="rtab"><thead><tr><th>Pos.</th><th>Atleta</th><th>Naz.</th><th>Punti</th></tr></thead><tbody>${rows}</tbody></table>
