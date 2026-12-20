@@ -314,6 +314,8 @@ const FANTASCI_CONFIG = {
   const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
   const API=(C.SUPABASE_URL||'').replace(/\/+$/,''),base=API+'/rest/v1/kv';
   let sess=null;try{sess=JSON.parse(ls.get('fs_sess')||'null')}catch(e){}
+  // orologio del server (se leggibile): il blocco dei cambi non dipende dall'ora del telefono
+  try{if(ok)fetch(API+'/auth/v1/health',{headers:{apikey:C.SUPABASE_KEY}}).then(r=>{const t=Date.parse(r.headers.get('date')||'');if(t)window.__fsOff=t-Date.now()}).catch(()=>{})}catch(e){}
   // ritorno dal link di recupero password: #access_token=...&type=recovery
   let rec=null,hashErr='';
   try{
@@ -1001,9 +1003,14 @@ const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>iso(new Date());
 const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
-const weekKey=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
-const inWindow=()=>{const w=new Date().getDay();return w===2||w===3};
-const dayName=()=>new Date().toLocaleDateString('it-IT',{weekday:'long'});
+const nowIT=()=>new Date(Date.now()+(window.__fsOff||0));
+const romeP=()=>{const o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(nowIT()).forEach(x=>o[x.type]=x.value);return o};
+const romeDow=()=>({Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6})[romeP().weekday];
+const weekKey=()=>{const r=romeP(),d=new Date(Date.UTC(+r.year,+r.month-1,+r.day));d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)};
+const inWindow=()=>{const w=romeDow();return w===2||w===3};
+const dayName=()=>nowIT().toLocaleDateString('it-IT',{weekday:'long',timeZone:'Europe/Rome'});
+/* squadra bloccata: esiste già una formazione attiva e i cambi sono chiusi */
+const locked=g=>{const t=myTeam();return !!(t&&swapInfo(g).prev&&!inWindow())};
 const fmtD=s=>{const d=new Date(s+'T12:00:00');return{d:d.getDate(),m:d.toLocaleDateString('it-IT',{month:'short'}).replace('.','')}};
 
 const S={db:null,uid:null,admin:false,canWrite:null,teams:[],races:buildRaces({}),rraw:{},tl:false,rl:false,al:false,err:'',sample:null,imp:'',gf:'all',
@@ -1082,9 +1089,9 @@ function changed(g){
 
 /* views */
 function winCountdown(){
-  const n=new Date(),d=n.getDay(),y=n.getFullYear(),m=n.getMonth(),dt=n.getDate();
-  if(d===2||d===3)return{open:true,ms:new Date(y,m,dt+(d===2?2:1))-n};
-  return{open:false,ms:new Date(y,m,dt+((2-d+7)%7||7))-n};
+  const r=romeP(),d=romeDow(),since=((+r.hour*60+ +r.minute)*60+ +r.second)*1000,DAY=86400000;
+  if(d===2||d===3)return{open:true,ms:(d===2?2:1)*DAY-since};
+  return{open:false,ms:((2-d+7)%7||7)*DAY-since};
 }
 function fmtCd(ms){
   const t=Math.max(0,Math.floor(ms/1000)),dd=Math.floor(t/86400),hh=Math.floor(t%86400/3600),mm=Math.floor(t%3600/60),ss=t%60,p=x=>String(x).padStart(2,'0');
@@ -1110,21 +1117,22 @@ function renderNext(){
 setInterval(tickCd,1000);
 function topTen(g){return Math.round(ATH.filter(a=>a.g===g&&!a.off&&!a.ret).map(a=>a.p).sort((a,b)=>b-a).slice(0,SQUAD).reduce((s,x)=>s+x,0)*10)/10}
 function viewSquadra(){
+  if(locked(S.sg)&&changed(S.sg)&&(()=>{const t=myTeam(),e=lastEntry(t,S.sg),d=S.dr[S.sg];return e&&([...e.ids].sort().join()!==[...d.ids].sort().join()||e.cap!==d.cap)})())resetDraft(S.sg);
   const g=S.sg,d=S.dr[g],st=dstats(g),over=st.sp>BUDGET,left=BUDGET-st.sp;
-  const t=myTeam(),e=lastEntry(t,g),ro=S.canWrite===false;
+  const t=myTeam(),e=lastEntry(t,g),ro=S.canWrite===false,lk=locked(g);
   const slots=[];
   for(let i=0;i<SQUAD;i++){
     const id=d.ids[i],a=BY[id];
     if(!a){slots.push(`<div class="slot empty"><span class="bib" style="opacity:.45">${i+1}</span><span>Posto libero</span><span></span></div>`);continue}
     slots.push(`<div class="slot ${a.g==='F'?'f':''}">${avatar(a)}
       <div><div class="nm">${esc(a.n)}${a.ret?' <span class="tag">RITIRATO</span>':a.off?' <span class="tag">NON DISPONIBILE</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span>${a.p} crediti</div></div>
-      <div><button class="cap ${d.cap===id?'on':''}" data-act="cap" data-id="${id}" aria-pressed="${d.cap===id}" title="Capitano: punti doppi">C</button>
-      <button class="ghost" data-act="rm" data-id="${id}" aria-label="Togli ${esc(a.n)}">✕</button></div></div>`);
+      <div><button class="cap ${d.cap===id?'on':''}" data-act="cap" data-id="${id}" aria-pressed="${d.cap===id}" title="Capitano: punti doppi" ${lk?'disabled':''}>C</button>
+      <button class="ghost" data-act="rm" data-id="${id}" aria-label="Togli ${esc(a.n)}" ${lk?'disabled':''}>✕</button></div></div>`);
   }
-  const nextWin=()=>{const w=new Date().getDay();return w===1?'domani, martedì':'martedì'};
+  const nextWin=()=>{const w=romeDow();return w===1?'domani, martedì':'martedì'};
   const banner=!st.w.prev?`<div class="win open"><b>Prima formazione</b> Puoi salvarla in qualsiasi giorno, vale dalle gare di domani.</div>`
     :inWindow()?`<div class="win open"><b>Cambi aperti oggi</b> Puoi sostituire ancora ${st.w.left} ${st.w.left===1?'atleta':'atleti'} questa settimana.</div>`
-    :`<div class="win closed"><b>Cambi chiusi</b> Si riaprono ${nextWin()}. Sostituzioni già fatte questa settimana: ${st.w.used} su ${MAXSWAP}.</div>`;
+    :`<div class="win closed"><b>Squadra bloccata</b> Non puoi aggiungere, togliere né cambiare il capitano fino a ${nextWin()}. Sostituzioni già fatte questa settimana: ${st.w.used} su ${MAXSWAP}.</div>`;
   const sw=st.w.prev?`<p class="small muted" style="margin:8px 0 0">Regola dei cambi: massimo ${MAXSWAP} atleti a settimana per squadra, solo il martedì e il mercoledì.</p>`:`<p class="small muted" style="margin:8px 0 0">Dopo la prima formazione i cambi sono limitati a ${MAXSWAP} atleti a settimana, solo il martedì e il mercoledì.</p>`;
   const sq=`<div class="card">
     <div class="seg" role="group" aria-label="Squadra" style="margin-bottom:14px;width:max-content;max-width:100%">
@@ -1164,7 +1172,7 @@ function viewSquadra(){
       const adm=S.admin?`<span class="adm"><input type="number" min="1" max="60" step="1" value="${a.p}" data-price="${a.id}" aria-label="Prezzo ${esc(a.n)}"><button class="ghost" data-act="off" data-id="${a.id}">${a.off?'Ripristina':(a.base?'Nascondi':'Elimina')}</button></span>`:'';
       return `<div class="row" data-in="${inn?1:0}">${avatar(a)}<div style="min-width:0"><div class="nm">${esc(a.n)}${a.ret?' <span class="tag">RITIRATO</span>':a.off?' <span class="tag">NASCOSTO</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span><span class="disc">${a.d.split(' ').map(x=>`<i>${x}</i>`).join('')}</span>${pop[a.id]?`<span class="pop">in ${pop[a.id]} ${pop[a.id]===1?'squadra':'squadre'}</span>`:''}</div>${adm}</div>
       <span class="cr">${a.p}</span>
-      <button data-act="add" data-id="${a.id}" ${inn||a.off||a.ret?'disabled':''}>${inn?'In squadra':'Aggiungi'}</button></div>`}).join('')||'<div class="notice">Nessun atleta trovato.</div>'}</div>
+      <button data-act="add" data-id="${a.id}" ${inn||a.off||a.ret||lk?'disabled':''}>${inn?'In squadra':lk?'Bloccato':'Aggiungi'}</button></div>`}).join('')||'<div class="notice">Nessun atleta trovato.</div>'}</div>
     <p class="small muted">${list.length} atleti. Elenco e prezzi sono una selezione nostra, non l’elenco ufficiale FIS.</p>
     ${S.admin?`<div style="margin-top:10px"><button data-act="toggleAth">${S.showAth?'Chiudi':'Aggiungi un atleta mancante'}</button> <label class="small muted"><input type="checkbox" id="foff" ${S.f.off?'checked':''}> mostra nascosti</label></div>
     ${S.showAth?`<div class="card" style="margin-top:10px"><div class="form">
@@ -1398,8 +1406,9 @@ function initDraft(){
   ['M','F'].forEach(g=>{const e=lastEntry(t,g);if(e)S.dr[g]={ids:[...e.ids],cap:e.cap||''}});
 }
 
+function resetDraft(g){const e=lastEntry(myTeam(),g);if(e)S.dr[g]={ids:[...e.ids],cap:e.cap||''}}
 async function save(){
-  const g=S.sg;if(S.saving)return;const st=dstats(g);if(!st.valid)return;
+  const g=S.sg;if(S.saving)return;if(locked(g)){resetDraft(g);S.err='Squadra bloccata: i cambi riaprono martedì.';render();return}const st=dstats(g);if(!st.valid)return;
   S.saving=true;S.err='';render();
   try{
     const t=myTeam(),d=S.dr[g],w=st.w;
@@ -1419,6 +1428,7 @@ document.addEventListener('click',async ev=>{
   if(ev.target.classList&&ev.target.classList.contains('modal')){S.vr=null;S._vrf=false;render();return}
   const b=ev.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id,d=S.dr[S.sg];
+  if((a==='add'||a==='rm'||a==='cap')&&locked(S.sg)){resetDraft(S.sg);S.err='Squadra bloccata: i cambi riaprono martedì.';render();return}
   if(a==='add'){if(d.ids.length<SQUAD&&!d.ids.includes(id)){d.ids.push(id);S.saved=''}render()}
   else if(a==='rm'){d.ids=d.ids.filter(x=>x!==id);if(d.cap===id)d.cap='';S.saved='';render()}
   else if(a==='cap'){d.cap=d.cap===id?'':id;S.saved='';render()}
