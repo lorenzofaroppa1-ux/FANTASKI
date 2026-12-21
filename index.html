@@ -127,6 +127,11 @@ table{width:100%;border-collapse:collapse}
 .pos div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:center}
 .pos label{white-space:nowrap;display:flex;align-items:center;gap:3px;cursor:pointer}
 .pos select{min-width:0;width:100%}
+.bdg{background:var(--accent);color:#fff;border-radius:9px;font:700 11px var(--body,sans-serif);padding:1px 7px;margin-left:5px;font-style:normal}
+.race.tov{border-left:4px solid #E08A00;background:var(--soft)}
+.vbox{border-left:4px solid #E08A00}
+.vrow{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.vrow>div:first-child{min-width:0;flex:1 1 240px}
 .pos b{font:italic 800 17px var(--display);text-align:right}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
 .notice{padding:16px;border:1px dashed var(--line);border-radius:3px;color:var(--muted);background:var(--surface)}
@@ -1246,10 +1251,11 @@ function raceCard(r){
   else if(r.closed)note=' · prima dell’inizio del gioco';
   else if(r.date<today())note=' · risultati da inserire';
   const canEdit=S.admin&&!r.cancelled&&(!r.closed||done);
-  let h=`<div class="race" ${r.cancelled?'style="opacity:.55"':''}><div class="date">${x.d}<small>${x.m}</small></div>
-    <div style="min-width:0"><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${r.w?'<span class="tag">MONDIALI</span>':''}${r.cancelled?'<span class="tag">ANNULLATA</span>':''}${(S._nx||[]).includes(r.id)?'<span class="tag nx">PROSSIMA</span>':''}${esc(r.name)}</div>
+  const tv=S.admin&&r.auto&&r.fis&&!r.cancelled;
+  let h=`<div class="race ${tv?'tov':''}" ${r.cancelled?'style="opacity:.55"':''}><div class="date">${x.d}<small>${x.m}</small></div>
+    <div style="min-width:0"><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${r.w?'<span class="tag">MONDIALI</span>':''}${r.cancelled?'<span class="tag">ANNULLATA</span>':''}${tv?'<span class="tag nx">DA CONVALIDARE</span>':''}${(S._nx||[]).includes(r.id)?'<span class="tag nx">PROSSIMA</span>':''}${esc(r.name)}</div>
     <div class="sub">${esc(DISC[r.d]||r.d)}${!done&&!r.cancelled&&!r.closed&&r.date>=today()?' · '+timeTxt(r):''}${note}</div></div>
-    <div>${done?`<button class="ghost" data-act="showRace" data-id="${r.id}">Classifica</button>`:''}${canEdit?`<button data-act="editRace" data-id="${r.id}">${done?'Modifica':'Risultati'}</button>`:''}${S.admin&&!r.cancelled&&!r.closed?`<button class="ghost" data-act="cancelRace" data-id="${r.id}">Segna annullata</button>`:''}${S.admin&&r.cancelled?`<button class="ghost" data-act="restoreRace" data-id="${r.id}">Ripristina</button>`:''}${S.admin&&!r.cancelled?`<button class="ghost" data-act="delRace" data-id="${r.id}" aria-label="Elimina gara">✕</button>`:''}</div></div>`;
+    <div>${done?`<button class="ghost" data-act="showRace" data-id="${r.id}">Classifica</button>`:''}${tv?`<button class="pri" data-act="validate" data-id="${r.id}">Convalida</button>`:''}${canEdit?`<button data-act="editRace" data-id="${r.id}">${done?'Modifica':'Risultati'}</button>`:''}${S.admin&&!r.cancelled&&!r.closed?`<button class="ghost" data-act="cancelRace" data-id="${r.id}">Segna annullata</button>`:''}${S.admin&&r.cancelled?`<button class="ghost" data-act="restoreRace" data-id="${r.id}">Ripristina</button>`:''}${S.admin&&!r.cancelled?`<button class="ghost" data-act="delRace" data-id="${r.id}" aria-label="Elimina gara">✕</button>`:''}</div></div>`;
   if(open&&canEdit){
     const opts=ATH.filter(a=>a.g===r.g).sort((a,b)=>a.n.localeCompare(b.n));
     h+=`<div class="editor"><div class="sub">Scegli chi è arrivato nelle prime ${PTS.length} posizioni (punti FIS: 100, 80, 60… fino a 1). “Altro” per atleti fuori lista. Le posizioni 31–36 servono solo per i pari merito al 30° posto (spunta “=”).</div>
@@ -1263,6 +1269,37 @@ function raceCard(r){
   }
   return h;
 }
+const toVal=()=>raceOrdered().filter(r=>r.auto&&r.fis&&!r.cancelled);
+const valRelevant=()=>{const m=minFrom();return toVal().filter(r=>!m||r.date>=m)};
+const toCheck=()=>S.admin?valRelevant().length+pendingRaces().length:0;
+function swapWindows(n){
+  const rp=romeP(),dow=romeDow(),base=new Date(Date.UTC(+rp.year,+rp.month-1,+rp.day));
+  const start=new Date(base);start.setUTCDate(start.getUTCDate()+(dow===3?-1:((2-dow+7)%7)));
+  const out=[];for(let i=0;i<n;i++){const t=new Date(start);t.setUTCDate(t.getUTCDate()+7*i);const w=new Date(t);w.setUTCDate(w.getUTCDate()+1);out.push({t,w,now:i===0&&inWindow()})}
+  return out;
+}
+function viewWindows(){
+  const f=(d,o)=>d.toLocaleDateString('it-IT',{timeZone:'UTC',...o});
+  const ws=swapWindows(6);
+  return `<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 6px">Finestre cambi</h3>
+    <p class="small muted" style="margin:0 0 10px">Puoi sostituire fino a 2 atleti a settimana, solo il <b>martedì</b> e il <b>mercoledì</b> (ora italiana). Negli altri giorni la squadra è bloccata.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${ws.map(x=>`<span class="tag ${x.now?'nx':''}" style="padding:6px 10px">${x.now?'APERTA ORA · ':''}${f(x.t,{weekday:'short',day:'numeric',month:'short'})} – ${f(x.w,{weekday:'short',day:'numeric',month:'short'})}</span>`).join('')}</div>
+    <p style="margin:10px 0 0"><button data-act="ics">Aggiungi al calendario del telefono</button></p></div>`;
+}
+function viewToCheck(){
+  const rel=valRelevant(),old=toVal().filter(r=>!rel.includes(r)),pend=pendingRaces();
+  if(!rel.length&&!pend.length&&!old.length)return '<div class="notice" style="margin-bottom:16px">Nessuna gara da convalidare. ✔</div>';
+  const line=r=>{const x=fmtD(r.date),top=r.order.slice(0,3).map((id,i)=>id?`${(r.rk?r.rk[i]:i)+1}. ${esc(BY[id]?.n||id)}`:'').filter(Boolean).join(' · ');
+    return `<div class="vrow"><div><b>${x.d} ${x.m}</b> <span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'D':'U'}</span> ${esc(r.name)} · ${esc(DISC[r.d]||r.d)}<div class="small muted">${top}${r.unm&&r.unm.length?` <span style="color:var(--accent);font-weight:700">· ${r.unm.length} non riconosciuti: ${esc(r.unm.slice(0,5).join(', '))}</span>`:''}</div></div>
+      <div><button data-act="showRace" data-id="${r.id}" class="ghost">Classifica</button> <button data-act="editRace" data-id="${r.id}">Rivedi</button> <button class="pri" data-act="validate" data-id="${r.id}">Convalida</button></div></div>`};
+  const okAll=rel.filter(r=>!(r.unm&&r.unm.length)).length;
+  return `<div class="card vbox" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Da convalidare <span class="bdg">${rel.length+pend.length}</span></h3>
+    <p class="small muted" style="margin:0 0 10px">Risultati importati dalla FIS: controlla e premi Convalida. Fino ad allora valgono comunque nei punti. In rosso i nomi non riconosciuti: usa “Rivedi” per assegnarli.</p>
+    ${rel.map(line).join('')}
+    ${okAll>1?`<p><button class="pri" data-act="validateAll">Convalida le ${okAll} gare senza nomi non riconosciuti</button></p>`:''}
+    ${pend.length?`<h4 style="margin:12px 0 4px">Risultati mancanti</h4>`+pend.map(r=>`<div class="vrow"><div><b>${fmtD(r.date).d} ${fmtD(r.date).m}</b> ${esc(r.name)} · ${esc(DISC[r.d]||r.d)} <span class="small muted">· nessun risultato ancora</span></div><div><button data-act="editRace" data-id="${r.id}">Inserisci</button></div></div>`).join(''):''}
+    ${old.length?`<details style="margin-top:10px"><summary class="small">Gare prima dell’inizio del gioco, importate (${old.length}): non cambiano i punti</summary>${old.map(line).join('')}<p><button data-act="validateOld">Convalida tutte queste</button></p></details>`:''}</div>`;
+}
 function viewGare(){
   const all=raceOrdered().filter(r=>(S.gf==='all'||r.g===S.gf)&&(S.gd==='all'||r.d===S.gd));
   const isDone=r=>r.order||r.cancelled||r.closed;
@@ -1270,6 +1307,7 @@ function viewGare(){
   let h=`<div class="filters" style="align-items:center"><div class="seg" role="group" aria-label="Filtro">${[['all','Tutte'],['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="gf" data-v="${v}" aria-pressed="${S.gf===v}">${l}</button>`).join('')}</div>
     <div class="seg sm" role="group" aria-label="Disciplina">${[['all','Tutte le gare'],...Object.entries(DISC)].map(([v,l])=>`<button data-act="gd" data-v="${v}" aria-pressed="${S.gd===v}">${l}</button>`).join('')}</div>
     <span class="small muted">${all.filter(r=>!r.cancelled).length} gare in calendario${S.gf==='all'?', mondiali di Crans-Montana compresi (solo gare individuali)':''}</span></div>`;
+  h+=S.admin?viewToCheck():viewWindows();
   if(S.admin){
     const pend=pendingRaces().length;
     h+=`<div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button data-act="toggleAdd">${S.showAdd?'Chiudi':'Aggiungi una gara'}</button>${S.sample&&pend?`<button class="pri" data-act="importAll">Importa i risultati di ${pend} ${pend===1?'gara':'gare'}</button>`:''}<span class="small muted" id="bulkmsg"></span></div>`;
@@ -1402,6 +1440,7 @@ function raceModal(){
 }
 function render(){
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===S.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  {const n=toCheck(),a=document.querySelector('nav a[data-v="gare"]');if(a){let s=a.querySelector('.bdg');if(n){if(!s){s=document.createElement('span');s.className='bdg';a.appendChild(s)}s.textContent=n}else if(s)s.remove()}}
   renderNext();
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
@@ -1471,6 +1510,17 @@ document.addEventListener('click',async ev=>{
   else if(a==='setStart'||a==='clearStart'){
     const v=a==='setStart'?(document.getElementById('lstart').value||''):'';
     try{await S.db.doc('cfg/league').set({startDate:v});LSTART=v;render()}catch(e){const m=document.getElementById('lsmsg');if(m)m.textContent='Salvataggio non riuscito.'}
+  }
+  else if(a==='validate'||a==='validateAll'||a==='validateOld'){
+    const m=minFrom();
+    const list=a==='validate'?S.races.filter(r=>r.id===id&&r.order):a==='validateAll'?valRelevant().filter(r=>!(r.unm&&r.unm.length)):toVal().filter(r=>m&&r.date<m);
+    b.disabled=true;
+    try{for(const r of list)await S.db.doc('races/'+r.id).set({...RR(r.id),order:r.order,ties:r.ties||[],auto:false,validated:true})}catch(e){b.disabled=false}
+  }
+  else if(a==='ics'){
+    const w=swapWindows(1)[0],ymd=d=>d.toISOString().slice(0,10).replace(/-/g,''),e=new Date(w.t);e.setUTCDate(e.getUTCDate()+2);
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fanta Sci//IT','BEGIN:VEVENT','UID:fantasci-cambi@fantasci','DTSTAMP:20261220T000000Z','DTSTART;VALUE=DATE:'+ymd(w.t),'DTEND;VALUE=DATE:'+ymd(e),'RRULE:FREQ=WEEKLY;UNTIL=20270410','SUMMARY:Fanta Sci: cambi aperti (martedì e mercoledì)','DESCRIPTION:Puoi sostituire fino a 2 atleti a settimana.','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download='fanta-sci-cambi.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
   }
   else if(a==='shareLb'){if(S._lb)window.open('https://wa.me/?text='+encodeURIComponent(S._lb),'_blank','noopener')}
   else if(a==='stPick'){S.su=id;S.so=null;render()}
