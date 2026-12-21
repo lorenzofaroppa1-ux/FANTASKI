@@ -1324,7 +1324,7 @@ function raceCard(r){
   const canEdit=S.admin&&!r.cancelled&&(!r.closed||done);
   const tv=S.admin&&r.auto&&r.fis&&!r.cancelled;
   let h=`<div class="race ${tv?'tov':''}" ${r.cancelled?'style="opacity:.55"':''}><div class="date">${x.d}<small>${x.m}</small></div>
-    <div style="min-width:0"><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${r.w?'<span class="tag">MONDIALI</span>':''}${r.cancelled?'<span class="tag">ANNULLATA</span>':''}${tv?'<span class="tag nx">DA CONVALIDARE</span>':''}${(S._nx||[]).includes(r.id)?'<span class="tag nx">PROSSIMA</span>':''}${esc(r.name)}</div>
+    <div style="min-width:0"><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${r.w?'<span class="tag">MONDIALI</span>':''}${r.cancelled?'<span class="tag">ANNULLATA</span>':''}${tv?`<span class="tag nx">${anomalies(r).length?'DA CONTROLLARE':'DA CONVALIDARE'}</span>`:''}${(S._nx||[]).includes(r.id)?'<span class="tag nx">PROSSIMA</span>':''}${esc(r.name)}</div>
     <div class="sub">${esc(DISC[r.d]||r.d)}${!done&&!r.cancelled&&!r.closed&&r.date>=today()?' · '+timeTxt(r):''}${note}</div></div>
     <div>${done?`<button class="ghost" data-act="showRace" data-id="${r.id}">Classifica</button>`:''}${tv?`<button class="pri" data-act="validate" data-id="${r.id}">Convalida</button>`:''}${canEdit?`<button data-act="editRace" data-id="${r.id}">${done?'Modifica':'Risultati'}</button>`:''}${S.admin&&!r.cancelled&&!r.closed?`<button class="ghost" data-act="cancelRace" data-id="${r.id}">Segna annullata</button>`:''}${S.admin&&r.cancelled?`<button class="ghost" data-act="restoreRace" data-id="${r.id}">Ripristina</button>`:''}${S.admin&&!r.cancelled?`<button class="ghost" data-act="delRace" data-id="${r.id}" aria-label="Elimina gara">✕</button>`:''}</div></div>`;
   if(open&&canEdit){
@@ -1361,15 +1361,59 @@ function viewToCheck(){
   const rel=valRelevant(),old=toVal().filter(r=>!rel.includes(r)),pend=pendingRaces();
   if(!rel.length&&!pend.length&&!old.length)return '<div class="notice" style="margin-bottom:16px">Nessuna gara da convalidare. ✔</div>';
   const line=r=>{const x=fmtD(r.date),top=r.order.slice(0,3).map((id,i)=>id?`${(r.rk?r.rk[i]:i)+1}. ${esc(BY[id]?.n||id)}`:'').filter(Boolean).join(' · ');
-    return `<div class="vrow"><div><b>${x.d} ${x.m}</b> <span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'D':'U'}</span> ${esc(r.name)} · ${esc(DISC[r.d]||r.d)}<div class="small muted">${top}${r.unm&&r.unm.length?` <span style="color:var(--accent);font-weight:700">· ${r.unm.length} non riconosciuti: ${esc(r.unm.slice(0,5).join(', '))}</span>`:''}</div></div>
+    return `<div class="vrow"><div><b>${x.d} ${x.m}</b> <span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'D':'U'}</span> ${esc(r.name)} · ${esc(DISC[r.d]||r.d)}<div class="small muted">${top}${anomalies(r).length?` <span style="color:var(--accent);font-weight:700">· ${esc(anomalies(r).join(' · '))}</span>`:''}</div></div>
       <div><button data-act="showRace" data-id="${r.id}" class="ghost">Classifica</button> <button data-act="editRace" data-id="${r.id}">Rivedi</button> <button class="pri" data-act="validate" data-id="${r.id}">Convalida</button></div></div>`};
-  const okAll=rel.filter(r=>!(r.unm&&r.unm.length)).length;
+  const okAll=rel.filter(r=>!anomalies(r).length).length;
   return `<div class="card vbox" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Da convalidare <span class="bdg">${rel.length+pend.length}</span></h3>
-    <p class="small muted" style="margin:0 0 10px">Risultati importati dalla FIS: controlla e premi Convalida. Fino ad allora valgono comunque nei punti. In rosso i nomi non riconosciuti: usa “Rivedi” per assegnarli.</p>
+    <p class="small muted" style="margin:0 0 10px">Risultati importati dalla FIS: controlla e premi Convalida. Fino ad allora valgono comunque nei punti. In rosso le anomalie (nomi non riconosciuti, posizioni mancanti, pochi classificati): usa “Rivedi” per correggerle.</p>
     ${rel.map(line).join('')}
-    ${okAll>1?`<p><button class="pri" data-act="validateAll">Convalida le ${okAll} gare senza nomi non riconosciuti</button></p>`:''}
+    ${okAll>1?`<p><button class="pri" data-act="validateAll">Convalida le ${okAll} gare senza anomalie</button></p>`:''}
     ${pend.length?`<h4 style="margin:12px 0 4px">Risultati mancanti</h4>`+pend.map(r=>`<div class="vrow"><div><b>${fmtD(r.date).d} ${fmtD(r.date).m}</b> ${esc(r.name)} · ${esc(DISC[r.d]||r.d)} <span class="small muted">· nessun risultato ancora</span></div><div><button data-act="editRace" data-id="${r.id}">Inserisci</button></div></div>`).join(''):''}
     ${old.length?`<details style="margin-top:10px"><summary class="small">Gare prima dell’inizio del gioco, importate (${old.length}): non cambiano i punti</summary>${old.map(line).join('')}<p><button data-act="validateOld">Convalida tutte queste</button></p></details>`:''}</div>`;
+}
+function anomalies(r){
+  const u=r.unm||[],gaps=u.filter(x=>/mancante$/.test(x)),oth=u.filter(x=>!/mancante$/.test(x)),a=[];
+  if(gaps.length)a.push(gaps.join(', '));
+  if(oth.length)a.push(oth.length+' non riconosciuti: '+oth.slice(0,5).join(', '));
+  const n=(r.order||[]).filter(Boolean).length+oth.length;
+  if(n<20)a.push('solo '+n+' posizioni, controlla');
+  return a;
+}
+function viewReminder(){
+  const t=myTeam();if(!t)return '';
+  const gs=['M','F'].filter(g=>lastEntry(t,g));if(!gs.length)return '';
+  if(inWindow()){
+    const wk=weekKey(),left=g=>Math.max(0,MAXSWAP-logOf(t,g).filter(e=>e.wk===wk).reduce((s,e)=>s+(e.swaps||0),0));
+    return `<div class="win" style="margin:0 0 16px"><b>Cambi aperti fino a mercoledì sera</b> ${gs.map(g=>GN[g]+': ancora '+left(g)+(left(g)===1?' cambio':' cambi')).join(' · ')}. <a href="#squadra">Vai alla squadra</a></div>`;
+  }
+  if(romeDow()===1)return `<div class="win closed" style="margin:0 0 16px"><b>I cambi aprono domani</b> Martedì e mercoledì puoi sostituire fino a ${MAXSWAP} atleti per squadra.</div>`;
+  return '';
+}
+function viewAwards(g){
+  const rs=gRaces(g),teams=S.teams.filter(t=>lastEntry(t,g));if(!rs.length||!teams.length)return '';
+  const N=t=>tn(t,g)||'Senza nome',A=id=>BY[id]?.n||id,sc=(r,id,cap)=>{const i=r.order.indexOf(id),k=i>-1?(r.rk?r.rk[i]:i):-1;return k>-1&&k<PTS.length?PTS[k]*(id===cap?CAPM:1):0};
+  let bestRace=null,bestCap=null,climb=null,mk=null,costante=null;const capTop={};
+  rs.forEach((r,ri)=>{
+    const before=ri?standTo(g,ri):null,after=standTo(g,ri+1);
+    teams.forEach(t=>{const e=entryFor(t,g,r.date);if(!e)return;
+      const s=raceScore(r,e.ids,e.cap);if(s>0&&(!bestRace||s>bestRace.s))bestRace={t,r,s};
+      const cp=sc(r,e.cap,e.cap);if(cp>0){if(!bestCap||cp>bestCap.p)bestCap={t,r,p:cp,id:e.cap};if(cp>=PTS[2]*CAPM)capTop[t.id]=(capTop[t.id]||0)+1}
+      if(before&&before[t.id]!==undefined){const mv=rankOf(before,t.id)-rankOf(after,t.id);if(mv>0&&(!climb||mv>climb.mv))climb={t,r,mv}}
+    });
+  });
+  teams.forEach(t=>{const l=logOf(t,g);for(let i=1;i<l.length;i++){const prev=l[i-1],cur=l[i],nx=l[i+1];
+    cur.ids.filter(id=>!prev.ids.includes(id)).forEach(id=>{let p=0;rs.forEach(r=>{if(r.date>=cur.from&&(!nx||r.date<nx.from))p+=sc(r,id,cur.cap)});if(p>0&&(!mk||p>mk.p))mk={t,id,p}})}});
+  Object.entries(capTop).forEach(([id,n])=>{if(!costante||n>costante.n)costante={t:S.teams.find(x=>x.id===id),n}});
+  const card=(t,a,b)=>`<div class="hl"><h3>${t}</h3><p style="margin:0"><b>${esc(a)}</b></p><p class="small muted" style="margin:2px 0 0">${esc(b)}</p></div>`;
+  const dt=r=>fmtD(r.date).d+' '+fmtD(r.date).m;
+  const cards=[
+    bestRace&&card('Miglior gara',N(bestRace.t)+' · '+bestRace.s+' pt',bestRace.r.name+', '+dt(bestRace.r)),
+    bestCap&&card('Capitano d’oro',A(bestCap.id)+' · '+bestCap.p+' pt',N(bestCap.t)+', '+bestCap.r.name+' '+dt(bestCap.r)),
+    costante&&card('Capitano costante',N(costante.t),costante.n+(costante.n===1?' podio':' podi')+' con il capitano'),
+    mk&&card('Colpo di mercato',A(mk.id)+' · '+mk.p+' pt',N(mk.t)+', punti presi dopo il cambio'),
+    climb&&card('Rimonta',N(climb.t)+' · +'+climb.mv+(climb.mv===1?' posizione':' posizioni'),climb.r.name+', '+dt(climb.r))
+  ].filter(Boolean);
+  return cards.length?`<h3 class="sth">Premi e traguardi</h3><div class="hlgrid">${cards.join('')}</div>`:'';
 }
 function viewGare(){
   const all=raceOrdered().filter(r=>(S.gf==='all'||r.g===S.gf)&&(S.gd==='all'||r.d===S.gd));
@@ -1494,7 +1538,7 @@ function viewStatistiche(){
   const topN=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]||(BY[a[0]]?.n||'').localeCompare(BY[b[0]]?.n||'')).slice(0,n);
   const li=(arr)=>`<ol>${arr.map(([id,c])=>`<li><span>${esc(BY[id]?BY[id].n:id)}</span><b>${c} su ${sq.length}</b></li>`).join('')}</ol>`;
   const lega=sq.length?`<h3 class="sth">Nella lega</h3><div class="hlgrid"><div class="hl"><h3>Atleti più scelti</h3>${li(topN(cnt,5))}</div><div class="hl"><h3>Capitani più scelti</h3>${li(topN(cc,3))}</div></div>`:'';
-  return head+ctr+tl+progChart(g,tid)+hls+viewCmp(g,team)+table+lega;
+  return head+ctr+tl+progChart(g,tid)+hls+viewCmp(g,team)+table+lega+viewAwards(g);
 }
 
 function raceModal(){
@@ -1515,7 +1559,7 @@ function render(){
   renderNext();
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
-  m.innerHTML=(S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='gare'?viewGare():S.view==='regole'?viewRegole():viewSquadra())+raceModal();
+  m.innerHTML=(S.view!=='squadra'?viewReminder():'')+(S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='gare'?viewGare():S.view==='regole'?viewRegole():viewSquadra())+raceModal();
   if(S.vr){const c=document.getElementById('closeRace');if(c&&!S._vrf){c.focus();S._vrf=true}}
 }
 function safeRender(){
@@ -1584,7 +1628,7 @@ document.addEventListener('click',async ev=>{
   }
   else if(a==='validate'||a==='validateAll'||a==='validateOld'){
     const m=minFrom();
-    const list=a==='validate'?S.races.filter(r=>r.id===id&&r.order):a==='validateAll'?valRelevant().filter(r=>!(r.unm&&r.unm.length)):toVal().filter(r=>m&&r.date<m);
+    const list=a==='validate'?S.races.filter(r=>r.id===id&&r.order):a==='validateAll'?valRelevant().filter(r=>!anomalies(r).length):toVal().filter(r=>m&&r.date<m);
     b.disabled=true;
     try{for(const r of list)await S.db.doc('races/'+r.id).set({...RR(r.id),order:r.order,ties:r.ties||[],auto:false,validated:true})}catch(e){b.disabled=false}
   }
