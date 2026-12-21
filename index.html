@@ -136,6 +136,8 @@ table{width:100%;border-collapse:collapse}
 .card h3{font:italic 800 19px/1.1 var(--display);letter-spacing:.03em}
 .card+h2,.vbox+h2,.notice+h2{margin-top:30px}
 .cmpt th{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}.cmpt{font-size:14px}
+.mestrip{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.mebox{flex:1 1 220px;background:var(--surface);color:var(--ink);text-decoration:none;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px;font-size:14px;box-shadow:0 1px 2px rgba(10,29,69,.06)}.mebox small{display:block;color:var(--muted);font-size:12px}
+.nm .rlink{font:inherit;text-align:left}
 .pos b{font:italic 800 17px var(--display);text-align:right}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
 .notice{padding:16px;border:1px dashed var(--line);border-radius:3px;color:var(--muted);background:var(--surface)}
@@ -301,6 +303,12 @@ nav a .sh{display:none}
   .list{max-height:calc(100vh - 230px);min-height:520px}
 }
 @media(min-width:1000px) and (max-width:1200px){.hero h1{font-size:52px}}
+
+/* formazione compatta */
+.slot{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;min-height:44px;padding:4px 8px}
+.slot .av{width:32px;height:32px;font-size:12px}
+.slot .nm{font-size:14px;line-height:1.2}.slot .sub{font-size:12px}
+@media(min-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.slot .cap{width:30px;height:30px}.slot .ghost{min-width:30px;padding-inline:6px}}
 </style>
 
 <div class="hero">
@@ -834,7 +842,8 @@ Guerlain Favre|FRA|SL GS|2
 Tommaso Saccardi|ITA|SL GS|2
 Shiro Aihara|JPN|SL|2
 Gustav Wissting|SWE|SL GS|2
-Liam Wallace|CAN|SL GS|2`,
+Liam Wallace|CAN|SL GS|2
+Hugo Desgrippes|FRA|GS SL|2`,
 F:`Mikaela Shiffrin|USA|SL GS SG|30
 Emma Aicher|GER|DH SG GS|26
 Camille Rast|SUI|GS SL|24
@@ -1174,7 +1183,7 @@ function viewSquadra(){
     const id=d.ids[i],a=BY[id];
     if(!a){slots.push(`<div class="slot empty"><span class="bib" style="opacity:.45">${i+1}</span><span>Posto libero</span><span></span></div>`);continue}
     slots.push(`<div class="slot ${a.g==='F'?'f':''}">${avatar(a)}
-      <div><div class="nm">${esc(a.n)}${a.ret?' <span class="tag">RITIRATO</span>':a.off?' <span class="tag">NON DISPONIBILE</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span>${a.p} crediti</div></div>
+      <div><div class="nm"><button class="rlink" data-act="ath" data-id="${id}">${esc(a.n)}</button>${a.ret?' <span class="tag">RITIRATO</span>':a.off?' <span class="tag">NON DISPONIBILE</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span>${a.p} crediti</div></div>
       <div><button class="cap ${d.cap===id?'on':''}" data-act="cap" data-id="${id}" aria-pressed="${d.cap===id}" title="Capitano: punti ×1,5" ${lk?'disabled':''}>C</button>
       <button class="ghost" data-act="rm" data-id="${id}" aria-label="Togli ${esc(a.n)}" ${lk?'disabled':''}>✕</button></div></div>`);
   }
@@ -1219,7 +1228,7 @@ function viewSquadra(){
     </div>
     <div class="list">${list.map(a=>{const inn=d.ids.includes(a.id);
       const adm=S.admin?`<span class="adm"><input type="number" min="1" max="60" step="1" value="${a.p}" data-price="${a.id}" aria-label="Prezzo ${esc(a.n)}"><button class="ghost" data-act="off" data-id="${a.id}">${a.off?'Ripristina':(a.base?'Nascondi':'Elimina')}</button></span>`:'';
-      return `<div class="row" data-in="${inn?1:0}">${avatar(a)}<div style="min-width:0"><div class="nm">${esc(a.n)}${a.ret?' <span class="tag">RITIRATO</span>':a.off?' <span class="tag">NASCOSTO</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span><span class="disc">${a.d.split(' ').map(x=>`<i>${x}</i>`).join('')}</span>${pop[a.id]?`<span class="pop">in ${pop[a.id]} ${pop[a.id]===1?'squadra':'squadre'}</span>`:''}</div>${adm}</div>
+      return `<div class="row" data-in="${inn?1:0}">${avatar(a)}<div style="min-width:0"><div class="nm"><button class="rlink" data-act="ath" data-id="${a.id}">${esc(a.n)}</button>${a.ret?' <span class="tag">RITIRATO</span>':a.off?' <span class="tag">NASCOSTO</span>':''}</div><div class="sub"><span class="nat">${esc(a.c)}</span><span class="disc">${a.d.split(' ').map(x=>`<i>${x}</i>`).join('')}</span>${pop[a.id]?`<span class="pop">in ${pop[a.id]} ${pop[a.id]===1?'squadra':'squadre'}</span>`:''}</div>${adm}</div>
       <span class="cr">${a.p}</span>
       <button data-act="add" data-id="${a.id}" ${inn||a.off||a.ret||lk?'disabled':''}>${inn?'In squadra':lk?'Bloccato':'Aggiungi'}</button></div>`}).join('')||'<div class="notice">Nessun atleta trovato.</div>'}</div>
     <p class="small muted">${list.length} atleti. Elenco e prezzi sono una selezione nostra, non l’elenco ufficiale FIS.</p>
@@ -1415,6 +1424,28 @@ function viewAwards(g){
   ].filter(Boolean);
   return cards.length?`<h3 class="sth">Premi e traguardi</h3><div class="hlgrid">${cards.join('')}</div>`:'';
 }
+function viewMe(){
+  const t=myTeam();if(!t||!S.tl)return '';
+  const parts=['M','F'].map(g=>{
+    if(!lastEntry(t,g))return '';const rs=gRaces(g);if(!rs.length)return '';
+    const m=standTo(g,rs.length),last=rs[rs.length-1],e=entryFor(t,g,last.date),d=e?raceScore(last,e.ids,e.cap):0;
+    return `<a href="#classifica" class="mebox"><b>${GN[g]}</b> ${rankOf(m,t.id)}° su ${Object.keys(m).length} · <b>${m[t.id]} pt</b><small>${d>0?'+'+d+' nell’ultima gara':'0 punti nell’ultima gara'}</small></a>`}).filter(Boolean);
+  return parts.length?`<div class="mestrip">${parts.join('')}</div>`:'';
+}
+function athModal(){
+  const a=S.va&&BY[S.va];if(!a)return '';
+  const teams=S.teams.filter(t=>lastEntry(t,a.g)),own=teams.filter(t=>lastEntry(t,a.g).ids.includes(a.id)).length,cap=teams.filter(t=>lastEntry(t,a.g).cap===a.id).length;
+  const me=myTeam(),mine=me&&lastEntry(me,a.g)&&lastEntry(me,a.g).ids.includes(a.id);
+  const rs=S.races.filter(r=>r.order&&!r.cancelled&&r.g===a.g).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0);
+  const rows=[];let pts=0,pod=0,win=0;
+  rs.forEach(r=>{const i=r.order.indexOf(a.id);if(i<0)return;const k=r.rk?r.rk[i]:i;if(k>=PTS.length)return;pts+=PTS[k];if(k<3)pod++;if(k===0)win++;rows.push(`<tr><td>${fmtD(r.date).d} ${fmtD(r.date).m}</td><td>${esc(r.name)} · ${esc(DISC[r.d]||r.d)}</td><td>${k+1}°</td><td>${PTS[k]}</td></tr>`)});
+  return `<div class="modal" role="dialog" aria-modal="true" aria-label="Scheda atleta"><div class="mbox">
+    <div class="mhead"><div style="display:flex;gap:10px;align-items:center">${avatar(a)}<div><div class="nm">${esc(a.n)}${a.ret?' <span class="tag">RITIRATO</span>':''}</div><div class="sub">${esc(a.c)} · ${a.d.split(' ').map(x=>esc(DISC[x]||x)).join(', ')} · ${a.p} crediti</div></div></div><button data-act="closeAth" id="closeAth" aria-label="Chiudi">✕</button></div>
+    <p class="small" style="margin:8px 0">${mine?'<span class="tag">NELLA TUA SQUADRA</span> ':''}In ${own} ${own===1?'squadra':'squadre'} su ${teams.length}${cap?`, capitano in ${cap}`:''}.</p>
+    <div class="facts" style="margin:8px 0"><div class="fact"><b>${rows.length}</b><span>gare nei primi 30</span></div><div class="fact"><b>${win}</b><span>vittorie</span></div><div class="fact"><b>${pod}</b><span>podi</span></div><div class="fact"><b>${pts}</b><span>punti scala FIS</span></div></div>
+    ${rows.length?`<table class="rtab"><thead><tr><th>Data</th><th>Gara</th><th>Pos.</th><th>Punti</th></tr></thead><tbody>${rows.join('')}</tbody></table>`:'<p class="small muted">Ancora nessun piazzamento nei primi 30.</p>'}
+    <p class="small muted" style="margin:10px 0 0">Punti base della scala FIS, senza il bonus del capitano.</p></div></div>`;
+}
 function viewGare(){
   const all=raceOrdered().filter(r=>(S.gf==='all'||r.g===S.gf)&&(S.gd==='all'||r.d===S.gd));
   const isDone=r=>r.order||r.cancelled||r.closed;
@@ -1547,7 +1578,7 @@ function raceModal(){
   const rows=r.order.map((id,i)=>{
     if(i>=PTS.length&&!id)return '';
     const a=id?BY[id]:null,inSq=!!(e&&id&&e.ids.includes(id)),cap=!!(e&&id===e.cap);
-    return `<tr class="${inSq?'mine':''}"><td>${(r.rk?r.rk[i]:i)+1}°${r.rk&&((i>0&&r.rk[i-1]===r.rk[i])||r.rk[i+1]===r.rk[i])?' <span class="muted" title="pari merito">=</span>':''}</td><td>${a?esc(a.n):'<span class="muted">Altro atleta</span>'}${inSq?` <span class="tag">${cap?'TUO CAPITANO ×1,5':'TUA SQUADRA'}</span>`:''}</td><td>${a?esc(a.c):''}</td><td>${PTS[r.rk?r.rk[i]:i]??0}</td></tr>`}).join('');
+    return `<tr class="${inSq?'mine':''}"><td>${(r.rk?r.rk[i]:i)+1}°${r.rk&&((i>0&&r.rk[i-1]===r.rk[i])||r.rk[i+1]===r.rk[i])?' <span class="muted" title="pari merito">=</span>':''}</td><td>${a?`<button class="rlink" data-act="ath" data-id="${a.id}">${esc(a.n)}</button>`:'<span class="muted">Altro atleta</span>'}${inSq?` <span class="tag">${cap?'TUO CAPITANO ×1,5':'TUA SQUADRA'}</span>`:''}</td><td>${a?esc(a.c):''}</td><td>${PTS[r.rk?r.rk[i]:i]??0}</td></tr>`}).join('');
   return `<div class="modal" role="dialog" aria-modal="true" aria-label="Classifica della gara"><div class="mbox">
     <div class="mhead"><div><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${esc(r.name)}</div><div class="sub">${esc(DISC[r.d]||r.d)} · ${x.d} ${x.m}${r.auto?' · importata, da verificare':''}</div></div><button data-act="closeRace" id="closeRace" aria-label="Chiudi">✕</button></div>
     <table class="rtab"><thead><tr><th>Pos.</th><th>Atleta</th><th>Naz.</th><th>Punti</th></tr></thead><tbody>${rows}</tbody></table>
@@ -1559,7 +1590,7 @@ function render(){
   renderNext();
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
-  m.innerHTML=(S.view!=='squadra'?viewReminder():'')+(S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='gare'?viewGare():S.view==='regole'?viewRegole():viewSquadra())+raceModal();
+  m.innerHTML=(S.view!=='squadra'?viewReminder():'')+(S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='gare'?viewGare():S.view==='regole'?viewRegole():viewSquadra())+raceModal()+athModal();
   if(S.vr){const c=document.getElementById('closeRace');if(c&&!S._vrf){c.focus();S._vrf=true}}
 }
 function safeRender(){
@@ -1598,7 +1629,7 @@ async function save(){
   }catch(e){S.err=e&&e.dbMsg&&/bloccata|cambi|storico|formazione|Data di inizio|cancellare/i.test(e.dbMsg)?e.dbMsg:e&&e.code==='invalid_argument'?'Non hai il permesso di salvare. Serve l’accesso come Contributore.':'Salvataggio non riuscito. Riprova tra poco.';if(e&&e.code==='invalid_argument')S.canWrite=false}
   S.saving=false;render();
 }
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.vr){S.vr=null;S._vrf=false;render()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(S.va||S.vr)){if(S.va)S.va=null;else{S.vr=null;S._vrf=false}render()}});
 document.addEventListener('click',async ev=>{
   if(ev.target.classList&&ev.target.classList.contains('modal')){S.vr=null;S._vrf=false;render();return}
   const b=ev.target.closest('[data-act]');if(!b)return;
@@ -1619,6 +1650,8 @@ document.addEventListener('click',async ev=>{
   else if(a==='stSort'){S.ss=b.dataset.v;render()}
   else if(a==='stOpen'){S.so=S.so===id?null:id;render()}
   else if(a==='showRace'){S.vr=id;S._vrf=false;render()}
+  else if(a==='ath'){S.va=id;render()}
+  else if(a==='closeAth'){S.va=null;render()}
   else if(a==='closeRace'){S.vr=null;S._vrf=false;render()}
   else if(a==='pasteApply'){applyPasted(id)}
   else if(a==='gd'){S.gd=b.dataset.v;render()}
