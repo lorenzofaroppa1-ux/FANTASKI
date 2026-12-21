@@ -132,6 +132,7 @@ table{width:100%;border-collapse:collapse}
 .vbox{border-left:4px solid #E08A00}
 .vrow{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
 .vrow>div:first-child{min-width:0;flex:1 1 240px}
+.cmpt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.cmpt th,.cmpt td{padding:6px 8px;border-top:1px solid var(--line);text-align:right}.cmpt th:first-child,.cmpt td:first-child{text-align:left}.cmpt th{font-size:12px;color:var(--muted)}
 .pos b{font:italic 800 17px var(--display);text-align:right}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
 .notice{padding:16px;border:1px dashed var(--line);border-radius:3px;color:var(--muted);background:var(--surface)}
@@ -1211,6 +1212,49 @@ function viewSquadra(){
   const stick=`<div class="stick ${over?'over':''}" role="status"><div class="tx">${nfil}/${SQUAD} atleti · ${left>=0?left+' crediti liberi':'sforato di '+(-left)}<small>${GN[g]} · budget ${BUDGET}</small></div><button class="pri" data-act="save" ${(!st.valid||!changed(g)||S.saving||ro)?'disabled':''}>${S.saving?'Salvo…':'Salva'}</button></div>`;
   return stick+`<div class="grid">${sq}${mk}</div>`;
 }
+const gRaces=g=>S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&(!g||r.g===g)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
+function standTo(g,n){const rs=gRaces(g).slice(0,n),m={};S.teams.forEach(t=>{if(!lastEntry(t,g))return;let c=0;rs.forEach(r=>{const e=entryFor(t,g,r.date);if(e)c+=raceScore(r,e.ids,e.cap)});m[t.id]=c});return m}
+const rankOf=(m,id)=>1+Object.values(m).filter(v=>v>m[id]).length;
+function viewRecap(g){
+  const list=gRaces(g==='T'?'':g).reverse();if(!list.length)return '';
+  const r=list.find(x=>x.id===S.rc)||list[0],rs=gRaces(r.g),i=rs.findIndex(x=>x.id===r.id);
+  const after=standTo(r.g,i+1),before=standTo(r.g,i),nmT=t=>tn(t,r.g)||'Senza nome';
+  const rows=S.teams.filter(t=>entryFor(t,r.g,r.date)).map(t=>{const e=entryFor(t,r.g,r.date);return{t,p:raceScore(r,e.ids,e.cap),tot:after[t.id],mv:i>0&&before[t.id]!==undefined?rankOf(before,t.id)-rankOf(after,t.id):0}}).sort((a,b)=>b.p-a.p||b.tot-a.tot);
+  const own={};S.teams.forEach(t=>{const e=entryFor(t,r.g,r.date);if(e)e.ids.forEach(id=>own[id]=(own[id]||0)+1)});
+  const best=r.order.map((id,k)=>({id,k:r.rk?r.rk[k]:k})).filter(x=>x.id&&own[x.id]&&x.k<PTS.length).sort((a,b)=>a.k-b.k).slice(0,3);
+  const mvT=m=>m>0?`<span style="color:#12795A;font-weight:700">▲${m}</span>`:m<0?`<span style="color:var(--accent);font-weight:700">▼${-m}</span>`:'<span class="muted">=</span>';
+  const x=fmtD(r.date),ttl=`${r.name} · ${DISC[r.d]||r.d} · ${x.d} ${x.m}`;
+  const mvS=m=>m>0?'▲'+m:m<0?'▼'+(-m):'=';
+  S._rc=`🎿 *Fanta Sci* · ${ttl} (${r.g==='F'?'donne':'uomini'})\n\n`+rows.map((y,k)=>(k+1)+'. '+nmT(y.t)+' — +'+y.p+' pt (tot. '+y.tot+', '+mvS(y.mv)+')').join('\n')+(best.length?'\n\nMigliori: '+best.map(b=>(BY[b.id]?.n||b.id)+' ('+PTS[b.k]+' pt, in '+own[b.id]+' squadre)').join(', '):'')+'\n\n'+location.origin+location.pathname;
+  return `<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px">Ultima gara</h3>
+    <label class="sr" for="rcsel">Scegli la gara</label><select id="rcsel" style="max-width:100%;margin-bottom:8px">${list.slice(0,40).map(y=>`<option value="${esc(y.id)}"${y.id===r.id?' selected':''}>${fmtD(y.date).d} ${fmtD(y.date).m} · ${esc(y.name)} · ${esc(DISC[y.d]||y.d)} (${y.g==='F'?'D':'U'})</option>`).join('')}</select>
+    <div class="sub" style="margin-bottom:6px">${esc(ttl)} · classifica ${r.g==='F'?'donne':'uomini'}</div>
+    ${rows.length?`<table class="cmpt"><thead><tr><th>Squadra</th><th>Gara</th><th>Totale</th><th>Pos.</th></tr></thead><tbody>${rows.map(y=>`<tr><td>${esc(nmT(y.t))}</td><td><b>+${y.p}</b></td><td>${y.tot}</td><td>${mvT(y.mv)}</td></tr>`).join('')}</tbody></table>`:'<p class="small muted">Nessuna squadra in gara.</p>'}
+    ${best.length?`<p class="small" style="margin:8px 0 0"><b>Migliori delle vostre squadre:</b> ${best.map(b=>esc(BY[b.id]?.n||b.id)+` (${PTS[b.k]} pt, in ${own[b.id]} ${own[b.id]===1?'squadra':'squadre'})`).join(' · ')}</p>`:''}
+    <p style="margin:10px 0 0"><button data-act="shareRc" class="wa">Condividi su WhatsApp</button></p></div>`;
+}
+function swapHist(t,g){
+  const l=logOf(t,g);if(l.length<2)return '';const A=id=>BY[id]?.n||id,items=[];
+  for(let i=l.length-1;i>=1;i--){const p=l[i-1],c=l[i],ins=c.ids.filter(x=>!p.ids.includes(x)),outs=p.ids.filter(x=>!c.ids.includes(x)),cp=p.cap!==c.cap&&c.cap;
+    if(!ins.length&&!outs.length&&!cp)continue;const d=fmtD(c.from);
+    items.push(`<div class="sub" style="margin:3px 0"><b>${d.d} ${d.m}</b> · ${ins.length?'entra '+esc(ins.map(A).join(', ')):''}${ins.length&&outs.length?' · ':''}${outs.length?'esce '+esc(outs.map(A).join(', ')):''}${cp?`${ins.length||outs.length?' · ':''}capitano ${esc(A(c.cap))}`:''}</div>`)}
+  return items.length?`<details style="margin:4px 0 8px"><summary class="small">Storico cambi ${esc(GN[g].toLowerCase())} (${items.length})</summary>${items.join('')}</details>`:'';
+}
+function viewCmp(g,team){
+  const others=S.teams.filter(t=>t.id!==team.id&&lastEntry(t,g));if(!others.length||!lastEntry(team,g))return '';
+  const me=myTeam(),def=team.id!==S.uid&&me&&lastEntry(me,g)?me:others[0];
+  const B=others.find(t=>t.id===S.cb)||def,N=t=>tn(t,g)||'Senza nome';
+  let ta=0,tb=0,big=null;
+  const rows=gRaces(g).map(r=>{const ea=entryFor(team,g,r.date),eb=entryFor(B,g,r.date);if(!ea&&!eb)return '';
+    const pa=ea?raceScore(r,ea.ids,ea.cap):0,pb=eb?raceScore(r,eb.ids,eb.cap):0;ta+=pa;tb+=pb;const d=pa-pb;if(!big||Math.abs(d)>Math.abs(big.d))big={r,d};
+    return `<tr><td>${fmtD(r.date).d} ${fmtD(r.date).m} ${esc(r.name)} <span class="muted">${esc(r.d)}</span></td><td>${pa}</td><td>${pb}</td><td style="color:${d>0?'#12795A':d<0?'var(--accent)':'inherit'}">${d>0?'+':''}${d}</td></tr>`}).join('');
+  const ea=lastEntry(team,g),eb=lastEntry(B,g),A=id=>BY[id]?.n||id;
+  const com=ea.ids.filter(x=>eb.ids.includes(x)),oa=ea.ids.filter(x=>!eb.ids.includes(x)),ob=eb.ids.filter(x=>!ea.ids.includes(x));
+  return `<h3 class="sth">Confronto tra squadre</h3><div class="stctl"><label class="sr" for="cmpb">Confronta con</label><select id="cmpb">${others.map(t=>`<option value="${esc(t.id)}"${t.id===B.id?' selected':''}>${esc(N(t))}${t.id===S.uid?' (tu)':''}</option>`).join('')}</select></div>
+   ${rows?`<div class="stwrap"><table class="cmpt"><thead><tr><th>Gara</th><th>${esc(N(team))}</th><th>${esc(N(B))}</th><th>Diff.</th></tr></thead><tbody>${rows}<tr><td><b>Totale</b></td><td><b>${ta}</b></td><td><b>${tb}</b></td><td><b>${ta-tb>0?'+':''}${ta-tb}</b></td></tr></tbody></table></div>`:'<p class="small muted">Ancora nessuna gara in comune.</p>'}
+   ${big&&big.d!==0?`<p class="small"><b>Gara decisiva:</b> ${esc(big.r.name)} (${esc(DISC[big.r.d]||big.r.d)}), ${big.d>0?esc(N(team)):esc(N(B))} ha preso ${Math.abs(big.d)} punti in più.</p>`:''}
+   <p class="small"><b>Atleti in comune (${com.length}):</b> ${esc(com.map(A).join(', ')||'nessuno')}<br><b>Solo ${esc(N(team))}:</b> ${esc(oa.map(A).join(', ')||'—')}<br><b>Solo ${esc(N(B))}:</b> ${esc(ob.map(A).join(', ')||'—')}</p>`;
+}
 function viewClassifica(){
   if(!S.tl)return '<div class="notice">Carico le squadre…</div>';
   if(!S.teams.length)return '<div class="notice">Nessuna squadra in lega. La prima squadra salvata apre la classifica: vai su “La mia squadra”.</div>';
@@ -1225,14 +1269,14 @@ function viewClassifica(){
   {const nrace=S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&(T||r.g===g)).length;let rk=0,pv=null;
    const ml=['🥇','🥈','🥉'];
    S._lb=`🎿 *Fanta Sci* · ${title}\n`+(nrace?`Dopo ${nrace} ${nrace===1?'gara':'gare'}\n`:'')+'\n'+rows.map((x,i)=>{if(x.pt!==pv){rk=i+1;pv=x.pt}return (rk<=3?ml[rk-1]:rk+'.')+' '+nm(x.t)+' — '+x.pt+' pt'}).join('\n')+'\n\n'+location.origin+location.pathname}
-  return seg+`<h2>${title}</h2><p style="margin:-4px 0 12px"><button data-act="shareLb" class="wa">Condividi su WhatsApp</button></p><div class="lb">`+rows.map((x,i)=>{
+  return seg+viewRecap(g)+`<h2>${title}</h2><p style="margin:-4px 0 12px"><button data-act="shareLb" class="wa">Condividi su WhatsApp</button></p><div class="lb">`+rows.map((x,i)=>{
     if(x.pt!==prev){rank=i+1;prev=x.pt}
     const key=g+':'+x.t.id,open=S.openTeam===key;
     let det='';
     if(open){
       const lines=(T?['M','F']:[g]).map(k=>{const e=lastEntry(x.t,k);return `<div style="margin-bottom:8px"><b>${GN[k]}</b>${T&&tn(x.t,k)?' · '+esc(tn(x.t,k)):''} · ${x.sc[k]} punti<div class="sub">${esc(e?e.ids.map(id=>(BY[id]?.n||id)+(id===e.cap?' (C)':'')).join(' · '):'Squadra non ancora composta')}</div></div>`}).join('');
       const rr=x.sc.rows.filter(r=>T||r.r.g===g);
-      det=`<div class="detail">${lines}`+
+      det=`<div class="detail">${lines}${(T?['M','F']:[g]).map(k=>swapHist(x.t,k)).join('')}`+
       (rr.length?`<table>${rr.map(r=>`<tr><td><button class="rlink" data-act="showRace" data-id="${esc(r.r.id)}"><span class="tag ${r.r.g==='F'?'f':'m'}">${r.r.g}</span>${esc(r.r.name)} <span class="muted">· ${esc(DISC[r.r.d]||r.r.d)} · ${fmtD(r.r.date).d} ${fmtD(r.r.date).m}</span></button></td><td>${r.has?r.s:'—'}</td></tr>`).join('')}</table>`:'<span class="muted">Ancora nessuna gara conclusa.</span>')+`</div>`;
     }
     const sub=T?`Uomini ${x.sc.M} · Donne ${x.sc.F}`:`${x.sc.rows.filter(r=>r.r.g===g).length} gare disputate`;
@@ -1427,7 +1471,7 @@ function viewStatistiche(){
   const topN=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]||(BY[a[0]]?.n||'').localeCompare(BY[b[0]]?.n||'')).slice(0,n);
   const li=(arr)=>`<ol>${arr.map(([id,c])=>`<li><span>${esc(BY[id]?BY[id].n:id)}</span><b>${c} su ${sq.length}</b></li>`).join('')}</ol>`;
   const lega=sq.length?`<h3 class="sth">Nella lega</h3><div class="hlgrid"><div class="hl"><h3>Atleti più scelti</h3>${li(topN(cnt,5))}</div><div class="hl"><h3>Capitani più scelti</h3>${li(topN(cc,3))}</div></div>`:'';
-  return head+ctr+tl+progChart(g,tid)+hls+table+lega;
+  return head+ctr+tl+progChart(g,tid)+hls+viewCmp(g,team)+table+lega;
 }
 
 function raceModal(){
@@ -1526,6 +1570,7 @@ document.addEventListener('click',async ev=>{
     const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fanta Sci//IT','BEGIN:VEVENT','UID:fantasci-cambi@fantasci','DTSTAMP:20261220T000000Z','DTSTART;VALUE=DATE:'+ymd(w.t),'DTEND;VALUE=DATE:'+ymd(e),'RRULE:FREQ=WEEKLY;UNTIL=20270410','SUMMARY:Fanta Sci: cambi aperti (martedì e mercoledì)','DESCRIPTION:Puoi sostituire fino a 2 atleti a settimana.','END:VEVENT','END:VCALENDAR'].join('\r\n');
     const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download='fanta-sci-cambi.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
   }
+  else if(a==='shareRc'){if(S._rc)window.open('https://wa.me/?text='+encodeURIComponent(S._rc),'_blank','noopener')}
   else if(a==='shareLb'){if(S._lb)window.open('https://wa.me/?text='+encodeURIComponent(S._lb),'_blank','noopener')}
   else if(a==='stPick'){S.su=id;S.so=null;render()}
   else if(a==='lg'){S.lg=b.dataset.v;S.openTeam=null;render()}
@@ -1584,6 +1629,8 @@ document.addEventListener('change',async ev=>{
   const t=ev.target;
   if(t.id==='sort'){S.f.sort=t.value;render()}
   else if(t.id==='fnat'){S.f.nat=t.value;render()}
+  else if(t.id==='rcsel'){S.rc=t.value;render()}
+  else if(t.id==='cmpb'){S.cb=t.value;render()}
   else if(t.id==='stu'){S.su=t.value;S.so=null;render()}
   else if(t.id==='foff'){S.f.off=t.checked;render()}
   else if(t.dataset&&t.dataset.price){
