@@ -281,6 +281,31 @@ nav a .sh{display:none}
   .modal{padding:0}.mbox{max-width:none;min-height:100%;border-radius:0;border-left:0;border-right:0}
   h2{font-size:30px}
 }
+
+/* schermi larghi */
+@media(min-width:1000px){
+  .in{max-width:1360px}
+  .hero{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+  .hero .in{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:36px;align-items:center}
+  .hero .eyebrow{grid-column:1/-1}
+  .hero h1{font-size:60px;margin:2px 0 0;grid-column:1;grid-row:2}
+  .hero .lead{display:none}
+  .hero .next{grid-column:2;grid-row:2;margin:0;justify-self:end}
+  .hero-end{height:26px}.hero::after{height:22px}
+  .hero svg{width:min(46%,520px);opacity:.55}
+  main{padding-block:18px}
+  .races{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .races .editor{grid-column:1/-1}
+  .cl2:has(>.card){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+  .cl2 .card{margin-bottom:0!important}.cl2>.card+.clr h2{margin-top:0}
+  .cl2:not(:has(>.card)) .lb{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .hlgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rules{max-width:none}.rsec{grid-template-columns:minmax(0,230px) minmax(0,1fr)}.rsec>div{max-width:100ch}
+  .rules .lead2{max-width:100ch}
+  svg[aria-label^="Andamento"]{max-height:340px}
+  .list{max-height:calc(100vh - 230px);min-height:520px}
+}
+@media(min-width:1000px) and (max-width:1200px){.hero h1{font-size:52px}}
 </style>
 
 <div class="hero">
@@ -1272,7 +1297,7 @@ function viewClassifica(){
   {const nrace=S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&(T||r.g===g)).length;let rk=0,pv=null;
    const ml=['🥇','🥈','🥉'];
    S._lb=`🎿 *Fanta Sci* · ${title}\n`+(nrace?`Dopo ${nrace} ${nrace===1?'gara':'gare'}\n`:'')+'\n'+rows.map((x,i)=>{if(x.pt!==pv){rk=i+1;pv=x.pt}return (rk<=3?ml[rk-1]:rk+'.')+' '+nm(x.t)+' — '+x.pt+' pt'}).join('\n')+'\n\n'+location.origin+location.pathname}
-  return seg+viewRecap(g)+`<h2>${title}</h2><p style="margin:-4px 0 12px"><button data-act="shareLb" class="wa">Condividi su WhatsApp</button></p><div class="lb">`+rows.map((x,i)=>{
+  return seg+`<div class="cl2">`+viewRecap(g)+`<div class="clr"><h2>${title}</h2><p style="margin:-4px 0 12px"><button data-act="shareLb" class="wa">Condividi su WhatsApp</button></p><div class="lb">`+rows.map((x,i)=>{
     if(x.pt!==prev){rank=i+1;prev=x.pt}
     const key=g+':'+x.t.id,open=S.openTeam===key;
     let det='';
@@ -1289,7 +1314,7 @@ function viewClassifica(){
     (LSTART?`<p class="small muted" style="margin-top:10px">I punti si contano dalle gare del ${esc(fmtD(LSTART).d+' '+fmtD(LSTART).m)} in poi.</p>`:'')+
     (S.admin?`<div class="editor" style="margin-top:14px"><label class="f" for="lstart">Conta i punti dalle gare del (organizzatore)</label>
       <input type="date" id="lstart" value="${esc(LSTART)}"> <button data-act="setStart">Salva</button> <button class="ghost" data-act="clearStart">Conta tutto</button>
-      <div class="small muted">Le gare precedenti non vengono cancellate né le squadre toccate: smettono solo di valere per la classifica. Puoi cambiare o togliere la data quando vuoi.</div><span class="small" id="lsmsg" style="color:var(--accent)"></span></div>`:'');
+      <div class="small muted">Le gare precedenti non vengono cancellate né le squadre toccate: smettono solo di valere per la classifica. Puoi cambiare o togliere la data quando vuoi.</div><span class="small" id="lsmsg" style="color:var(--accent)"></span></div>`:'')+`</div></div>`;
 }
 function raceCard(r){
   const x=fmtD(r.date),done=!!r.order;
