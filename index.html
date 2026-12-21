@@ -188,7 +188,7 @@ table{width:100%;border-collapse:collapse}
 .hl h3,.sth{font:italic 800 19px/1.1 var(--display);letter-spacing:.03em;margin:0 0 8px}.sth{margin:22px 0 6px}
 .hl ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}.hl li{display:flex;justify-content:space-between;gap:10px;font-size:14px}.hl li span{min-width:0;overflow-wrap:anywhere}.hl li b{font-family:var(--mono);white-space:nowrap}
 .stwrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
-.stt{min-width:520px;font-size:14px}.stt th,.stt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.stt{min-width:0;font-size:14px}.stt th,.stt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .stt th:first-child,.stt td:first-child{text-align:left}
 .thb{all:unset;cursor:pointer;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.thb[aria-pressed="true"]{color:var(--accent)}
 .stt .dtl td{background:var(--bg);text-align:left}.dt{font-size:13px}.dt td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left!important}.dt td:last-child{text-align:right!important;font-family:var(--mono);font-weight:700}
@@ -319,6 +319,18 @@ nav a .sh{display:none}
   .race .date{grid-row:1/3}
   .race>div:nth-child(3){grid-column:2;display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px}
 }
+
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px;padding:12px 14px}
+.vs small{display:block;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
+.vs b{display:block;font:italic 800 38px/1 var(--display)}.vs span{font-size:12px;color:var(--muted)}
+.vsB{text-align:right}.vsM{font:italic 800 16px var(--display);color:var(--accent)}
+.dvl{display:grid;gap:8px;margin-bottom:14px}.dvr{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+.dvt{display:flex;justify-content:space-between;gap:10px;font-size:14px}.dvt b{font-family:var(--mono);white-space:nowrap}
+.dvb{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:6px}.dvb i{display:flex;height:8px;background:var(--soft)}.dvb .l{justify-content:flex-end;border-radius:4px 0 0 4px}.dvb .r{border-radius:0 4px 4px 0}
+.dvb u{display:block;height:100%;background:var(--accent)}.dvb .r u{background:var(--blue,#0A5EB0)}
+.dva{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.dva{grid-template-columns:1fr}}
+.dva h4{font:italic 800 14px var(--display);letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+.chip2{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border:1px solid var(--line);border-radius:12px;font-size:13px;background:var(--surface)}
 </style>
 
 <div class="hero">
@@ -1297,17 +1309,21 @@ function swapHist(t,g){
 function viewCmp(g,team){
   const others=S.teams.filter(t=>t.id!==team.id&&lastEntry(t,g));if(!others.length||!lastEntry(team,g))return '';
   const me=myTeam(),def=team.id!==S.uid&&me&&lastEntry(me,g)?me:others[0];
-  const B=others.find(t=>t.id===S.cb)||def,N=t=>tn(t,g)||'Senza nome';
-  let ta=0,tb=0,big=null;
-  const rows=gRaces(g).map(r=>{const ea=entryFor(team,g,r.date),eb=entryFor(B,g,r.date);if(!ea&&!eb)return '';
-    const pa=ea?raceScore(r,ea.ids,ea.cap):0,pb=eb?raceScore(r,eb.ids,eb.cap):0;ta+=pa;tb+=pb;const d=pa-pb;if(!big||Math.abs(d)>Math.abs(big.d))big={r,d};
-    return `<tr><td>${fmtD(r.date).d} ${fmtD(r.date).m} ${esc(r.name)} <span class="muted">${esc(r.d)}</span></td><td>${pa}</td><td>${pb}</td><td style="color:${d>0?'#12795A':d<0?'var(--accent)':'inherit'}">${d>0?'+':''}${d}</td></tr>`}).join('');
-  const ea=lastEntry(team,g),eb=lastEntry(B,g),A=id=>BY[id]?.n||id;
+  const B=others.find(t=>t.id===S.cb)||def,N=t=>tn(t,g)||'Senza nome',A=id=>BY[id]?.n||id;
+  let ta=0,tb=0,wa=0,wb=0;const list=[];
+  gRaces(g).forEach(r=>{const ea=entryFor(team,g,r.date),eb=entryFor(B,g,r.date);if(!ea&&!eb)return;
+    const pa=ea?raceScore(r,ea.ids,ea.cap):0,pb=eb?raceScore(r,eb.ids,eb.cap):0;ta+=pa;tb+=pb;if(pa>pb)wa++;else if(pb>pa)wb++;list.push({r,pa,pb,d:pa-pb})});
+  const mx=Math.max(1,...list.map(x=>Math.abs(x.d)));
+  const ea=lastEntry(team,g),eb=lastEntry(B,g);
   const com=ea.ids.filter(x=>eb.ids.includes(x)),oa=ea.ids.filter(x=>!eb.ids.includes(x)),ob=eb.ids.filter(x=>!ea.ids.includes(x));
-  return `<h3 class="sth">Confronto tra squadre</h3><div class="stctl"><label class="sr" for="cmpb">Confronta con</label><select id="cmpb">${others.map(t=>`<option value="${esc(t.id)}"${t.id===B.id?' selected':''}>${esc(N(t))}${t.id===S.uid?' (tu)':''}</option>`).join('')}</select></div>
-   ${rows?`<div class="stwrap"><table class="cmpt"><thead><tr><th>Gara</th><th>${esc(N(team))}</th><th>${esc(N(B))}</th><th>Diff.</th></tr></thead><tbody>${rows}<tr><td><b>Totale</b></td><td><b>${ta}</b></td><td><b>${tb}</b></td><td><b>${ta-tb>0?'+':''}${ta-tb}</b></td></tr></tbody></table></div>`:'<p class="small muted">Ancora nessuna gara in comune.</p>'}
-   ${big&&big.d!==0?`<p class="small"><b>Gara decisiva:</b> ${esc(big.r.name)} (${esc(DISC[big.r.d]||big.r.d)}), ${big.d>0?esc(N(team)):esc(N(B))} ha preso ${Math.abs(big.d)} punti in più.</p>`:''}
-   <p class="small"><b>Atleti in comune (${com.length}):</b> ${esc(com.map(A).join(', ')||'nessuno')}<br><b>Solo ${esc(N(team))}:</b> ${esc(oa.map(A).join(', ')||'—')}<br><b>Solo ${esc(N(B))}:</b> ${esc(ob.map(A).join(', ')||'—')}</p>`;
+  const chips=a=>a.length?a.map(id=>`<button class="rlink chip2" data-act="ath" data-id="${id}">${esc(A(id))}</button>`).join(''):'<span class="muted small">nessuno</span>';
+  const lead=ta===tb?'Parità':(ta>tb?N(team):N(B))+' in vantaggio di '+Math.abs(ta-tb)+' punti';
+  return `<h3 class="sth">Sfida tra squadre</h3>
+   <div class="stctl"><label class="sr" for="cmpb">Sfida contro</label><select id="cmpb">${others.map(t=>`<option value="${esc(t.id)}"${t.id===B.id?' selected':''}>${esc(N(t))}${t.id===S.uid?' (tu)':''}</option>`).join('')}</select></div>
+   <div class="vs"><div class="vsA"><small>${esc(N(team))}</small><b>${ta}</b><span>${wa} ${wa===1?'gara vinta':'gare vinte'}</span></div><div class="vsM">VS</div><div class="vsB"><small>${esc(N(B))}</small><b>${tb}</b><span>${wb} ${wb===1?'gara vinta':'gare vinte'}</span></div></div>
+   <p class="small" style="text-align:center;margin:6px 0 12px"><b>${esc(lead)}</b></p>
+   ${list.length?`<div class="dvl">${list.slice().reverse().map(x=>`<div class="dvr"><div class="dvt"><span>${fmtD(x.r.date).d} ${fmtD(x.r.date).m} · ${esc(x.r.name)} <span class="muted">${esc(x.r.d)}</span></span><b>${x.pa} – ${x.pb}</b></div><div class="dvb"><i class="l">${x.d>0?`<u style="width:${Math.round(Math.abs(x.d)/mx*100)}%"></u>`:''}</i><i class="r">${x.d<0?`<u style="width:${Math.round(Math.abs(x.d)/mx*100)}%"></u>`:''}</i></div></div>`).join('')}</div>`:'<p class="small muted">Ancora nessuna gara in comune.</p>'}
+   <div class="dva"><div><h4>Solo ${esc(N(team))}</h4>${chips(oa)}</div><div><h4>In comune (${com.length})</h4>${chips(com)}</div><div><h4>Solo ${esc(N(B))}</h4>${chips(ob)}</div></div>`;
 }
 function viewClassifica(){
   if(!S.tl)return '<div class="notice">Carico le squadre…</div>';
@@ -1441,7 +1457,7 @@ function viewAwards(g){
     bestRace&&card('Miglior gara',N(bestRace.t)+' · '+bestRace.s+' pt',bestRace.r.name+', '+dt(bestRace.r)),
     bestCap&&card('Capitano d’oro',A(bestCap.id)+' · '+bestCap.p+' pt',N(bestCap.t)+', '+bestCap.r.name+' '+dt(bestCap.r)),
     costante&&card('Capitano costante',N(costante.t),costante.n+(costante.n===1?' podio':' podi')+' con il capitano'),
-    mk&&card('Colpo di mercato',A(mk.id)+' · '+mk.p+' pt',N(mk.t)+', punti presi dopo il cambio'),
+    mk&&card('Colpo di mercato',(mk.t.id===S.uid?A(mk.id)+' · ':'')+mk.p+' pt',N(mk.t)+', punti presi da un atleta entrato con un cambio'),
     climb&&card('Rimonta',N(climb.t)+' · +'+climb.mv+(climb.mv===1?' posizione':' posizioni'),climb.r.name+', '+dt(climb.r))
   ].filter(Boolean);
   return cards.length?`<h3 class="sth">Premi e traguardi</h3><div class="hlgrid">${cards.join('')}</div>`:'';
@@ -1577,12 +1593,11 @@ function progChart(g,sel){
 function viewStatistiche(){
   if(!S.tl)return '<div class="notice">Carico le statistiche…</div>';
   if(!S.teams.length)return '<div class="notice">Nessuna squadra in lega: le statistiche compaiono dopo la prima squadra e le prime gare.</div>';
-  const g=S.sx,tid=S.su&&S.teams.some(t=>t.id===S.su)?S.su:(myTeam()?S.uid:S.teams[0].id),team=S.teams.find(t=>t.id===tid);
-  const lab=t=>([tn(t,g),tn(t,g==='M'?'F':'M')].find(Boolean)||'Senza nome')+(t.id===S.uid?' (tu)':'');
-  const ctr=`<div class="stctl"><div class="seg" role="group" aria-label="Squadra">${[['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="stG" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div>
-    <label class="sr" for="stu">Giocatore</label><select id="stu">${S.teams.map(t=>`<option value="${esc(t.id)}"${t.id===tid?' selected':''}>${esc(lab(t))}</option>`).join('')}</select></div>`;
+  const g=S.sx,team=myTeam(),tid=S.uid;
+  if(!team)return '<div class="notice">Le statistiche mostrano la tua squadra: componila in “La mia squadra” e torna qui dopo le prime gare.</div>';
+  const ctr=`<div class="stctl"><div class="seg" role="group" aria-label="Squadra">${[['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="stG" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div></div>`;
   const head=`<h2>Statistiche ${g==='F'?'donne':'uomini'}</h2>`;
-  if(!lastEntry(team,g))return head+ctr+`<div class="notice">${tid===S.uid?'Non hai ancora composto la squadra '+(g==='F'?'femminile':'maschile')+'. Vai su “La mia squadra”.':'Questo giocatore non ha ancora composto la squadra '+(g==='F'?'femminile':'maschile')+'.'}</div>`;
+  if(!lastEntry(team,g))return head+ctr+`<div class="notice">Non hai ancora composto la squadra ${g==='F'?'femminile':'maschile'}. Vai su “La mia squadra”.</div>`;
   const {list,rc}=athStats(team,g);
   const nm=a=>BY[a.id]?BY[a.id].n:a.id,nat=a=>BY[a.id]?BY[a.id].c:'';
   const tot=k=>list.reduce((x,a)=>x+a[k],0);
@@ -1604,17 +1619,11 @@ function viewStatistiche(){
   const th=(v,l)=>`<th><button class="thb" data-act="stSort" data-v="${v}" aria-pressed="${S.ss===v}">${l}</button></th>`;
   const rows=sorted.map(a=>{
     const open=S.so===a.id;
-    const det=open?`<tr class="dtl"><td colspan="8">${a.det.length?`<table class="dt">${a.det.map(d=>`<tr><td>${fmtD(d.r.date).d} ${fmtD(d.r.date).m}</td><td>${esc(d.r.name)} · ${esc(DISC[d.r.d]||d.r.d)}</td><td>${d.pos?d.pos+'°':'fuori top 30'}${d.cap&&d.p?' · capitano ×1,5':''}</td><td>${d.p}</td></tr>`).join('')}</table>`:'<span class="muted">Nessuna gara ancora con questo atleta in squadra.</span>'}</td></tr>`:'';
-    return `<tr><td><button class="rlink" data-act="stOpen" data-id="${esc(a.id)}" aria-expanded="${open}">${esc(nm(a))}</button> <span class="muted small">${esc(nat(a))}</span></td><td>${a.races}</td><td><b>${a.pts}</b></td><td>${a.races?avg(a).toFixed(1):'–'}</td><td>${a.pod}</td><td>${a.wins}</td><td>${a.top}</td><td>${a.best<99?a.best+'°':'–'}</td></tr>${det}`}).join('');
+    const det=open?`<tr class="dtl"><td colspan="5">${a.det.length?`<table class="dt">${a.det.map(d=>`<tr><td>${fmtD(d.r.date).d} ${fmtD(d.r.date).m}</td><td>${esc(d.r.name)} · ${esc(DISC[d.r.d]||d.r.d)}</td><td>${d.pos?d.pos+'°':'fuori top 30'}${d.cap&&d.p?' · capitano ×1,5':''}</td><td>${d.p}</td></tr>`).join('')}</table>`:'<span class="muted">Nessuna gara ancora con questo atleta in squadra.</span>'}</td></tr>`:'';
+    return `<tr><td><button class="rlink" data-act="stOpen" data-id="${esc(a.id)}" aria-expanded="${open}">${esc(nm(a))}</button> <span class="muted small">${esc(nat(a))}</span></td><td>${a.races}</td><td><b>${a.pts}</b></td><td>${a.pod}</td><td>${a.wins}</td></tr>${det}`}).join('');
   const table=`<h3 class="sth">Atleta per atleta</h3><p class="small muted" style="margin:0 0 8px">Contano solo le gare disputate mentre l’atleta era in squadra. Tocca un nome per vedere il dettaglio gara per gara.</p>
-    <div class="stwrap"><table class="stt"><thead><tr>${th('n','Atleta')}${th('races','Gare')}${th('pts','Punti')}${th('avg','Media')}${th('pod','Podi')}${th('wins','Vitt.')}${th('top','Top 30')}${th('best','Migl.')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-  // lega
-  const sq=S.teams.map(t=>lastEntry(t,g)).filter(Boolean),cnt={},cc={};
-  sq.forEach(e=>{e.ids.forEach(i=>cnt[i]=(cnt[i]||0)+1);if(e.cap)cc[e.cap]=(cc[e.cap]||0)+1});
-  const topN=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]||(BY[a[0]]?.n||'').localeCompare(BY[b[0]]?.n||'')).slice(0,n);
-  const li=(arr)=>`<ol>${arr.map(([id,c])=>`<li><span>${esc(BY[id]?BY[id].n:id)}</span><b>${c} su ${sq.length}</b></li>`).join('')}</ol>`;
-  const lega=sq.length?`<h3 class="sth">Nella lega</h3><div class="hlgrid"><div class="hl"><h3>Atleti più scelti</h3>${li(topN(cnt,5))}</div><div class="hl"><h3>Capitani più scelti</h3>${li(topN(cc,3))}</div></div>`:'';
-  return head+ctr+tl+progChart(g,tid)+hls+viewCmp(g,team)+table+lega+viewAwards(g);
+    <div class="stwrap"><table class="stt"><thead><tr>${th('n','Atleta')}${th('races','Gare')}${th('pts','Punti')}${th('pod','Podi')}${th('wins','Vitt.')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return head+ctr+tl+progChart(g,tid)+hls+table+viewAwards(g);
 }
 
 function raceModal(){
