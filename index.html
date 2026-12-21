@@ -267,7 +267,7 @@ nav a .sh{display:none}
 @media(max-width:700px){
   body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
   nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:40;overflow:visible;border-bottom:0;border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(3,10,28,.12);padding-bottom:env(safe-area-inset-bottom,0px)}
-  nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0}
+  nav .in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:0}
   nav a{padding:8px 1px 7px;font-size:10.5px;letter-spacing:0;text-align:center;border-bottom:0;border-top:3px solid transparent;line-height:1.1}
   nav a .lg{display:none}nav a .sh{display:inline}
   nav a[aria-current="page"]{border-top-color:var(--accent)}
@@ -309,6 +309,16 @@ nav a .sh{display:none}
 .slot .av{width:32px;height:32px;font-size:12px}
 .slot .nm{font-size:14px;line-height:1.2}.slot .sub{font-size:12px}
 @media(min-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.slot .cap{width:30px;height:30px}.slot .ghost{min-width:30px;padding-inline:6px}}
+
+.rt2{display:grid;gap:0 24px}@media(min-width:760px){.rt2{grid-template-columns:repeat(2,minmax(0,1fr))}.rt2 .rtab+.rtab{margin-top:0}}
+.rt2 .rtab{width:100%;border-collapse:collapse}
+
+@media(max-width:700px){
+  nav a{font-size:9.5px}nav a .ic{width:19px;height:19px}
+  .race{grid-template-columns:54px minmax(0,1fr);padding-right:10px}
+  .race .date{grid-row:1/3}
+  .race>div:nth-child(3){grid-column:2;display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px}
+}
 </style>
 
 <div class="hero">
@@ -335,6 +345,7 @@ nav a .sh{display:none}
   <a href="#squadra" data-v="squadra"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.8 2 1.9 2 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z"/></svg><span class="lg">La mia squadra</span><span class="sh">Squadra</span></a>
   <a href="#classifica" data-v="classifica"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 4h-2V3H7v1H5a1 1 0 0 0-1 1v2a4 4 0 0 0 3.6 4 5 5 0 0 0 3.4 2.9V17H8v2h8v-2h-3v-3.1a5 5 0 0 0 3.4-2.9A4 4 0 0 0 20 7V5a1 1 0 0 0-1-1zM6 7V6h1v3.8A2 2 0 0 1 6 7zm12 0a2 2 0 0 1-1 2.8V6h1z"/></svg><span class="lg">Classifica</span><span class="sh">Classifica</span></a>
   <a href="#statistiche" data-v="statistiche"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 20h16v-2H4zM5 16h3v-5H5zm5 0h3V6h-3zm5 0h3v-8h-3z"/></svg><span class="lg">Statistiche</span><span class="sh">Statistiche</span></a>
+  <a href="#calendario" data-v="calendario"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v11H5z"/></svg><span class="lg">Calendario</span><span class="sh">Calend.</span></a>
   <a href="#gare" data-v="gare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 3v18h2v-7h9l-2-3.5L17 7H8V3z"/></svg><span class="lg">Gare</span><span class="sh">Gare</span></a>
   <a href="#regole" data-v="regole"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13V3zm0 2h11v11H6zm0 13h11v1H6z"/></svg><span class="lg">Regole</span><span class="sh">Regole</span></a>
 </div></nav>
@@ -1071,7 +1082,7 @@ const locked=g=>{const t=myTeam();return !!(t&&swapInfo(g).prev&&!inWindow())};
 const fmtD=s=>{const d=new Date(s+'T12:00:00');return{d:d.getDate(),m:d.toLocaleDateString('it-IT',{month:'short'}).replace('.','')}};
 
 const S={db:null,uid:null,admin:false,canWrite:null,teams:[],races:buildRaces({}),rraw:{},tl:false,rl:false,al:false,err:'',sample:null,imp:'',gf:'all',
-  nm:{M:'',F:''},gd:'all',lg:'M',vr:null,sx:'M',su:'',ss:'pts',so:null,_nx:[],dr:{M:{ids:[],cap:''},F:{ids:[],cap:''}},sg:'M',draftInit:false,saving:false,saved:'',
+  nm:{M:'',F:''},gd:'all',lg:'T',vr:null,sx:'M',su:'',ss:'pts',so:null,_nx:[],dr:{M:{ids:[],cap:''},F:{ids:[],cap:''}},sg:'M',draftInit:false,saving:false,saved:'',
   view:'squadra',f:{q:'',ds:[],nat:'all',sort:'price',off:false},openTeam:null,openRace:null,showAdd:false,showAth:false,pending:false};
 
 const logOf=(t,g)=>(t&&t[g])||[];
@@ -1247,23 +1258,34 @@ function viewSquadra(){
 const gRaces=g=>S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&(!g||r.g===g)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
 function standTo(g,n){const rs=gRaces(g).slice(0,n),m={};S.teams.forEach(t=>{if(!lastEntry(t,g))return;let c=0;rs.forEach(r=>{const e=entryFor(t,g,r.date);if(e)c+=raceScore(r,e.ids,e.cap)});m[t.id]=c});return m}
 const rankOf=(m,id)=>1+Object.values(m).filter(v=>v>m[id]).length;
-function viewRecap(g){
-  const list=gRaces(g==='T'?'':g).reverse();if(!list.length)return '';
-  const r=list.find(x=>x.id===S.rc)||list[0],rs=gRaces(r.g),i=rs.findIndex(x=>x.id===r.id);
-  const after=standTo(r.g,i+1),before=standTo(r.g,i),nmT=t=>tn(t,r.g)||'Senza nome';
-  const rows=S.teams.filter(t=>entryFor(t,r.g,r.date)).map(t=>{const e=entryFor(t,r.g,r.date);return{t,p:raceScore(r,e.ids,e.cap),tot:after[t.id],mv:i>0&&before[t.id]!==undefined?rankOf(before,t.id)-rankOf(after,t.id):0}}).sort((a,b)=>b.p-a.p||b.tot-a.tot);
+function raceTable(r){
+  const mine=myTeam(),e=mine?entryFor(mine,r.g,r.date):null;
+  const rows=r.order.map((id,i)=>{
+    if(i>=PTS.length&&!id)return '';
+    const a=id?BY[id]:null,inSq=!!(e&&id&&e.ids.includes(id)),cap=!!(e&&id===e.cap),k=r.rk?r.rk[i]:i;
+    return `<tr class="${inSq?'mine':''}"><td>${k+1}°${r.rk&&((i>0&&r.rk[i-1]===r.rk[i])||r.rk[i+1]===r.rk[i])?' <span class="muted" title="pari merito">=</span>':''}</td><td>${a?`<button class="rlink" data-act="ath" data-id="${a.id}">${esc(a.n)}</button>`:'<span class="muted">Altro atleta</span>'}${inSq?` <span class="tag">${cap?'TUO CAPITANO ×1,5':'TUA SQUADRA'}</span>`:''}</td><td>${a?esc(a.c):''}</td><td>${PTS[k]??0}</td></tr>`}).filter(Boolean);
+  const head='<thead><tr><th>Pos.</th><th>Atleta</th><th>Naz.</th><th>Punti</th></tr></thead>',half=Math.ceil(rows.length/2);
+  return `<div class="rt2"><table class="rtab">${head}<tbody>${rows.slice(0,half).join('')}</tbody></table><table class="rtab">${head}<tbody>${rows.slice(half).join('')}</tbody></table></div>`;
+}
+function viewRecap(g,dsc){
+  const list=S.races.filter(r=>r.order&&!r.cancelled&&(g==='T'||r.g===g)&&(!dsc||dsc==='all'||r.d===dsc)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.name.localeCompare(a.name));
+  if(!list.length)return '<div class="notice" style="margin-bottom:16px">Nessuna gara con risultati per questo filtro.</div>';
+  const r=list.find(x=>x.id===S.rc)||list[0],rs=gRaces(r.g),i=rs.findIndex(x=>x.id===r.id),cnt=i>=0;
+  const after=cnt?standTo(r.g,i+1):{},before=cnt?standTo(r.g,i):{},nmT=t=>tn(t,r.g)||'Senza nome';
+  const rows=S.teams.filter(t=>entryFor(t,r.g,r.date)).map(t=>{const e=entryFor(t,r.g,r.date);return{t,p:raceScore(r,e.ids,e.cap),tot:cnt?after[t.id]:null,mv:cnt&&i>0&&before[t.id]!==undefined?rankOf(before,t.id)-rankOf(after,t.id):0}}).sort((a,b)=>b.p-a.p||nmT(a.t).localeCompare(nmT(b.t)));
   const own={};S.teams.forEach(t=>{const e=entryFor(t,r.g,r.date);if(e)e.ids.forEach(id=>own[id]=(own[id]||0)+1)});
   const best=r.order.map((id,k)=>({id,k:r.rk?r.rk[k]:k})).filter(x=>x.id&&own[x.id]&&x.k<PTS.length).sort((a,b)=>a.k-b.k).slice(0,3);
   const mvT=m=>m>0?`<span style="color:#12795A;font-weight:700">▲${m}</span>`:m<0?`<span style="color:var(--accent);font-weight:700">▼${-m}</span>`:'<span class="muted">=</span>';
   const x=fmtD(r.date),ttl=`${r.name} · ${DISC[r.d]||r.d} · ${x.d} ${x.m}`;
   const mvS=m=>m>0?'▲'+m:m<0?'▼'+(-m):'=';
-  S._rc=`🎿 *Fanta Sci* · ${ttl} (${r.g==='F'?'donne':'uomini'})\n\n`+rows.map((y,k)=>(k+1)+'. '+nmT(y.t)+' — +'+y.p+' pt (tot. '+y.tot+', '+mvS(y.mv)+')').join('\n')+(best.length?'\n\nMigliori: '+best.map(b=>(BY[b.id]?.n||b.id)+' ('+PTS[b.k]+' pt, in '+own[b.id]+' squadre)').join(', '):'')+'\n\n'+location.origin+location.pathname;
-  return `<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px">Ultima gara</h3>
-    <label class="sr" for="rcsel">Scegli la gara</label><select id="rcsel" style="max-width:100%;margin-bottom:8px">${list.slice(0,40).map(y=>`<option value="${esc(y.id)}"${y.id===r.id?' selected':''}>${fmtD(y.date).d} ${fmtD(y.date).m} · ${esc(y.name)} · ${esc(DISC[y.d]||y.d)} (${y.g==='F'?'D':'U'})</option>`).join('')}</select>
-    <div class="sub" style="margin-bottom:6px">${esc(ttl)} · classifica ${r.g==='F'?'donne':'uomini'}</div>
-    ${rows.length?`<table class="cmpt"><thead><tr><th>Squadra</th><th>Gara</th><th>Totale</th><th>Pos.</th></tr></thead><tbody>${rows.map(y=>`<tr><td>${esc(nmT(y.t))}</td><td><b>+${y.p}</b></td><td>${y.tot}</td><td>${mvT(y.mv)}</td></tr>`).join('')}</tbody></table>`:'<p class="small muted">Nessuna squadra in gara.</p>'}
+  S._rc=`🎿 *Fanta Sci* · ${ttl} (${r.g==='F'?'donne':'uomini'})\n\n`+rows.map((y,k)=>(k+1)+'. '+nmT(y.t)+' — +'+y.p+' pt'+(y.tot!==null?' (tot. '+y.tot+', '+mvS(y.mv)+')':'')).join('\n')+(best.length?'\n\nMigliori: '+best.map(b=>(BY[b.id]?.n||b.id)+' ('+PTS[b.k]+' pt, in '+own[b.id]+' squadre)').join(', '):'')+'\n\n'+location.origin+location.pathname;
+  return `<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px">Dettaglio gara</h3>
+    <label class="sr" for="rcsel">Scegli la gara</label><select id="rcsel" style="max-width:100%;margin-bottom:8px">${list.slice(0,60).map(y=>`<option value="${esc(y.id)}"${y.id===r.id?' selected':''}>${fmtD(y.date).d} ${fmtD(y.date).m} · ${esc(y.name)} · ${esc(DISC[y.d]||y.d)} (${y.g==='F'?'D':'U'})</option>`).join('')}</select>
+    <div class="sub" style="margin-bottom:6px">${esc(ttl)} · ${r.g==='F'?'donne':'uomini'}${r.auto?' · importata, da verificare':''}${cnt?'':' · prima della data di inizio: non conta in classifica'}</div>
+    ${rows.length?`<table class="cmpt"><thead><tr><th>Squadra</th><th>Gara</th><th>${cnt?'Totale':''}</th><th>${cnt?'Pos.':''}</th></tr></thead><tbody>${rows.map(y=>`<tr><td>${esc(nmT(y.t))}</td><td><b>+${y.p}</b></td><td>${y.tot===null?'':y.tot}</td><td>${cnt?mvT(y.mv):''}</td></tr>`).join('')}</tbody></table>`:'<p class="small muted">Nessuna squadra in gara.</p>'}
     ${best.length?`<p class="small" style="margin:8px 0 0"><b>Migliori delle vostre squadre:</b> ${best.map(b=>esc(BY[b.id]?.n||b.id)+` (${PTS[b.k]} pt, in ${own[b.id]} ${own[b.id]===1?'squadra':'squadre'})`).join(' · ')}</p>`:''}
-    <p style="margin:10px 0 0"><button data-act="shareRc" class="wa">Condividi su WhatsApp</button></p></div>`;
+    <p style="margin:10px 0 0"><button data-act="shareRc" class="wa">Condividi su WhatsApp</button></p>
+    <details style="margin-top:12px" open><summary class="small"><b>Risultato della gara</b></summary>${raceTable(r)}</details></div>`;
 }
 function swapHist(t,g){
   const l=logOf(t,g);if(l.length<2)return '';const A=id=>BY[id]?.n||id,items=[];
@@ -1291,7 +1313,7 @@ function viewClassifica(){
   if(!S.tl)return '<div class="notice">Carico le squadre…</div>';
   if(!S.teams.length)return '<div class="notice">Nessuna squadra in lega. La prima squadra salvata apre la classifica: vai su “La mia squadra”.</div>';
   const g=S.lg,T=g==='T';
-  const seg=`<div class="seg" role="group" aria-label="Classifica" style="width:max-content;max-width:100%;margin-bottom:14px">${[['M','Uomini'],['F','Donne'],['T','Generale']].map(([v,l])=>`<button data-act="lg" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div>`;
+  const seg=`<div class="seg" role="group" aria-label="Classifica" style="width:max-content;max-width:100%;margin-bottom:14px">${[['T','Generale'],['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="lg" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div>`;
   const pool=T?S.teams:S.teams.filter(t=>lastEntry(t,g));
   const nm=t=>T?([tn(t,'M'),tn(t,'F')].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · ')||'Senza nome'):(tn(t,g)||'Senza nome');
   const rows=pool.map(t=>{const sc=scoreTeam(t);return{t,sc,pt:T?sc.total:sc[g]}}).sort((a,b)=>b.pt-a.pt||nm(a.t).localeCompare(nm(b.t)));
@@ -1301,7 +1323,7 @@ function viewClassifica(){
   {const nrace=S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&(T||r.g===g)).length;let rk=0,pv=null;
    const ml=['🥇','🥈','🥉'];
    S._lb=`🎿 *Fanta Sci* · ${title}\n`+(nrace?`Dopo ${nrace} ${nrace===1?'gara':'gare'}\n`:'')+'\n'+rows.map((x,i)=>{if(x.pt!==pv){rk=i+1;pv=x.pt}return (rk<=3?ml[rk-1]:rk+'.')+' '+nm(x.t)+' — '+x.pt+' pt'}).join('\n')+'\n\n'+location.origin+location.pathname}
-  return seg+`<div class="cl2">`+viewRecap(g)+`<div class="clr"><h2>${title}</h2><p style="margin:-4px 0 12px"><button data-act="shareLb" class="wa">Condividi su WhatsApp</button></p><div class="lb">`+rows.map((x,i)=>{
+  return seg+`<div class="cl2"><div class="clr"><h2>${title}</h2><p style="margin:-4px 0 12px"><button data-act="shareLb" class="wa">Condividi su WhatsApp</button></p><div class="lb">`+rows.map((x,i)=>{
     if(x.pt!==prev){rank=i+1;prev=x.pt}
     const key=g+':'+x.t.id,open=S.openTeam===key;
     let det='';
@@ -1314,7 +1336,7 @@ function viewClassifica(){
     const sub=T?`Uomini ${x.sc.M} · Donne ${x.sc.F}`:`${x.sc.rows.filter(r=>r.r.g===g).length} gare disputate`;
     return `<div><button class="team ${x.t.id===S.uid?'me':''}" data-act="openTeam" data-id="${esc(key)}" aria-expanded="${open}">
       <span class="bib ${rank<=3?'r'+rank:''}">${rank}</span><span style="min-width:0"><span class="nm">${esc(nm(x.t))}</span><br><span class="sub">${sub}</span></span>
-      <span class="pts">${x.pt}<small>punti</small></span></button>${det}</div>`}).join('')+`</div>`+
+      <span class="pts">${x.pt}<small>punti</small></span></button>${det}</div>`}).join('')+`</div>`+viewCups(g)+
     (LSTART?`<p class="small muted" style="margin-top:10px">I punti si contano dalle gare del ${esc(fmtD(LSTART).d+' '+fmtD(LSTART).m)} in poi.</p>`:'')+
     (S.admin?`<div class="editor" style="margin-top:14px"><label class="f" for="lstart">Conta i punti dalle gare del (organizzatore)</label>
       <input type="date" id="lstart" value="${esc(LSTART)}"> <button data-act="setStart">Salva</button> <button class="ghost" data-act="clearStart">Conta tutto</button>
@@ -1446,10 +1468,9 @@ function athModal(){
     ${rows.length?`<table class="rtab"><thead><tr><th>Data</th><th>Gara</th><th>Pos.</th><th>Punti</th></tr></thead><tbody>${rows.join('')}</tbody></table>`:'<p class="small muted">Ancora nessun piazzamento nei primi 30.</p>'}
     <p class="small muted" style="margin:10px 0 0">Punti base della scala FIS, senza il bonus del capitano.</p></div></div>`;
 }
-function viewGare(){
+function viewCalendario(){
   const all=raceOrdered().filter(r=>(S.gf==='all'||r.g===S.gf)&&(S.gd==='all'||r.d===S.gd));
-  const isDone=r=>r.order||r.cancelled||r.closed;
-  const up=all.filter(r=>!isDone(r)),dn=all.filter(isDone).reverse();
+  const up=all.filter(r=>!r.order&&!r.cancelled&&!r.closed),can=all.filter(r=>r.cancelled&&!r.order).reverse();
   let h=`<div class="filters" style="align-items:center"><div class="seg" role="group" aria-label="Filtro">${[['all','Tutte'],['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="gf" data-v="${v}" aria-pressed="${S.gf===v}">${l}</button>`).join('')}</div>
     <div class="seg sm" role="group" aria-label="Disciplina">${[['all','Tutte le gare'],...Object.entries(DISC)].map(([v,l])=>`<button data-act="gd" data-v="${v}" aria-pressed="${S.gd===v}">${l}</button>`).join('')}</div>
     <span class="small muted">${all.filter(r=>!r.cancelled).length} gare in calendario${S.gf==='all'?', mondiali di Crans-Montana compresi (solo gare individuali)':''}</span></div>`;
@@ -1464,12 +1485,36 @@ function viewGare(){
       <div><label class="f" for="rs">Disciplina</label><select id="rs">${Object.entries(DISC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
       <button class="pri" data-act="addRace">Aggiungi</button></div></div>`;
   }
-  h+=`<h2>Da correre</h2><div class="races">${up.map(raceCard).join('')||'<div class="notice">Nessuna gara in programma.</div>'}</div>`;
-  h+=`<h2 style="margin-top:26px">Concluse <span class="small muted">(${dn.length})</span></h2>`;
-  if(dn.length>6&&!S.dnAll){h+=`<div class="races">${dn.slice(0,6).map(raceCard).join('')}</div><p><button data-act="togDn">Mostra tutte le ${dn.length} gare concluse</button></p>`}
-  else h+=`<div class="races">${dn.map(raceCard).join('')||'<div class="notice">Nessun risultato inserito.</div>'}</div>${dn.length>6?'<p><button data-act="togDn">Mostra meno</button></p>':''}`;
+  h+=`<h2>Calendario</h2><div class="races">${up.map(raceCard).join('')||'<div class="notice">Nessuna gara in programma.</div>'}</div>`;
+  if(can.length)h+=`<h2 style="margin-top:26px">Annullate <span class="small muted">(${can.length})</span></h2><div class="races">${can.map(raceCard).join('')}</div>`;
   h+='<p class="small muted">Calendario FIS 2026-27 incrociato da più fonti. Le gare già disputate prima dell’inizio del gioco non danno punti. Il calendario può cambiare per neve e meteo: l’organizzatore della lega può correggerlo.</p><p class="small muted">Gli orari sono in <b>ora italiana</b>. Fino al 20 gennaio sono quelli del programma ufficiale; per le gare successive sono indicativi (orari tipici per sede e disciplina) e verranno aggiornati.</p>';
   return h;
+}
+function viewGareRis(){
+  const all=raceOrdered().filter(r=>(S.gf==='all'||r.g===S.gf)&&(S.gd==='all'||r.d===S.gd));
+  const dn=all.filter(r=>(r.order||r.closed)&&!r.cancelled).reverse();
+  let h=`<div class="filters" style="align-items:center"><div class="seg" role="group" aria-label="Filtro">${[['all','Tutte'],['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="gf" data-v="${v}" aria-pressed="${S.gf===v}">${l}</button>`).join('')}</div>
+    <div class="seg sm" role="group" aria-label="Disciplina">${[['all','Tutte le gare'],...Object.entries(DISC)].map(([v,l])=>`<button data-act="gd" data-v="${v}" aria-pressed="${S.gd===v}">${l}</button>`).join('')}</div></div>`;
+  h+=viewRecap(S.gf==='all'?'T':S.gf,S.gd);
+  h+=`<h2 style="margin-top:26px">Tutte le gare disputate <span class="small muted">(${dn.length})</span></h2>`;
+  if(dn.length>6&&!S.dnAll){h+=`<div class="races">${dn.slice(0,6).map(raceCard).join('')}</div><p><button data-act="togDn">Mostra tutte le ${dn.length} gare</button></p>`}
+  else h+=`<div class="races">${dn.map(raceCard).join('')||'<div class="notice">Nessun risultato inserito.</div>'}</div>${dn.length>6?'<p><button data-act="togDn">Mostra meno</button></p>':''}`;
+  return h;
+}
+const seasonDone=()=>S.races.length>0&&S.races.every(r=>r.cancelled||r.deleted||r.order||r.closed);
+function viewCups(g){
+  const T=g==='T',gs=T?['M','F']:[g],done=seasonDone();
+  const nmT=t=>T?([tn(t,'M'),tn(t,'F')].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · ')||'Senza nome'):(tn(t,g)||'Senza nome');
+  const NAMES={DH:'Coppa di discesa',SG:'Coppa di super-G',GS:'Coppa di gigante',SL:'Coppa di slalom'};
+  const cards=Object.keys(NAMES).map(d=>{
+    const rs=S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&r.d===d&&gs.includes(r.g));
+    const tot={};S.teams.forEach(t=>{if(!gs.some(k=>lastEntry(t,k)))return;let c=0;rs.forEach(r=>{const e=entryFor(t,r.g,r.date);if(e)c+=raceScore(r,e.ids,e.cap)});tot[t.id]=c});
+    const arr=S.teams.filter(t=>tot[t.id]!==undefined).map(t=>({t,p:tot[t.id]})).sort((a,b)=>b.p-a.p||nmT(a.t).localeCompare(nmT(b.t)));
+    if(!rs.length||!arr.length)return `<div class="hl"><h3>${NAMES[d]}</h3><p class="small muted">Nessuna gara disputata.</p></div>`;
+    let rk=0,pv=null;
+    return `<div class="hl"><h3>${NAMES[d]}</h3><p class="small muted" style="margin:0 0 6px">${rs.length} ${rs.length===1?'gara':'gare'}</p><ol>${arr.map((x,i)=>{if(x.p!==pv){rk=i+1;pv=x.p}
+      return `<li><span>${rk}. ${esc(nmT(x.t))}${rk===1&&x.p>0?` <span class="tag nx">${done?'VINCITORE':'IN TESTA'}</span>`:''}</span><b>${x.p} pt</b></li>`}).join('')}</ol></div>`}).join('');
+  return `<h3 class="sth" style="margin-top:28px">Coppe di specialità</h3><p class="small muted" style="margin:0 0 8px">Come nella Coppa del Mondo: ogni coppa somma i punti delle gare di quella disciplina.</p><div class="hlgrid">${cards}</div>`;
 }
 function viewRegole(){
   const row=(t,b)=>`<section class="rsec"><h3>${t}</h3><div>${b}</div></section>`;
@@ -1484,7 +1529,7 @@ function viewRegole(){
   ${row('1. Squadre','<p>Ogni partecipante gestisce due squadre indipendenti, una maschile e una femminile, composte da '+SQUAD+' atleti ciascuna. Ogni squadra ha un proprio nome, scelto dal partecipante. Ogni squadra può includere soltanto atleti del proprio sesso. Lo stesso atleta può far parte delle squadre di più partecipanti.</p>')}
   ${row('2. Budget','<p>Ogni squadra dispone di '+BUDGET+' crediti. La somma dei prezzi dei '+SQUAD+' atleti non può superare il budget. I prezzi sono stabiliti dall’organizzatore in base al valore atteso di ciascun atleta e sono calibrati in modo che i '+SQUAD+' atleti più costosi non rientrino mai nel budget: ai campioni vanno affiancati atleti meno quotati.</p><p>Una variazione di prezzo vale per le formazioni salvate dopo la modifica e non altera quelle già in vigore.</p>')}
   ${row('3. Capitano','<p>In ogni squadra va indicato un capitano, scelto tra i '+SQUAD+' atleti. I punti del capitano sono moltiplicati per 1,5. Una squadra senza capitano non può essere salvata.</p>')}
-  ${row('4. Punteggio','<p>In ogni gara ricevono punti i primi 30 classificati, secondo la scala della Coppa del Mondo FIS:</p><div class="scale">'+PTS.map((p,i)=>`<span><b>${i+1}°</b>${p}</span>`).join('')+'</div><p>Ogni gara assegna alla squadra la somma dei punti dei propri atleti, con i punti del capitano moltiplicati per 1,5 (ad esempio 45 punti diventano 67,5). Gli atleti non classificati, squalificati, ritirati o non partiti ottengono zero punti. Le gare maschili valgono per la squadra maschile, quelle femminili per la squadra femminile. Il punteggio del partecipante è la somma delle due squadre.</p><p><b>Pari merito.</b> Gli atleti arrivati a pari merito ricevono tutti i punti della posizione condivisa; il primo atleta dopo di loro riprende la posizione che gli spetta. Esempio: due secondi a pari merito prendono entrambi 80 punti e il quarto classificato ne prende 50. Al 30° posto, ogni atleta a pari merito prende 1 punto.</p>')}
+  ${row('4. Punteggio','<p>In ogni gara ricevono punti i primi 30 classificati, secondo la scala della Coppa del Mondo FIS:</p><div class="scale">'+PTS.map((p,i)=>`<span><b>${i+1}°</b>${p}</span>`).join('')+'</div><p>Ogni gara assegna alla squadra la somma dei punti dei propri atleti, con i punti del capitano moltiplicati per 1,5 (ad esempio 45 punti diventano 67,5). Gli atleti non classificati, squalificati, ritirati o non partiti ottengono zero punti. Le gare maschili valgono per la squadra maschile, quelle femminili per la squadra femminile. Il punteggio del partecipante è la somma delle due squadre.</p><p><b>Coppe di specialità.</b> Come nella Coppa del Mondo, oltre alla classifica generale esistono quattro coppe (discesa, super-G, gigante e slalom): ognuna somma i punti delle sole gare di quella disciplina. A fine stagione ogni coppa ha il suo vincitore.</p><p><b>Pari merito.</b> Gli atleti arrivati a pari merito ricevono tutti i punti della posizione condivisa; il primo atleta dopo di loro riprende la posizione che gli spetta. Esempio: due secondi a pari merito prendono entrambi 80 punti e il quarto classificato ne prende 50. Al 30° posto, ogni atleta a pari merito prende 1 punto.</p>')}
   ${row('5. Gare valide','<p>Sono valide tutte le gare individuali di Coppa del Mondo (discesa, super-G, gigante e slalom), comprese le finali di Sun Valley, e le gare individuali dei Campionati del Mondo di Crans-Montana. Le gare a squadre (parallelo e combinata a squadre) sono escluse.</p><p>Ai Mondiali la FIS non assegna punti di Coppa del Mondo: in questo gioco si applica la stessa scala della Coppa. Una gara annullata non assegna punti. Se viene recuperata in un’altra data, vale alla data del recupero. Una gara conta solo se è disputata a partire dal giorno in cui la formazione è in vigore.</p>')}
   ${row('6. Formazione e cambi','<ul><li><b>Prima formazione.</b> Ogni squadra può essere composta in qualsiasi giorno. Vale dalle gare del giorno successivo al salvataggio.</li><li><b>Modifiche.</b> Dopo la prima formazione si possono modificare solo il martedì e il mercoledì (ora locale), per un massimo di '+MAXSWAP+' atleti sostituiti a settimana per squadra. La settimana va dal lunedì alla domenica.</li><li><b>Conteggio.</b> Si contano gli atleti diversi rispetto alla formazione precedente. Salvare più volte nella stessa giornata non consuma altri cambi. Cambiare il capitano è consentito negli stessi giorni e non conta come sostituzione.</li><li><b>Decorrenza.</b> Una modifica salvata vale dalle gare del giorno successivo. Le gare dello stesso giorno restano con la formazione precedente.</li><li><b>Blocco automatico.</b> Fuori dal martedì e dal mercoledì il sistema non permette modifiche alla squadra e le formazioni già in vigore non si possono cancellare né riscrivere.</li><li><b>Atleti non disponibili.</b> Un atleta infortunato o ritirato resta in squadra e porta zero punti finché non viene sostituito, secondo le regole dei cambi.</li></ul>')}
   ${row('7. Risultati e classifica','<p>I risultati vengono letti in automatico dalle classifiche ufficiali FIS, poco dopo la fine di ogni gara, e contano subito per la classifica. L’organizzatore li controlla e li convalida; se un nome non viene riconosciuto o una posizione manca, può correggere il risultato a mano o incollare la classifica copiata da un sito. In caso di parità nella classifica della lega, le squadre occupano la stessa posizione. L’organizzatore può fissare una data di inizio del conteggio: le gare precedenti restano registrate ma non assegnano punti.</p>')}
@@ -1586,11 +1631,11 @@ function raceModal(){
 }
 function render(){
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===S.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  {const n=toCheck(),a=document.querySelector('nav a[data-v="gare"]');if(a){let s=a.querySelector('.bdg');if(n){if(!s){s=document.createElement('span');s.className='bdg';a.appendChild(s)}s.textContent=n}else if(s)s.remove()}}
+  {const n=toCheck(),a=document.querySelector('nav a[data-v="calendario"]');if(a){let s=a.querySelector('.bdg');if(n){if(!s){s=document.createElement('span');s.className='bdg';a.appendChild(s)}s.textContent=n}else if(s)s.remove()}}
   renderNext();
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
-  m.innerHTML=(S.view!=='squadra'?viewReminder():'')+(S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='gare'?viewGare():S.view==='regole'?viewRegole():viewSquadra())+raceModal()+athModal();
+  m.innerHTML=(S.view!=='squadra'?viewReminder():'')+(S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='calendario'?viewCalendario():S.view==='gare'?viewGareRis():S.view==='regole'?viewRegole():viewSquadra())+raceModal()+athModal();
   if(S.vr){const c=document.getElementById('closeRace');if(c&&!S._vrf){c.focus();S._vrf=true}}
 }
 function safeRender(){
@@ -1601,7 +1646,7 @@ function safeRender(){
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(S.pending&&!(document.activeElement&&['INPUT','SELECT'].includes(document.activeElement.tagName))){S.pending=false;render()}},0)});
 function route(){
   const h=(location.hash||'#squadra').slice(1);
-  S.view=['squadra','classifica','statistiche','gare','regole'].includes(h)?h:'squadra';render();
+  S.view=['squadra','classifica','statistiche','calendario','gare','regole'].includes(h)?h:'squadra';render();
 }
 window.addEventListener('hashchange',route);
 
