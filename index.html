@@ -1638,6 +1638,7 @@ function parsePasted(text,g){
     if((r.t.match(/[A-Za-zÀ-ÿ]{2,}/g)||[]).length<2)continue;
     const id=matchLine(r.t,g);
     if(id&&seen.has(id))continue;
+    while(order.length<r.rank-1&&order.length<36){order.push('');unm.push('posizione '+order.length+' mancante')}
     if(order.length&&r.rank===lastRk)ties.push(order.length);
     lastRk=r.rank;
     if(id){seen.add(id);order.push(id)}
