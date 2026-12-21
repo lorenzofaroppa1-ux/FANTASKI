@@ -1384,7 +1384,7 @@ function viewReminder(){
   const gs=['M','F'].filter(g=>lastEntry(t,g));if(!gs.length)return '';
   if(inWindow()){
     const wk=weekKey(),left=g=>Math.max(0,MAXSWAP-logOf(t,g).filter(e=>e.wk===wk).reduce((s,e)=>s+(e.swaps||0),0));
-    return `<div class="win" style="margin:0 0 16px"><b>Cambi aperti fino a mercoledì sera</b> ${gs.map(g=>GN[g]+': ancora '+left(g)+(left(g)===1?' cambio':' cambi')).join(' · ')}. <a href="#squadra">Vai alla squadra</a></div>`;
+    return `<div class="win" style="margin:0 0 16px"><b>Cambi aperti fino a mercoledì sera</b> ${['M','F'].map(g=>GN[g]+': '+(lastEntry(t,g)?'ancora '+left(g)+(left(g)===1?' cambio':' cambi'):'squadra ancora da comporre')).join(' · ')}. <a href="#squadra">Vai alla squadra</a></div>`;
   }
   if(romeDow()===1)return `<div class="win closed" style="margin:0 0 16px"><b>I cambi aprono domani</b> Martedì e mercoledì puoi sostituire fino a ${MAXSWAP} atleti per squadra.</div>`;
   return '';
