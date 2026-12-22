@@ -1238,7 +1238,7 @@ function viewSquadra(){
     <ul class="msgs">${st.msgs.map(m=>`<li class="${m[0]?'ok':'bad'}">${m[0]?'✓':'•'} ${esc(m[1])}</li>`).join('')}</ul>
     <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="pri" data-act="save" ${(!st.valid||!changed(g)||S.saving||ro)?'disabled':''}>${S.saving?'Salvo…':'Salva squadra '+GN[g].toLowerCase()}</button>
-      <span class="small muted">${S.saved?esc(S.saved):(e?`Formazione attiva dalle gare del ${fmtD(e.from).d} ${fmtD(e.from).m}.`:'Vale dalle gare di domani.')}</span>
+      <span class="small muted">${S.saved?esc(S.saved):(e&&changed(g)?`Le modifiche valgono dalle gare di domani (${fmtD(tomorrow()).d} ${fmtD(tomorrow()).m}).`:e?`Formazione attiva dalle gare del ${fmtD(e.from).d} ${fmtD(e.from).m}.`:'Vale dalle gare di domani.')}</span>
     </div>
     ${sw}
     ${ro?'<p class="small" style="color:var(--accent)">Con il tuo accesso puoi solo guardare. Chiedi di essere aggiunto come Contributore per giocare.</p>':''}
