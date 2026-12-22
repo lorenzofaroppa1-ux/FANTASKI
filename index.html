@@ -331,6 +331,8 @@ nav a .sh{display:none}
 .dva{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.dva{grid-template-columns:1fr}}
 .dva h4{font:italic 800 14px var(--display);letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
 .chip2{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border:1px solid var(--line);border-radius:12px;font-size:13px;background:var(--surface)}
+
+.own{display:inline-block;margin:2px 3px 2px 0;padding:2px 9px;border-radius:11px;font:700 12px/1.4 var(--body,sans-serif);color:#fff;background:hsl(var(--h) 62% 36%);white-space:nowrap}
 </style>
 
 <div class="hero">
@@ -1270,13 +1272,14 @@ function viewSquadra(){
 const gRaces=g=>S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&(!g||r.g===g)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
 function standTo(g,n){const rs=gRaces(g).slice(0,n),m={};S.teams.forEach(t=>{if(!lastEntry(t,g))return;let c=0;rs.forEach(r=>{const e=entryFor(t,g,r.date);if(e)c+=raceScore(r,e.ids,e.cap)});m[t.id]=c});return m}
 const rankOf=(m,id)=>1+Object.values(m).filter(v=>v>m[id]).length;
+const teamHue=id=>{const ids=S.teams.map(t=>t.id).sort(),i=Math.max(0,ids.indexOf(id));return Math.round((i*137.5+205)%360)};
 function raceTable(r){
   const mine=myTeam(),e=mine?entryFor(mine,r.g,r.date):null,oth={};
-  S.teams.forEach(t=>{if(mine&&t.id===mine.id)return;const x=entryFor(t,r.g,r.date);if(x)x.ids.forEach(id=>(oth[id]=oth[id]||[]).push({n:tn(t,r.g)||'Senza nome',c:id===x.cap}))});
+  S.teams.forEach(t=>{if(mine&&t.id===mine.id)return;const x=entryFor(t,r.g,r.date);if(x)x.ids.forEach(id=>(oth[id]=oth[id]||[]).push({n:tn(t,r.g)||'Senza nome',c:id===x.cap,h:teamHue(t.id)}))});
   const rows=r.order.map((id,i)=>{
     if(i>=PTS.length&&!id)return '';
     const a=id?BY[id]:null,inSq=!!(e&&id&&e.ids.includes(id)),cap=!!(e&&id===e.cap),k=r.rk?r.rk[i]:i;
-    return `<tr class="${inSq?'mine':''}"><td>${k+1}°${r.rk&&((i>0&&r.rk[i-1]===r.rk[i])||r.rk[i+1]===r.rk[i])?' <span class="muted" title="pari merito">=</span>':''}</td><td>${a?`<button class="rlink" data-act="ath" data-id="${a.id}">${esc(a.n)}</button>`:'<span class="muted">Altro atleta</span>'}${inSq?` <span class="tag nx">${cap?'TUO CAPITANO ×1,5':'TUA SQUADRA'}</span>`:''}${(oth[id]||[]).slice(0,3).map(o=>` <span class="tag">${esc(o.n)}${o.c?' (C)':''}</span>`).join('')}${(oth[id]||[]).length>3?` <span class="tag">+${oth[id].length-3}</span>`:''}</td><td>${a?esc(a.c):''}</td><td>${PTS[k]??0}</td></tr>`}).filter(Boolean);
+    return `<tr class="${inSq?'mine':''}"><td>${k+1}°${r.rk&&((i>0&&r.rk[i-1]===r.rk[i])||r.rk[i+1]===r.rk[i])?' <span class="muted" title="pari merito">=</span>':''}</td><td>${a?`<button class="rlink" data-act="ath" data-id="${a.id}">${esc(a.n)}</button>`:'<span class="muted">Altro atleta</span>'}${inSq?` <span class="tag nx">${cap?'TUO CAPITANO ×1,5':'TUA SQUADRA'}</span>`:''}${(oth[id]||[]).slice(0,4).map(o=>` <span class="own" style="--h:${o.h}">${esc(o.n)}${o.c?' · C':''}</span>`).join('')}${(oth[id]||[]).length>4?` <span class="own" style="--h:0;filter:grayscale(1)">+${oth[id].length-4}</span>`:''}</td><td>${a?esc(a.c):''}</td><td>${PTS[k]??0}</td></tr>`}).filter(Boolean);
   const head='<thead><tr><th>Pos.</th><th>Atleta</th><th>Naz.</th><th>Punti</th></tr></thead>',half=Math.ceil(rows.length/2);
   return `<div class="rt2"><table class="rtab">${head}<tbody>${rows.slice(0,half).join('')}</tbody></table><table class="rtab">${head}<tbody>${rows.slice(half).join('')}</tbody></table></div>`;
 }
@@ -1353,7 +1356,7 @@ function viewClassifica(){
     const sub=T?`Uomini ${x.sc.M} · Donne ${x.sc.F}`:`${x.sc.rows.filter(r=>r.r.g===g).length} gare disputate`;
     return `<div><button class="team ${x.t.id===S.uid?'me':''}" data-act="openTeam" data-id="${esc(key)}" aria-expanded="${open}">
       <span class="bib ${rank<=3?'r'+rank:''}">${rank}</span><span style="min-width:0"><span class="nm">${esc(nm(x.t))}</span><br><span class="sub">${sub}</span></span>
-      <span class="pts">${x.pt}<small>punti</small></span></button>${det}</div>`}).join('')+`</div>`+viewCups(g)+
+      <span class="pts">${x.pt}<small>punti</small></span></button>${det}</div>`}).join('')+`</div>`+viewCups(g)+viewAwardsAll(g)+
     (LSTART?`<p class="small muted" style="margin-top:10px">I punti si contano dalle gare del ${esc(fmtD(LSTART).d+' '+fmtD(LSTART).m)} in poi.</p>`:'')+
     (S.admin?`<div class="editor" style="margin-top:14px"><label class="f" for="lstart">Conta i punti dalle gare del (organizzatore)</label>
       <input type="date" id="lstart" value="${esc(LSTART)}"> <button data-act="setStart">Salva</button> <button class="ghost" data-act="clearStart">Conta tutto</button>
@@ -1437,7 +1440,7 @@ function viewReminder(){
   if(romeDow()===1)return `<div class="win closed" style="margin:0 0 16px"><b>I cambi aprono domani</b> Martedì e mercoledì puoi sostituire fino a ${MAXSWAP} atleti per squadra.</div>`;
   return '';
 }
-function viewAwards(g){
+function viewAwards(g,suf){
   const rs=gRaces(g),teams=S.teams.filter(t=>lastEntry(t,g));if(!rs.length||!teams.length)return '';
   const N=t=>tn(t,g)||'Senza nome',A=id=>BY[id]?.n||id,sc=(r,id,cap)=>{const i=r.order.indexOf(id),k=i>-1?(r.rk?r.rk[i]:i):-1;return k>-1&&k<PTS.length?PTS[k]*(id===cap?CAPM:1):0};
   let bestRace=null,bestCap=null,climb=null,mk=null,costante=null;const capTop={};
@@ -1461,7 +1464,7 @@ function viewAwards(g){
     mk&&card('Colpo di mercato',(mk.t.id===S.uid?A(mk.id)+' · ':'')+mk.p+' pt',N(mk.t)+', punti presi da un atleta entrato con un cambio'),
     climb&&card('Rimonta',N(climb.t)+' · +'+climb.mv+(climb.mv===1?' posizione':' posizioni'),climb.r.name+', '+dt(climb.r))
   ].filter(Boolean);
-  return cards.length?`<h3 class="sth">Premi e traguardi</h3><div class="hlgrid">${cards.join('')}</div>`:'';
+  return cards.length?`<h3 class="sth">Premi e traguardi${suf||''}</h3><div class="hlgrid">${cards.join('')}</div>`:'';
 }
 function viewMe(){
   const t=myTeam();if(!t||!S.tl)return '';
@@ -1519,6 +1522,7 @@ function viewGareRis(){
   return h;
 }
 const seasonDone=()=>S.races.length>0&&S.races.every(r=>r.cancelled||r.deleted||r.order||r.closed);
+const viewAwardsAll=g=>g==='T'?viewAwards('M',' · uomini')+viewAwards('F',' · donne'):viewAwards(g,g==='F'?' · donne':' · uomini');
 function viewCups(g){
   const T=g==='T',gs=T?['M','F']:[g],done=seasonDone();
   const nmT=t=>T?([tn(t,'M'),tn(t,'F')].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · ')||'Senza nome'):(tn(t,g)||'Senza nome');
@@ -1624,7 +1628,7 @@ function viewStatistiche(){
     return `<tr><td><button class="rlink" data-act="stOpen" data-id="${esc(a.id)}" aria-expanded="${open}">${esc(nm(a))}</button> <span class="muted small">${esc(nat(a))}</span></td><td>${a.races}</td><td><b>${a.pts}</b></td><td>${a.pod}</td><td>${a.wins}</td></tr>${det}`}).join('');
   const table=`<h3 class="sth">Atleta per atleta</h3><p class="small muted" style="margin:0 0 8px">Contano solo le gare disputate mentre l’atleta era in squadra. Tocca un nome per vedere il dettaglio gara per gara.</p>
     <div class="stwrap"><table class="stt"><thead><tr>${th('n','Atleta')}${th('races','Gare')}${th('pts','Punti')}${th('pod','Podi')}${th('wins','Vitt.')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-  return head+ctr+tl+progChart(g,tid)+hls+table+viewAwards(g);
+  return head+ctr+tl+progChart(g,tid)+hls+table;
 }
 
 function raceModal(){
