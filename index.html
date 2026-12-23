@@ -847,9 +847,6 @@ Bridger Gile|USA|GS|3
 Christian Borgnæs|DEN|GS|3
 Rasmus Bakkevig|NOR|GS|3
 Thomas Lardon|FRA|GS|3
-RUELAND Simon|AUT|SL|3
-PIZIO Alessandro|ITA|SL|3
-MAECHLER Reto|SUI|SL|3
 Noel Zwischenbrugger|AUT|GS|3
 Matthias Iten|SUI|SL|3
 Joel Lütolf|SUI|SL|3
@@ -1112,6 +1109,7 @@ const S={db:null,uid:null,admin:false,canWrite:null,teams:[],races:buildRaces({}
 
 const logOf=(t,g)=>(t&&t[g])||[];
 const lastEntry=(t,g)=>{const l=logOf(t,g);return l.length?l[l.length-1]:null};
+const actEntry=(t,g)=>entryFor(t,g,today())||lastEntry(t,g);
 const myTeam=()=>S.teams.find(t=>t.id===S.uid);
 const tn=(t,g)=>(t&&(t['name'+g]||t.name))||'';
 function entryFor(team,g,date){let e=null;for(const x of logOf(team,g))if(x.from<=date)e=x;return e}
@@ -1153,7 +1151,8 @@ function swapInfo(g){
   const used=log.filter(e=>e.wk===wk).reduce((s,e)=>s+(e.swaps||0),0);
   const d=S.dr[g];
   const need=prev?d.ids.filter(id=>!prev.ids.includes(id)).length:0;
-  return{prev,used,need,left:Math.max(0,MAXSWAP-used),wk,from};
+  const lp=logOf(t,g).slice(-1)[0],pend=!!(lp&&lp.from===from);
+  return{prev,used,need,left:Math.max(0,MAXSWAP-used),wk,from,pend,pendSw:pend?(lp.swaps||0):0};
 }
 function dstats(g){
   const d=S.dr[g],ids=d.ids,sp=Math.round(ids.reduce((s,id)=>s+(BY[id]?.p||0),0)*10)/10;
@@ -1225,7 +1224,7 @@ function viewSquadra(){
   }
   const nextWin=()=>{const w=romeDow();return w===1?'domani, martedì':'martedì'};
   const banner=!st.w.prev?`<div class="win open"><b>Prima formazione</b> Puoi salvarla in qualsiasi giorno, vale dalle gare di domani.</div>`
-    :inWindow()?`<div class="win open"><b>Cambi aperti oggi</b> Puoi sostituire ancora ${st.w.left} ${st.w.left===1?'atleta':'atleti'} questa settimana.</div>`
+    :inWindow()?(st.w.pend&&st.w.pendSw>0?`<div class="win open"><b>Cambi aperti oggi</b> Hai già salvato ${st.w.pendSw} ${st.w.pendSw===1?'cambio':'cambi'} (${st.w.pendSw+st.w.used} su ${MAXSWAP} questa settimana): valgono dalle gare di domani. Finché i cambi sono aperti puoi ancora modificarli.</div>`:`<div class="win open"><b>Cambi aperti oggi</b> Puoi sostituire ancora ${st.w.left} ${st.w.left===1?'atleta':'atleti'} questa settimana.</div>`)
     :`<div class="win closed"><b>Squadra bloccata</b> Non puoi aggiungere, togliere né cambiare il capitano fino a ${nextWin()}. Sostituzioni già fatte questa settimana: ${st.w.used} su ${MAXSWAP}.</div>`;
   const sw=st.w.prev?`<p class="small muted" style="margin:8px 0 0">Regola dei cambi: massimo ${MAXSWAP} atleti a settimana per squadra, solo il martedì e il mercoledì.</p>`:`<p class="small muted" style="margin:8px 0 0">Dopo la prima formazione i cambi sono limitati a ${MAXSWAP} atleti a settimana, solo il martedì e il mercoledì.</p>`;
   const sq=`<div class="card">
@@ -1241,13 +1240,14 @@ function viewSquadra(){
     <ul class="msgs">${st.msgs.map(m=>`<li class="${m[0]?'ok':'bad'}">${m[0]?'✓':'•'} ${esc(m[1])}</li>`).join('')}</ul>
     <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="pri" data-act="save" ${(!st.valid||!changed(g)||S.saving||ro)?'disabled':''}>${S.saving?'Salvo…':'Salva squadra '+GN[g].toLowerCase()}</button>
-      <span class="small muted">${S.saved?esc(S.saved):(e&&changed(g)?`Le modifiche valgono dalle gare di domani (${fmtD(tomorrow()).d} ${fmtD(tomorrow()).m}).`:e?`Formazione attiva dalle gare del ${fmtD(e.from).d} ${fmtD(e.from).m}.`:'Vale dalle gare di domani.')}</span>
+      <span class="small muted">${S.saved?esc(S.saved):(e&&changed(g)?`Le modifiche valgono dalle gare di domani (${fmtD(tomorrow()).d} ${fmtD(tomorrow()).m}).`:e&&e.from>today()?`Salvata: la nuova formazione vale dalle gare di domani (${fmtD(e.from).d} ${fmtD(e.from).m}). Fino ad allora conta quella precedente.`:e?`Formazione attiva dalle gare del ${fmtD(e.from).d} ${fmtD(e.from).m}.`:'Vale dalle gare di domani.')}</span>
     </div>
+    ${(()=>{const ac=t&&entryFor(t,g,today());return ac&&e&&e.from>today()?`<details class="small" style="margin-top:12px"><summary>Formazione in gara oggi (quella precedente)</summary><div class="sub" style="margin-top:6px">${esc(ac.ids.map(id=>(BY[id]?.n||id)+(id===ac.cap?' (C)':'')).join(' · '))}</div></details>`:''})()}
     ${sw}
     ${ro?'<p class="small" style="color:var(--accent)">Con il tuo accesso puoi solo guardare. Chiedi di essere aggiunto come Contributore per giocare.</p>':''}
     ${S.err?`<p class="small" style="color:var(--accent)">${esc(S.err)}</p>`:''}
   </div>`;
-  const pop={};S.teams.forEach(t=>{const e=lastEntry(t,g);if(e)e.ids.forEach(id=>{pop[id]=(pop[id]||0)+1})});
+  const pop={};S.teams.forEach(t=>{const e=actEntry(t,g);if(e)e.ids.forEach(id=>{pop[id]=(pop[id]||0)+1})});
   const q=S.f.q.trim().toLowerCase();
   let list=ATH.filter(a=>a.g===g&&(S.admin&&S.f.off?true:!a.off&&!a.ret)&&(!S.f.ds.length||S.f.ds.some(x=>a.d.split(' ').includes(x)))&&(S.f.nat==='all'||a.c===S.f.nat)&&(!q||a.n.toLowerCase().includes(q)||a.c.toLowerCase()===q));
   list.sort((a,b)=>S.f.sort==='price'?b.p-a.p||a.n.localeCompare(b.n):a.n.localeCompare(b.n));
@@ -1359,7 +1359,7 @@ function viewClassifica(){
     const key=g+':'+x.t.id,open=S.openTeam===key;
     let det='';
     if(open){
-      const lines=(T?['M','F']:[g]).map(k=>{const e=lastEntry(x.t,k);return `<div style="margin-bottom:8px"><b>${GN[k]}</b>${T&&tn(x.t,k)?' · '+esc(tn(x.t,k)):''} · ${x.sc[k]} punti<div class="sub">${esc(e?e.ids.map(id=>(BY[id]?.n||id)+(id===e.cap?' (C)':'')).join(' · '):'Squadra non ancora composta')}</div></div>`}).join('');
+      const lines=(T?['M','F']:[g]).map(k=>{const e=actEntry(x.t,k);return `<div style="margin-bottom:8px"><b>${GN[k]}</b>${T&&tn(x.t,k)?' · '+esc(tn(x.t,k)):''} · ${x.sc[k]} punti<div class="sub">${esc(e?e.ids.map(id=>(BY[id]?.n||id)+(id===e.cap?' (C)':'')).join(' · '):'Squadra non ancora composta')}</div></div>`}).join('');
       const rr=x.sc.rows.filter(r=>T||r.r.g===g);
       det=`<div class="detail">${lines}${(T?['M','F']:[g]).map(k=>swapHist(x.t,k)).join('')}`+
       (rr.length?`<table>${rr.map(r=>`<tr><td><button class="rlink" data-act="showRace" data-id="${esc(r.r.id)}"><span class="tag ${r.r.g==='F'?'f':'m'}">${r.r.g}</span>${esc(r.r.name)} <span class="muted">· ${esc(DISC[r.r.d]||r.r.d)} · ${fmtD(r.r.date).d} ${fmtD(r.r.date).m}</span></button></td><td>${r.has?r.s:'—'}</td></tr>`).join('')}</table>`:'<span class="muted">Ancora nessuna gara conclusa.</span>')+`</div>`;
@@ -1373,7 +1373,7 @@ function viewClassifica(){
       <input type="date" id="lstart" value="${esc(LSTART)}"> <button data-act="setStart">Salva</button> <button class="ghost" data-act="clearStart">Conta tutto</button>
       <div class="small muted">Le gare precedenti non vengono cancellate né le squadre toccate: smettono solo di valere per la classifica. Puoi cambiare o togliere la data quando vuoi.</div><span class="small" id="lsmsg" style="color:var(--accent)"></span></div>`:'')+`</div></div>`;
 }
-function raceCard(r){
+function raceCard(r,cal){
   const x=fmtD(r.date),done=!!r.order;
   let res='';
   if(done)res=r.order.slice(0,3).map((id,i)=>id?`${(r.rk?r.rk[i]:i)+1}. ${esc(BY[id]?.n||id)}`:'').filter(Boolean).join(' · ');
@@ -1383,8 +1383,8 @@ function raceCard(r){
   else if(done)note=(res?' · '+res:'')+(r.auto?' · importata, da verificare'+(r.unm&&r.unm.length?' (non riconosciuti: '+esc(r.unm.slice(0,6).join(', '))+(r.unm.length>6?'…':'')+')':''):'');
   else if(r.closed)note=' · prima dell’inizio del gioco';
   else if(r.date<today())note=' · risultati da inserire';
-  const canEdit=S.admin&&!r.cancelled&&(!r.closed||done);
-  const tv=S.admin&&r.auto&&r.fis&&!r.cancelled;
+  const canEdit=S.admin&&!cal&&!r.cancelled&&(!r.closed||done);
+  const tv=S.admin&&!cal&&r.auto&&r.fis&&!r.cancelled;
   let h=`<div class="race ${tv?'tov':''}" ${r.cancelled?'style="opacity:.55"':''}><div class="date">${x.d}<small>${x.m}</small></div>
     <div style="min-width:0"><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${r.w?'<span class="tag">MONDIALI</span>':''}${r.cancelled?'<span class="tag">ANNULLATA</span>':''}${tv?`<span class="tag nx">${anomalies(r).length?'DA CONTROLLARE':'DA CONVALIDARE'}</span>`:''}${(S._nx||[]).includes(r.id)?'<span class="tag nx">PROSSIMA</span>':''}${esc(r.name)}</div>
     <div class="sub">${esc(DISC[r.d]||r.d)}${!done&&!r.cancelled&&!r.closed&&r.date>=today()?' · '+timeTxt(r):''}${note}</div></div>
@@ -1487,8 +1487,8 @@ function viewMe(){
 }
 function athModal(){
   const a=S.va&&BY[S.va];if(!a)return '';
-  const teams=S.teams.filter(t=>lastEntry(t,a.g)),own=teams.filter(t=>lastEntry(t,a.g).ids.includes(a.id)).length,cap=teams.filter(t=>lastEntry(t,a.g).cap===a.id).length;
-  const me=myTeam(),mine=me&&lastEntry(me,a.g)&&lastEntry(me,a.g).ids.includes(a.id);
+  const teams=S.teams.filter(t=>lastEntry(t,a.g)),own=teams.filter(t=>actEntry(t,a.g).ids.includes(a.id)).length,cap=teams.filter(t=>actEntry(t,a.g).cap===a.id).length;
+  const me=myTeam(),mine=me&&actEntry(me,a.g)&&actEntry(me,a.g).ids.includes(a.id);
   const rs=S.races.filter(r=>r.order&&!r.cancelled&&r.g===a.g).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0);
   const rows=[];let pts=0,pod=0,win=0;
   rs.forEach(r=>{const i=r.order.indexOf(a.id);if(i<0)return;const k=r.rk?r.rk[i]:i;if(k>=PTS.length)return;pts+=PTS[k];if(k<3)pod++;if(k===0)win++;rows.push(`<tr><td>${fmtD(r.date).d} ${fmtD(r.date).m}</td><td>${esc(r.name)} · ${esc(DISC[r.d]||r.d)}</td><td>${k+1}°</td><td>${PTS[k]}</td></tr>`)});
@@ -1505,10 +1505,9 @@ function viewCalendario(){
   let h=`<div class="filters" style="align-items:center"><div class="seg" role="group" aria-label="Filtro">${[['all','Tutte'],['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="gf" data-v="${v}" aria-pressed="${S.gf===v}">${l}</button>`).join('')}</div>
     <div class="seg sm" role="group" aria-label="Disciplina">${[['all','Tutte le gare'],...Object.entries(DISC)].map(([v,l])=>`<button data-act="gd" data-v="${v}" aria-pressed="${S.gd===v}">${l}</button>`).join('')}</div>
     <span class="small muted">${all.filter(r=>!r.cancelled).length} gare in calendario${S.gf==='all'?', mondiali di Crans-Montana compresi (solo gare individuali)':''}</span></div>`;
-  h+=S.admin?viewToCheck():viewWindows();
+  h+=S.admin?'':viewWindows();
   if(S.admin){
-    const pend=pendingRaces().length;
-    h+=`<div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button data-act="toggleAdd">${S.showAdd?'Chiudi':'Aggiungi una gara'}</button>${S.sample&&pend?`<button class="pri" data-act="importAll">Importa i risultati di ${pend} ${pend===1?'gara':'gare'}</button>`:''}<span class="small muted" id="bulkmsg"></span></div>`;
+    h+=`<div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button data-act="toggleAdd">${S.showAdd?'Chiudi':'Aggiungi una gara'}</button></div>`;
     if(S.showAdd)h+=`<div class="card" style="margin-bottom:16px"><div class="form">
       <div><label class="f" for="rn">Nome</label><input type="text" id="rn" placeholder="Es. Kitzbühel"></div>
       <div><label class="f" for="rd">Data</label><input type="date" id="rd"></div>
@@ -1516,20 +1515,28 @@ function viewCalendario(){
       <div><label class="f" for="rs">Disciplina</label><select id="rs">${Object.entries(DISC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
       <button class="pri" data-act="addRace">Aggiungi</button></div></div>`;
   }
-  h+=`<h2>Calendario</h2><div class="races">${up.map(raceCard).join('')||'<div class="notice">Nessuna gara in programma.</div>'}</div>`;
-  if(can.length)h+=`<h2 style="margin-top:26px">Annullate <span class="small muted">(${can.length})</span></h2><div class="races">${can.map(raceCard).join('')}</div>`;
+  h+=`<h2>Calendario</h2><div class="races">${up.map(r=>raceCard(r,true)).join('')||'<div class="notice">Nessuna gara in programma.</div>'}</div>`;
+  if(can.length)h+=`<h2 style="margin-top:26px">Annullate <span class="small muted">(${can.length})</span></h2><div class="races">${can.map(r=>raceCard(r,true)).join('')}</div>`;
   h+='<p class="small muted">Calendario FIS 2026-27 incrociato da più fonti. Le gare già disputate prima dell’inizio del gioco non danno punti. Il calendario può cambiare per neve e meteo: l’organizzatore della lega può correggerlo.</p><p class="small muted">Gli orari sono in <b>ora italiana</b>. Fino al 20 gennaio sono quelli del programma ufficiale; per le gare successive sono indicativi (orari tipici per sede e disciplina) e verranno aggiornati.</p>';
   return h;
 }
 function viewGareRis(){
   const all=raceOrdered().filter(r=>(S.gf==='all'||r.g===S.gf)&&(S.gd==='all'||r.d===S.gd));
-  const dn=all.filter(r=>(r.order||r.closed)&&!r.cancelled).reverse();
-  let h=`<h2>Risultati</h2><div class="filters" style="align-items:center"><div class="seg" role="group" aria-label="Filtro">${[['all','Tutte'],['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="gf" data-v="${v}" aria-pressed="${S.gf===v}">${l}</button>`).join('')}</div>
+  const op=S.admin&&S.openRace?raceOrdered().find(r=>r.id===S.openRace):null;
+  const dn=all.filter(r=>(r.order||r.closed)&&!r.cancelled&&r!==op).reverse();
+  const pn=pendingRaces().length;
+  let h=`<h2>Risultati</h2>`;
+  if(S.admin){
+    h+=viewToCheck();
+    if(op)h+=`<div class="races" style="margin-bottom:16px">${raceCard(op)}</div>`;
+    if(S.sample&&pn)h+=`<div style="margin-bottom:16px"><button class="pri" data-act="importAll">Importa i risultati di ${pn} ${pn===1?'gara':'gare'}</button> <span class="small muted" id="bulkmsg"></span></div>`;
+  }
+  h+=`<div class="filters" style="align-items:center"><div class="seg" role="group" aria-label="Filtro">${[['all','Tutte'],['M','Uomini'],['F','Donne']].map(([v,l])=>`<button data-act="gf" data-v="${v}" aria-pressed="${S.gf===v}">${l}</button>`).join('')}</div>
     <div class="seg sm" role="group" aria-label="Disciplina">${[['all','Tutte le gare'],...Object.entries(DISC)].map(([v,l])=>`<button data-act="gd" data-v="${v}" aria-pressed="${S.gd===v}">${l}</button>`).join('')}</div></div>`;
   h+=viewRecap(S.gf==='all'?'T':S.gf,S.gd);
   h+=`<h2 style="margin-top:26px">Tutte le gare disputate <span class="small muted">(${dn.length})</span></h2>`;
-  if(dn.length>6&&!S.dnAll){h+=`<div class="races">${dn.slice(0,6).map(raceCard).join('')}</div><p><button data-act="togDn">Mostra tutte le ${dn.length} gare</button></p>`}
-  else h+=`<div class="races">${dn.map(raceCard).join('')||'<div class="notice">Nessun risultato inserito.</div>'}</div>${dn.length>6?'<p><button data-act="togDn">Mostra meno</button></p>':''}`;
+  if(dn.length>6&&!S.dnAll){h+=`<div class="races">${dn.slice(0,6).map(r=>raceCard(r)).join('')}</div><p><button data-act="togDn">Mostra tutte le ${dn.length} gare</button></p>`}
+  else h+=`<div class="races">${dn.map(r=>raceCard(r)).join('')||'<div class="notice">Nessun risultato inserito.</div>'}</div>${dn.length>6?'<p><button data-act="togDn">Mostra meno</button></p>':''}`;
   return h;
 }
 const seasonDone=()=>S.races.length>0&&S.races.every(r=>r.cancelled||r.deleted||r.order||r.closed);
@@ -1573,7 +1580,7 @@ function viewRegole(){
 function athStats(team,g){
   const map={};let rc=0,rwin=0;
   const get=id=>map[id]||(map[id]={id,races:0,pts:0,base:0,wins:0,pod:0,top:0,best:99,capBonus:0,det:[]});
-  const cur=lastEntry(team,g);if(cur)cur.ids.forEach(get);
+  const cur=actEntry(team,g);if(cur)cur.ids.forEach(get);
   for(const r of raceOrdered()){
     if(!r.order||r.g!==g||!counted(r))continue;
     const e=entryFor(team,g,r.date);if(!e)continue;rc++;
@@ -1656,7 +1663,7 @@ function raceModal(){
 }
 function render(){
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===S.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  {const n=toCheck(),a=document.querySelector('nav a[data-v="calendario"]');if(a){let s=a.querySelector('.bdg');if(n){if(!s){s=document.createElement('span');s.className='bdg';a.appendChild(s)}s.textContent=n}else if(s)s.remove()}}
+  {const n=toCheck(),a=document.querySelector('nav a[data-v="risultati"]');if(a){let s=a.querySelector('.bdg');if(n){if(!s){s=document.createElement('span');s.className='bdg';a.appendChild(s)}s.textContent=n}else if(s)s.remove()}}
   renderNext();
   try{window.__splashOff&&window.__splashOff()}catch(_){}
   const m=$('#main');
@@ -1934,7 +1941,7 @@ function updDots(){
     const save=o=>{try{localStorage.setItem(key,JSON.stringify(o))}catch(e){}};
     if(!seen){save(cur);seen=cur}
     if(S.view in cur&&JSON.stringify(seen[S.view])!==JSON.stringify(cur[S.view])){seen[S.view]=cur[S.view];save(seen)}
-    const is={risultati:()=>cur.risultati.some(i=>!(seen.risultati||[]).includes(i)),classifica:()=>seen.classifica!==cur.classifica,calendario:()=>seen.calendario!==cur.calendario&&!document.querySelector('nav a[data-v="calendario"] .bdg')};
+    const is={risultati:()=>cur.risultati.some(i=>!(seen.risultati||[]).includes(i)),classifica:()=>seen.classifica!==cur.classifica,calendario:()=>seen.calendario!==cur.calendario};
     Object.keys(is).forEach(k=>{const a=document.querySelector('nav a[data-v="'+k+'"]');if(a)a.classList.toggle('nw',S.view!==k&&is[k]())});
   }catch(e){}
 }
