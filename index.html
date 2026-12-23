@@ -18,7 +18,7 @@ nav a.nw::after{content:'';position:absolute;top:9px;right:4px;width:9px;height:
 @media(max-width:820px){nav a.nw::after{top:5px;right:calc(50% - 20px)}}
 #ptr{white-space:nowrap;position:fixed;left:50%;top:0;z-index:150;transform:translate(-50%,-60px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:7px 16px;font:700 12px var(--mono,monospace);letter-spacing:.04em;box-shadow:0 4px 14px rgba(3,10,28,.2);pointer-events:none;transition:transform .2s;margin-top:calc(env(safe-area-inset-top,0px) + 8px)}
 #ptr.on{transform:translate(-50%,0)}
-@media(min-width:1000px){.grid.sqs>:first-child{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}}
+@media(min-width:1000px){.grid.sqs>:first-child{position:sticky;top:64px}}
 </style>
 <title>Fanta Sci</title>
 <meta name="claude:search" content="Gioco fantasy della Coppa del Mondo di sci alpino 2026-27, con Mondiali di Crans-Montana e finali di Sun Valley. Si compongono una squadra maschile e una femminile da dieci atleti con budget di crediti, si sceglie il capitano e si segue la classifica di una lega tra amici. Tabellone dei tempi, pettorali e porte da slalom. Chiamato anche fantasci, fanta sci, fantasy ski.">
@@ -1689,7 +1689,7 @@ function render(){
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
   m.innerHTML=(S.view!=='squadra'?viewReminder():'')+(S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='calendario'?viewCalendario():S.view==='risultati'?viewGareRis():S.view==='regole'?viewRegole():viewSquadra())+raceModal()+athModal();
-  updDots();
+  updDots();fixSq();
   if(S.vr){const c=document.getElementById('closeRace');if(c&&!S._vrf){c.focus();S._vrf=true}}
 }
 function safeRender(){
@@ -1956,6 +1956,13 @@ async function importAll(btn){
 }
 
 
+/* colonna squadra fissa su PC: sempre intera, senza scorrimento interno */
+function fixSq(){
+  const e=document.querySelector('.grid.sqs>:first-child');if(!e)return;
+  const h=e.offsetHeight,vh=window.innerHeight;
+  e.style.top=Math.min(64,vh-h-16)+'px';
+}
+window.addEventListener('resize',()=>{try{fixSq()}catch(_){}});
 /* ---- novità dall'ultima visita ---- */
 function updDots(){
   try{
