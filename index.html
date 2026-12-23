@@ -1091,9 +1091,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const today=()=>iso(new Date());
-const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
 const nowIT=()=>new Date(Date.now()+(window.__fsOff||0));
+const romeDay=n=>{const r=romeP(),d=new Date(Date.UTC(+r.year,+r.month-1,+r.day+n));return d.toISOString().slice(0,10)};
+const today=()=>romeDay(0);
+const tomorrow=()=>romeDay(1);
 const romeP=()=>{const o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(nowIT()).forEach(x=>o[x.type]=x.value);return o};
 const romeDow=()=>({Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6})[romeP().weekday];
 const weekKey=()=>{const r=romeP(),d=new Date(Date.UTC(+r.year,+r.month-1,+r.day));d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)};
@@ -1166,12 +1167,16 @@ function dstats(g){
     const changedLineup=w.need>0||d.cap!==w.prev.cap;
     if(changedLineup){
       if(!inWindow()){win=false;msgs.push([false,`I cambi si fanno solo martedì e mercoledì (oggi è ${dayName()})`])}
-      else if(w.need+w.used>MAXSWAP){win=false;msgs.push([false,`Questa settimana puoi cambiare ancora ${w.left} atleti, ne stai cambiando ${w.need}`])}
-      else msgs.push([true,`Cambi: ${w.need} (ne restano ${MAXSWAP-w.used-w.need} questa settimana)`]);
+      else if(w.need+w.used>MAXSWAP){win=false;msgs.push([false,`Questa settimana ti restano ${w.left} ${w.left===1?'cambio':'cambi'} e ne stai facendo ${w.need} rispetto alla formazione attuale`])}
+      else msgs.push([true,`Cambi rispetto alla formazione attuale: ${w.need} (ne restano ${MAXSWAP-w.used-w.need} questa settimana)`]);
     }
   }
   const valid=msgs.every(x=>x[0]);
   return{sp,msgs,valid,w,win};
+}
+function lineupChanged(g){
+  const e=lastEntry(myTeam(),g),d=S.dr[g];
+  return !e||e.cap!==d.cap||[...e.ids].sort().join()!==[...d.ids].sort().join();
 }
 function changed(g){
   const t=myTeam(),e=lastEntry(t,g),d=S.dr[g];
@@ -1224,7 +1229,7 @@ function viewSquadra(){
   }
   const nextWin=()=>{const w=romeDow();return w===1?'domani, martedì':'martedì'};
   const banner=!st.w.prev?`<div class="win open"><b>Prima formazione</b> Puoi salvarla in qualsiasi giorno, vale dalle gare di domani.</div>`
-    :inWindow()?(st.w.pend&&st.w.pendSw>0?`<div class="win open"><b>Cambi aperti oggi</b> Hai già salvato ${st.w.pendSw} ${st.w.pendSw===1?'cambio':'cambi'} (${st.w.pendSw+st.w.used} su ${MAXSWAP} questa settimana): valgono dalle gare di domani. Finché i cambi sono aperti puoi ancora modificarli.</div>`:`<div class="win open"><b>Cambi aperti oggi</b> Puoi sostituire ancora ${st.w.left} ${st.w.left===1?'atleta':'atleti'} questa settimana.</div>`)
+    :inWindow()?(st.w.pend&&st.w.pendSw>0?`<div class="win open"><b>Cambi aperti oggi</b> Hai già salvato ${st.w.pendSw} ${st.w.pendSw===1?'cambio':'cambi'} (${st.w.pendSw+st.w.used} su ${MAXSWAP} questa settimana): valgono dalle gare di domani. Finché i cambi sono aperti puoi ancora modificarli.</div>`:(st.w.left===0?`<div class="win open"><b>Cambi aperti oggi</b> Hai già usato tutti i ${MAXSWAP} cambi di questa settimana. Puoi ancora cambiare il capitano.</div>`:`<div class="win open"><b>Cambi aperti oggi</b> Puoi sostituire ancora ${st.w.left} ${st.w.left===1?'atleta':'atleti'} questa settimana.</div>`))
     :`<div class="win closed"><b>Squadra bloccata</b> Non puoi aggiungere, togliere né cambiare il capitano fino a ${nextWin()}. Sostituzioni già fatte questa settimana: ${st.w.used} su ${MAXSWAP}.</div>`;
   const sw=st.w.prev?`<p class="small muted" style="margin:8px 0 0">Regola dei cambi: massimo ${MAXSWAP} atleti a settimana per squadra, solo il martedì e il mercoledì.</p>`:`<p class="small muted" style="margin:8px 0 0">Dopo la prima formazione i cambi sono limitati a ${MAXSWAP} atleti a settimana, solo il martedì e il mercoledì.</p>`;
   const sq=`<div class="card">
@@ -1570,7 +1575,7 @@ function viewRegole(){
   ${row('3. Capitano','<p>In ogni squadra va indicato un capitano, scelto tra i '+SQUAD+' atleti. I punti del capitano sono moltiplicati per 1,5. Una squadra senza capitano non può essere salvata.</p>')}
   ${row('4. Punteggio','<p>In ogni gara ricevono punti i primi 30 classificati, secondo la scala della Coppa del Mondo FIS:</p><div class="scale">'+PTS.map((p,i)=>`<span><b>${i+1}°</b>${p}</span>`).join('')+'</div><p>Ogni gara assegna alla squadra la somma dei punti dei propri atleti, con i punti del capitano moltiplicati per 1,5 (ad esempio 45 punti diventano 67,5). Gli atleti non classificati, squalificati, ritirati o non partiti ottengono zero punti. Le gare maschili valgono per la squadra maschile, quelle femminili per la squadra femminile. Il punteggio del partecipante è la somma delle due squadre.</p><p><b>Coppe di specialità.</b> Come nella Coppa del Mondo, oltre alla classifica generale esistono quattro coppe (discesa, super-G, gigante e slalom): ognuna somma i punti delle sole gare di quella disciplina. A fine stagione ogni coppa ha il suo vincitore.</p><p><b>Pari merito.</b> Gli atleti arrivati a pari merito ricevono tutti i punti della posizione condivisa; il primo atleta dopo di loro riprende la posizione che gli spetta. Esempio: due secondi a pari merito prendono entrambi 80 punti e il quarto classificato ne prende 50. Al 30° posto, ogni atleta a pari merito prende 1 punto.</p>')}
   ${row('5. Gare valide','<p>Sono valide tutte le gare individuali di Coppa del Mondo (discesa, super-G, gigante e slalom), comprese le finali di Sun Valley, e le gare individuali dei Campionati del Mondo di Crans-Montana. Le gare a squadre (parallelo e combinata a squadre) sono escluse.</p><p>Ai Mondiali la FIS non assegna punti di Coppa del Mondo: in questo gioco si applica la stessa scala della Coppa. Una gara annullata non assegna punti. Se viene recuperata in un’altra data, vale alla data del recupero. Una gara conta solo se è disputata a partire dal giorno in cui la formazione è in vigore.</p>')}
-  ${row('6. Formazione e cambi','<ul><li><b>Prima formazione.</b> Ogni squadra può essere composta in qualsiasi giorno. Vale dalle gare del giorno successivo al salvataggio.</li><li><b>Modifiche.</b> Dopo la prima formazione si possono modificare solo il martedì e il mercoledì (ora locale), per un massimo di '+MAXSWAP+' atleti sostituiti a settimana per squadra. La settimana va dal lunedì alla domenica.</li><li><b>Conteggio.</b> Si contano gli atleti diversi rispetto alla formazione precedente. Salvare più volte nella stessa giornata non consuma altri cambi. Cambiare il capitano è consentito negli stessi giorni e non conta come sostituzione.</li><li><b>Decorrenza.</b> Una modifica salvata vale dalle gare del giorno successivo. Le gare dello stesso giorno restano con la formazione precedente.</li><li><b>Blocco automatico.</b> Fuori dal martedì e dal mercoledì il sistema non permette modifiche alla squadra e le formazioni già in vigore non si possono cancellare né riscrivere.</li><li><b>Atleti non disponibili.</b> Un atleta infortunato o ritirato resta in squadra e porta zero punti finché non viene sostituito, secondo le regole dei cambi.</li></ul>')}
+  ${row('6. Formazione e cambi','<ul><li><b>Prima formazione.</b> Ogni squadra può essere composta in qualsiasi giorno. Vale dalle gare del giorno successivo al salvataggio.</li><li><b>Modifiche.</b> Dopo la prima formazione si possono modificare solo il martedì e il mercoledì (ora locale), per un massimo di '+MAXSWAP+' atleti sostituiti a settimana per squadra. La settimana va dal lunedì alla domenica.</li><li><b>Conteggio.</b> Si contano gli atleti diversi rispetto alla formazione precedente. I 2 cambi sono il totale della settimana, martedì e mercoledì insieme. Salvare più volte nella stessa giornata non consuma altri cambi: conta solo la differenza con la formazione in vigore. Cambiare il capitano è consentito negli stessi giorni e non conta come sostituzione.</li><li><b>Decorrenza.</b> Una modifica salvata vale dalle gare del giorno successivo. Le gare dello stesso giorno restano con la formazione precedente.</li><li><b>Blocco automatico.</b> Fuori dal martedì e dal mercoledì il sistema non permette modifiche alla squadra e le formazioni già in vigore non si possono cancellare né riscrivere.</li><li><b>Atleti non disponibili.</b> Un atleta infortunato o ritirato resta in squadra e porta zero punti finché non viene sostituito, secondo le regole dei cambi.</li></ul>')}
   ${row('7. Risultati e classifica','<p>I risultati vengono letti in automatico dalle classifiche ufficiali FIS, poco dopo la fine di ogni gara, e contano subito per la classifica. L’organizzatore li controlla e li convalida; se un nome non viene riconosciuto o una posizione manca, può correggere il risultato a mano o incollare la classifica copiata da un sito. In caso di parità nella classifica della lega, le squadre occupano la stessa posizione. L’organizzatore può fissare una data di inizio del conteggio: le gare precedenti restano registrate ma non assegnano punti.</p>')}
   ${row('8. Disposizioni generali','<p>L’elenco degli atleti e i prezzi sono una selezione dell’organizzatore e non l’elenco ufficiale FIS: l’organizzatore può aggiungere atleti, modificarne il prezzo o nasconderli. Il calendario può cambiare per neve e meteo. Le decisioni dell’organizzatore sono definitive.</p>')}
   </div>`;
@@ -1693,13 +1698,15 @@ function initDraft(){
 
 function resetDraft(g){const e=lastEntry(myTeam(),g);if(e)S.dr[g]={ids:[...e.ids],cap:e.cap||''}}
 async function save(){
-  const g=S.sg;if(S.saving)return;if(locked(g)){resetDraft(g);S.err='Squadra bloccata: i cambi riaprono martedì.';render();return}const st=dstats(g);if(!st.valid)return;
+  const g=S.sg;if(S.saving)return;if(locked(g)&&lineupChanged(g)){resetDraft(g);S.err='Squadra bloccata: i cambi riaprono martedì.';render();return}const st=dstats(g);if(!st.valid)return;
   S.saving=true;S.err='';render();
   try{
     const t=myTeam(),d=S.dr[g],w=st.w;
     const log=logOf(t,g).slice();
-    if(log.length&&log[log.length-1].from===w.from)log.pop();
-    log.push({from:w.from,wk:w.wk,swaps:w.need,ids:[...d.ids],cap:d.cap});
+    if(lineupChanged(g)){
+      if(log.length&&log[log.length-1].from===w.from)log.pop();
+      log.push({from:w.from,wk:w.wk,swaps:w.need,ids:[...d.ids],cap:d.cap});
+    }
     const nameM=g==='M'?S.nm.M.trim():tn(t,'M'),nameF=g==='F'?S.nm.F.trim():tn(t,'F');
     const doc={name:nameM||nameF,nameM,nameF,M:logOf(t,'M'),F:logOf(t,'F')};
     doc[g]=log;
@@ -1800,7 +1807,7 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('input',ev=>{
   const id=ev.target.id;
-  if(id==='tname'){S.nm[S.sg]=ev.target.value;S.saved='';const st=dstats(S.sg);const btn=document.querySelector('[data-act=save]');if(btn)btn.disabled=!st.valid||!changed(S.sg)||S.saving||S.canWrite===false;
+  if(id==='tname'){S.nm[S.sg]=ev.target.value;S.saved='';const st=dstats(S.sg);document.querySelectorAll('[data-act=save]').forEach(btn=>{btn.disabled=!st.valid||!changed(S.sg)||S.saving||S.canWrite===false});
     const li=document.querySelectorAll('.msgs li');if(li[3]){const ok=S.nm[S.sg].trim().length>=2;li[3].className=ok?'ok':'bad';li[3].textContent=(ok?'✓ ':'• ')+'Nome della squadra'}}
   else if(id==='q'){S.f.q=ev.target.value;const pos=ev.target.selectionStart;S.pending=false;render();const q=$('#q');if(q){q.focus();q.setSelectionRange(pos,pos)}}
 });
