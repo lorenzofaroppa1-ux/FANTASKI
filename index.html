@@ -1473,26 +1473,33 @@ function viewReminder(){
 function viewAwards(g,suf){
   const rs=gRaces(g),teams=S.teams.filter(t=>lastEntry(t,g));if(!rs.length||!teams.length)return '';
   const N=t=>tn(t,g)||'Senza nome',A=id=>BY[id]?.n||id,sc=(r,id,cap)=>{const i=r.order.indexOf(id),k=i>-1?(r.rk?r.rk[i]:i):-1;return k>-1&&k<PTS.length?PTS[k]*(id===cap?CAPM:1):0};
+  const best=(cur,val,item)=>!cur||val>cur.v?{v:val,items:[item]}:val===cur.v?(cur.items.push(item),cur):cur;
   let bestRace=null,bestCap=null,climb=null,mk=null,costante=null;const capTop={};
   rs.forEach((r,ri)=>{
     const before=ri?standTo(g,ri):null,after=standTo(g,ri+1);
     teams.forEach(t=>{const e=entryFor(t,g,r.date);if(!e)return;
-      const s=raceScore(r,e.ids,e.cap);if(s>0&&(!bestRace||s>bestRace.s))bestRace={t,r,s};
-      const cp=sc(r,e.cap,e.cap);if(cp>0){if(!bestCap||cp>bestCap.p)bestCap={t,r,p:cp,id:e.cap};if(cp>=PTS[2]*CAPM)capTop[t.id]=(capTop[t.id]||0)+1}
-      if(before&&before[t.id]!==undefined){const mv=rankOf(before,t.id)-rankOf(after,t.id);if(mv>0&&(!climb||mv>climb.mv))climb={t,r,mv}}
+      const s=raceScore(r,e.ids,e.cap);if(s>0)bestRace=best(bestRace,s,{t,r});
+      const cp=sc(r,e.cap,e.cap);if(cp>0){bestCap=best(bestCap,cp,{t,r,id:e.cap});if(cp>=PTS[2]*CAPM)capTop[t.id]=(capTop[t.id]||0)+1}
+      if(before&&before[t.id]!==undefined){const mv=rankOf(before,t.id)-rankOf(after,t.id);if(mv>0)climb=best(climb,mv,{t,r})}
     });
   });
   teams.forEach(t=>{const l=logOf(t,g);for(let i=1;i<l.length;i++){const prev=l[i-1],cur=l[i],nx=l[i+1];
-    cur.ids.filter(id=>!prev.ids.includes(id)).forEach(id=>{let p=0;rs.forEach(r=>{if(r.date>=cur.from&&(!nx||r.date<nx.from))p+=sc(r,id,cur.cap)});if(p>0&&(!mk||p>mk.p))mk={t,id,p}})}});
-  Object.entries(capTop).forEach(([id,n])=>{if(!costante||n>costante.n)costante={t:S.teams.find(x=>x.id===id),n}});
-  const card=(t,a,b)=>`<div class="hl"><h3>${t}</h3><p style="margin:0"><b>${esc(a)}</b></p><p class="small muted" style="margin:2px 0 0">${esc(b)}</p></div>`;
+    cur.ids.filter(id=>!prev.ids.includes(id)).forEach(id=>{let p=0;rs.forEach(r=>{if(r.date>=cur.from&&(!nx||r.date<nx.from))p+=sc(r,id,cur.cap)});if(p>0)mk=best(mk,p,{t,id})})}});
+  Object.entries(capTop).forEach(([id,n])=>{costante=best(costante,n,{t:S.teams.find(x=>x.id===id)})});
   const dt=r=>fmtD(r.date).d+' '+fmtD(r.date).m;
+  const MAXN=4;
+  // un premio può avere più vincitori a pari merito: nomi uniti, dettagli separati
+  const card=(title,aw,name,val,sub)=>{
+    const it=aw.items,multi=it.length>1;
+    const names=[...new Set(it.map(name))].slice(0,MAXN).join(' · ')+(it.length>MAXN?' · +'+(it.length-MAXN)+' altri':'');
+    const subs=multi?'Pari merito'+([...new Set(it.slice(0,MAXN).map(sub))].length===1?' · '+sub(it[0]):': '+it.slice(0,MAXN).map(sub).join(' · ')):sub(it[0]);
+    return `<div class="hl"><h3>${title}${multi?' <span class="tag nx">PARI MERITO</span>':''}</h3><p style="margin:0"><b>${esc(names+val(aw.v))}</b></p><p class="small muted" style="margin:2px 0 0">${esc(subs)}</p></div>`};
   const cards=[
-    bestRace&&card('Miglior gara',N(bestRace.t)+' · '+bestRace.s+' pt',bestRace.r.name+', '+dt(bestRace.r)),
-    bestCap&&card('Capitano d’oro',A(bestCap.id)+' · '+bestCap.p+' pt',N(bestCap.t)+', '+bestCap.r.name+' '+dt(bestCap.r)),
-    costante&&card('Capitano costante',N(costante.t),costante.n+(costante.n===1?' podio':' podi')+' con il capitano'),
-    mk&&card('Colpo di mercato',(mk.t.id===S.uid?A(mk.id)+' · ':'')+mk.p+' pt',N(mk.t)+', punti presi da un atleta entrato con un cambio'),
-    climb&&card('Rimonta',N(climb.t)+' · +'+climb.mv+(climb.mv===1?' posizione':' posizioni'),climb.r.name+', '+dt(climb.r))
+    bestRace&&card('Miglior gara',bestRace,i=>N(i.t),v=>' · '+v+' pt',i=>i.r.name+', '+dt(i.r)),
+    bestCap&&card('Capitano d’oro',bestCap,i=>A(i.id),v=>' · '+v+' pt',i=>N(i.t)+', '+i.r.name+' '+dt(i.r)),
+    costante&&card('Capitano costante',costante,i=>N(i.t),v=>'',i=>costante.v+(costante.v===1?' podio':' podi')+' con il capitano'),
+    mk&&card('Colpo di mercato',mk,i=>i.t.id===S.uid?A(i.id)+' ('+N(i.t)+')':N(i.t),v=>' · '+v+' pt',i=>N(i.t)+', punti presi da un atleta entrato con un cambio'),
+    climb&&card('Rimonta',climb,i=>N(i.t),v=>' · +'+v+(v===1?' posizione':' posizioni'),i=>i.r.name+', '+dt(i.r))
   ].filter(Boolean);
   return cards.length?`<h3 class="sth">Premi e traguardi${suf||''}</h3><div class="hlgrid">${cards.join('')}</div>`:'';
 }
