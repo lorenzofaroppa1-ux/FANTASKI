@@ -22,13 +22,6 @@ nav a.nw::after{content:'';position:absolute;top:9px;right:4px;width:9px;height:
 
 #profbtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,env(safe-area-inset-right,0px));z-index:60;width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(11,27,58,.6);color:#fff;font:italic 800 17px var(--display);padding:0;cursor:pointer;display:grid;place-items:center;line-height:1}
 #profbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#profmenu{position:absolute;top:calc(env(safe-area-inset-top,0px) + 56px);right:max(12px,env(safe-area-inset-right,0px));z-index:61;min-width:230px;max-width:calc(100vw - 24px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(3,10,28,.3);overflow:hidden}
-#profmenu[hidden]{display:none}
-.pmh{padding:12px 14px;border-bottom:1px solid var(--line)}.pmh b{display:block;font:600 13px var(--body);word-break:break-all}.pmh small{display:block;color:var(--muted);font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
-.pmi{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 15px var(--body);border-radius:0;cursor:pointer;min-height:46px;letter-spacing:0;text-transform:none}
-.pmi:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.pmi.out{color:var(--accent);font-weight:700;border-bottom:0}
-.pmn{padding:10px 14px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
 .rtab{table-layout:fixed}.rtab th:nth-child(1),.rtab td:nth-child(1){width:46px}.rtab th:nth-child(3),.rtab td:nth-child(3){width:44px}.rtab th:nth-child(4),.rtab td:nth-child(4){width:56px}
 @media(max-width:759px){.rt2 .rtab+.rtab thead{display:none}.rt2 .rtab+.rtab{margin-top:0}}
 .hero .eyebrow{padding-right:56px}
@@ -45,6 +38,18 @@ nav a.nw::after{content:'';position:absolute;top:9px;right:4px;width:9px;height:
   .hero .next #cdw{padding-bottom:9px;color:#9FB6D8}
   .hero .next span:nth-last-child(2){display:none}
 }
+
+#profbtn{display:grid;place-items:center;grid-auto-flow:column;gap:6px;text-decoration:none;font:600 13px var(--body);letter-spacing:0}
+#profbtn span{display:none}
+@media(min-width:1000px){#profbtn{width:auto;border-radius:19px;padding:0 14px 0 10px}#profbtn span{display:inline}}
+.pgrid{display:grid;gap:14px;grid-template-columns:1fr;align-items:start}
+@media(min-width:900px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pcard{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:3px;padding:14px 16px;min-width:0}
+.pcard h3{margin:0 0 10px;font:italic 800 18px var(--display);text-transform:uppercase;letter-spacing:.03em}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:0}
+.kv dt{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.kv dd{margin:2px 0 0;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font:500 13px var(--body);text-transform:none;letter-spacing:0;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.pcard .out{color:var(--accent);font-weight:700}.small.ok{color:#12795A}.small.err{color:var(--accent)}
 </style>
 <title>Fanta Sci</title>
 <meta name="claude:search" content="Gioco fantasy della Coppa del Mondo di sci alpino 2026-27, con Mondiali di Crans-Montana e finali di Sun Valley. Si compongono una squadra maschile e una femminile da dieci atleti con budget di crediti, si sceglie il capitano e si segue la classifica di una lega tra amici. Tabellone dei tempi, pettorali e porte da slalom. Chiamato anche fantasci, fanta sci, fantasy ski.">
@@ -549,30 +554,22 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
       n.innerHTML='<b>Database non collegato.</b> Apri il file in un editor di testo e compila <code>FANTASCI_CONFIG</code> (URL e chiave Supabase, email dell’organizzatore). Poi, nel progetto Supabase, esegui in SQL Editor:<pre style="white-space:pre-wrap;background:#eef2f8;padding:8px">create table if not exists kv(path text primary key, data jsonb not null, updated_at timestamptz default now());\nalter table kv enable row level security;\ngrant usage on schema public to authenticated;\ngrant select, insert, update, delete on public.kv to authenticated;\ncreate policy "leggi" on kv for select to authenticated using (true);\ncreate policy "squadre" on kv for all to authenticated using (path = \'teams/\'||auth.uid()::text) with check (path = \'teams/\'||auth.uid()::text);\ncreate policy "organizzatore" on kv for all to authenticated using ((auth.jwt()->>\'email\')=\'LA-TUA-EMAIL\') with check ((auth.jwt()->>\'email\')=\'LA-TUA-EMAIL\');</pre>E in Authentication, Sign In / Providers, Email, disattiva "Confirm email".';
       document.body.prepend(n);return;
     }
-    const bar=document.createElement('div');bar.id='profmenu';bar.hidden=true;bar.setAttribute('role','menu');
-    const pb=document.createElement('button');pb.id='profbtn';pb.type='button';pb.setAttribute('aria-label','Profilo e impostazioni');pb.setAttribute('aria-haspopup','true');pb.setAttribute('aria-expanded','false');
-    const shut=()=>{bar.hidden=true;pb.setAttribute('aria-expanded','false')};
-    pb.onclick=e=>{e.stopPropagation();bar.hidden=!bar.hidden;pb.setAttribute('aria-expanded',String(!bar.hidden))};
-    document.addEventListener('click',e=>{if(!bar.hidden&&!bar.contains(e.target))shut()});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bar.hidden){shut();pb.focus()}});
-    const b=(t,f,cls)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.className='pmi'+(cls?' '+cls:'');x.setAttribute('role','menuitem');x.onclick=f;return x};
-    const showBar=()=>{
-      bar.textContent='';
-      const em=sess?sess.email:'';
-      pb.textContent=(em||'?').trim().charAt(0).toUpperCase();
-      const hd=document.createElement('div');hd.className='pmh';
-      const h1=document.createElement('b');h1.textContent=em;const h2=document.createElement('small');h2.textContent=isAdmin()?'Modalità organizzatore':isOwner()?'Modalità giocatore':'Giocatore';
-      hd.append(h1,h2);bar.append(hd);
-      if(isOwner())bar.append(b(isAdmin()?'Passa a giocatore':'Passa a organizzatore',()=>{if(isAdmin())ls.set('fs_mode','player');else ls.del('fs_mode');location.reload()}));
-      if(isAdmin()){const bb=b('Scarica backup',()=>backup(bb));bar.append(bb)}
-      if(!standalone()){
-        if(dip)bar.append(b('Installa l’app',async()=>{try{dip.prompt();await dip.userChoice}catch(e){}dip=null;showBar()}));
-        else if(isIOS()){const ib=b('Installa l’app',()=>{let n=bar.querySelector('.pmn');if(n){n.remove();return}n=document.createElement('div');n.className='pmn';n.textContent='Su iPhone/iPad apri questa pagina con Safari, tocca il pulsante Condividi e scegli “Aggiungi alla schermata Home”.';ib.after(n)});bar.append(ib)}
+    const pb=document.createElement('a');pb.id='profbtn';pb.href='#profilo';pb.setAttribute('aria-label','Profilo');
+    pb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.4 3.8-7 8.5-7s8.5 2.6 8.5 7z"/></svg><span>Profilo</span>';
+    window.__fsAcct={
+      email:()=>sess?sess.email:'',isOwner,isAdmin,standalone,isIOS,
+      canInstall:()=>!standalone()&&(!!dip||isIOS()),hasPrompt:()=>!!dip,
+      install:async()=>{try{dip.prompt();await dip.userChoice}catch(e){}dip=null;try{window.__fsOnAcct&&window.__fsOnAcct()}catch(_){}},
+      toggleMode:()=>{if(isAdmin())ls.set('fs_mode','player');else ls.del('fs_mode');location.reload()},
+      backup,logout:()=>{save(null);location.reload()},
+      changePw:async pw=>{
+        const r=await fetch(API+'/auth/v1/user',{method:'PUT',headers:await hdr(),body:JSON.stringify({password:pw})});
+        let j={};try{j=await r.json()}catch(e){}
+        if(!r.ok)throw new Error(msgOf(new Error([j.error_code,j.msg,j.message].filter(Boolean).join(' ')||'err')));
       }
-      bar.append(b('Esci',()=>{save(null);location.reload()},'out'));
-      if(!pb.isConnected)document.body.append(pb,bar);
     };
-    window.__fsRefreshBar=()=>{if(pb.isConnected)showBar()};
+    const showBar=()=>{if(!pb.isConnected)document.body.append(pb)};
+    window.__fsRefreshBar=()=>{if(pb.isConnected)showBar();try{window.__fsOnAcct&&window.__fsOnAcct()}catch(_){}};
     if(rec){
       const ov=document.createElement('div');ov.className='fsl';
       ov.innerHTML=`<div class="snow" aria-hidden="true"><i style="left:0%;animation-duration:9s;animation-delay:-0s;width:3px;height:3px;opacity:0.35"></i><i style="left:37%;animation-duration:16s;animation-delay:-1s;width:4px;height:4px;opacity:0.45"></i><i style="left:74%;animation-duration:14s;animation-delay:-2s;width:5px;height:5px;opacity:0.55"></i><i style="left:11%;animation-duration:12s;animation-delay:-3s;width:6px;height:6px;opacity:0.65"></i><i style="left:48%;animation-duration:10s;animation-delay:-4s;width:3px;height:3px;opacity:0.75"></i><i style="left:85%;animation-duration:17s;animation-delay:-5s;width:4px;height:4px;opacity:0.35"></i><i style="left:22%;animation-duration:15s;animation-delay:-6s;width:5px;height:5px;opacity:0.45"></i><i style="left:59%;animation-duration:13s;animation-delay:-7s;width:6px;height:6px;opacity:0.55"></i><i style="left:96%;animation-duration:11s;animation-delay:-8s;width:3px;height:3px;opacity:0.65"></i><i style="left:33%;animation-duration:9s;animation-delay:-9s;width:4px;height:4px;opacity:0.75"></i><i style="left:70%;animation-duration:16s;animation-delay:-10s;width:5px;height:5px;opacity:0.35"></i><i style="left:7%;animation-duration:14s;animation-delay:-11s;width:6px;height:6px;opacity:0.45"></i><i style="left:44%;animation-duration:12s;animation-delay:-0s;width:3px;height:3px;opacity:0.55"></i><i style="left:81%;animation-duration:10s;animation-delay:-1s;width:4px;height:4px;opacity:0.65"></i><i style="left:18%;animation-duration:17s;animation-delay:-2s;width:5px;height:5px;opacity:0.75"></i><i style="left:55%;animation-duration:15s;animation-delay:-3s;width:6px;height:6px;opacity:0.35"></i><i style="left:92%;animation-duration:13s;animation-delay:-4s;width:3px;height:3px;opacity:0.45"></i><i style="left:29%;animation-duration:11s;animation-delay:-5s;width:4px;height:4px;opacity:0.55"></i><i style="left:66%;animation-duration:9s;animation-delay:-6s;width:5px;height:5px;opacity:0.65"></i><i style="left:3%;animation-duration:16s;animation-delay:-7s;width:6px;height:6px;opacity:0.75"></i><i style="left:40%;animation-duration:14s;animation-delay:-8s;width:3px;height:3px;opacity:0.35"></i><i style="left:77%;animation-duration:12s;animation-delay:-9s;width:4px;height:4px;opacity:0.45"></i><i style="left:14%;animation-duration:10s;animation-delay:-10s;width:5px;height:5px;opacity:0.55"></i><i style="left:51%;animation-duration:17s;animation-delay:-11s;width:6px;height:6px;opacity:0.65"></i><i style="left:88%;animation-duration:15s;animation-delay:-0s;width:3px;height:3px;opacity:0.75"></i><i style="left:25%;animation-duration:13s;animation-delay:-1s;width:4px;height:4px;opacity:0.35"></i></div><svg class="bg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="fsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#DCE8F5"/></linearGradient></defs>
@@ -1368,12 +1365,12 @@ function viewRecap(g,dsc){
     <p style="margin:10px 0 0"><button data-act="shareRc" class="wa">Condividi su WhatsApp</button></p>
     <details style="margin-top:12px" open><summary class="small"><b>Risultato della gara</b></summary>${raceTable(r)}</details></div>`;
 }
-function swapHist(t,g){
+function swapHist(t,g,open){
   const l=logOf(t,g);if(l.length<2)return '';const A=id=>BY[id]?.n||id,items=[];
   for(let i=l.length-1;i>=1;i--){const p=l[i-1],c=l[i],ins=c.ids.filter(x=>!p.ids.includes(x)),outs=p.ids.filter(x=>!c.ids.includes(x)),cp=p.cap!==c.cap&&c.cap;
     if(!ins.length&&!outs.length&&!cp)continue;const d=fmtD(c.from);
     items.push(`<div class="sub" style="margin:3px 0"><b>${d.d} ${d.m}</b> · ${ins.length?'entra '+esc(ins.map(A).join(', ')):''}${ins.length&&outs.length?' · ':''}${outs.length?'esce '+esc(outs.map(A).join(', ')):''}${cp?`${ins.length||outs.length?' · ':''}capitano ${esc(A(c.cap))}`:''}</div>`)}
-  return items.length?`<details style="margin:4px 0 8px"><summary class="small">Storico cambi ${esc(GN[g].toLowerCase())} (${items.length})</summary>${items.join('')}</details>`:'';
+  return items.length?`<details ${open?'open':''} style="margin:4px 0 8px"><summary class="small">Storico cambi ${esc(GN[g].toLowerCase())} (${items.length})</summary>${items.join('')}</details>`:'';
 }
 function viewCmp(g,team){
   const others=S.teams.filter(t=>t.id!==team.id&&lastEntry(t,g));if(!others.length||!lastEntry(team,g))return '';
@@ -1616,6 +1613,61 @@ function viewCups(g){
       return `<li><span>${rk}. ${esc(nmT(x.t))}${rk===1&&x.p>0?` <span class="tag nx">${done?'VINCITORE':'IN TESTA'}</span>`:''}</span><b>${x.p} pt</b></li>`}).join('')}</ol></div>`}).join('');
   return `<h3 class="sth" style="margin-top:28px">Coppe di specialità</h3><p class="small muted" style="margin:0 0 8px">Come nella Coppa del Mondo: ogni coppa somma i punti delle gare di quella disciplina.</p><div class="hlgrid">${cards}</div>`;
 }
+
+window.__fsOnAcct=()=>{if(S.view==='profilo')render()};
+async function profPw(btn){
+  const A=window.__fsAcct,i=document.getElementById('pwn'),m=document.getElementById('pwm');if(!A||!i||!m)return;
+  const v=i.value;m.className='small muted';
+  if(v.length<6){m.textContent='La password deve avere almeno 6 caratteri.';m.className='small err';return}
+  btn.disabled=true;m.textContent='Salvo…';
+  try{await A.changePw(v);i.value='';m.textContent='Password cambiata.';m.className='small ok'}
+  catch(e){m.textContent=e.message||'Non riesco a cambiare la password. Riprova.';m.className='small err'}
+  btn.disabled=false;
+}
+function profData(){
+  const A=window.__fsAcct,t=myTeam();if(!A)return;
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const blob=new Blob([JSON.stringify({app:'fanta-sci',email:A.email(),esportatoIl:d.toISOString(),squadra:t||null},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fantasci-miei-dati-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function viewProfilo(){
+  const A=window.__fsAcct,t=myTeam();
+  if(!A)return '<h2>Profilo</h2><div class="notice">Accedi per vedere il tuo profilo.</div>';
+  const A_=id=>BY[id]?.n||id,wk=weekKey();
+  const block=g=>{
+    const e=t&&lastEntry(t,g);
+    if(!e)return `<section class="pcard"><h3>${GN[g]}</h3><p class="small muted" style="margin:0 0 10px">Squadra ancora da comporre.</p><button data-act="pgo" data-g="${g}">Componi la squadra</button></section>`;
+    const ac=actEntry(t,g),rs=gRaces(g),m=rs.length?standTo(g,rs.length):null,has=m&&m[t.id]!==undefined;
+    const pts=has?m[t.id]:0,pos=has?rankOf(m,t.id)+'° su '+Object.keys(m).length:'—';
+    const sp=Math.round(ac.ids.reduce((s,id)=>s+(BY[id]?+BY[id].p||0:0),0)*10)/10;
+    const used=logOf(t,g).filter(x=>x.wk===wk).reduce((s,x)=>s+(x.swaps||0),0),pend=e.from>today(),d=fmtD(ac.from);
+    const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+    return `<section class="pcard"><h3>${GN[g]} · ${esc(tn(t,g)||'Senza nome')}</h3>
+      <dl class="kv">${kv('Posizione',pos)}${kv('Punti',pts)}${kv('Crediti usati',sp+' / '+BUDGET)}${kv('Cambi questa settimana',used+' su '+MAXSWAP)}${kv('Capitano',esc(A_(ac.cap)))}${kv('In gara dal',d.d+' '+d.m)}</dl>
+      <p class="small" style="margin:10px 0 4px"><b>Formazione in gara</b></p>
+      <div class="chips">${ac.ids.map(id=>`<span class="chip">${esc(A_(id))}${id===ac.cap?' <b>C</b>':''}</span>`).join('')}</div>
+      ${pend?`<p class="small muted" style="margin:8px 0 0">Hai salvato una nuova formazione: vale dalle gare del ${fmtD(e.from).d} ${fmtD(e.from).m}.</p>`:''}
+      ${swapHist(t,g,true)}
+      <button data-act="pgo" data-g="${g}" style="margin-top:8px">Vai alla squadra</button></section>`};
+  const inst=A.standalone()?'<p class="small muted" style="margin:0">App installata su questo dispositivo.</p>'
+    :A.hasPrompt()?'<button data-act="inst">Installa l’app</button>'
+    :A.isIOS()?'<p class="small" style="margin:0">Su iPhone o iPad apri questa pagina con Safari, tocca Condividi e scegli “Aggiungi alla schermata Home”.</p>'
+    :'<p class="small muted" style="margin:0">Per installare l’app usa il menu del browser e scegli “Installa app” o “Aggiungi a schermata Home”.</p>';
+  return `<h2>Profilo</h2><div class="pgrid">
+    <section class="pcard"><h3>Il tuo account</h3>
+      <dl class="kv">${'<div><dt>Email</dt><dd style="word-break:break-all">'+esc(A.email())+'</dd></div>'}<div><dt>Ruolo</dt><dd>${A.isAdmin()?'Organizzatore':A.isOwner()?'Organizzatore (vista giocatore)':'Giocatore'}</dd></div></dl>
+      <form onsubmit="return false" style="margin-top:12px"><label for="pwn" class="small"><b>Cambia password</b></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><input id="pwn" type="password" autocomplete="new-password" placeholder="nuova password, almeno 6 caratteri" style="flex:1 1 200px;min-width:0"><button type="submit" data-act="pwSave">Salva</button></div>
+        <span id="pwm" class="small muted" role="status"></span></form>
+    </section>
+    ${block('M')}${block('F')}
+    <section class="pcard"><h3>I tuoi dati</h3><p class="small muted" style="margin:0 0 10px">Scarica una copia della tua squadra e dello storico dei cambi.</p><button data-act="myData">Scarica i miei dati</button></section>
+    <section class="pcard"><h3>App</h3>${inst}</section>
+    ${A.isOwner()?`<section class="pcard"><h3>Organizzatore</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="pmode">${A.isAdmin()?'Passa a giocatore':'Passa a organizzatore'}</button>${A.isAdmin()?'<button data-act="bkp">Scarica backup</button>':''}</div></section>`:''}
+    <section class="pcard"><button data-act="plogout" class="out">Esci dall’account</button></section>
+  </div>`;
+}
 function viewRegole(){
   const row=(t,b)=>`<section class="rsec"><h3>${t}</h3><div>${b}</div></section>`;
   return `<div class="rules"><h2>Regolamento</h2>
@@ -1654,24 +1706,24 @@ function athStats(team,g){
   return{list:Object.values(map),rc};
 }
 
-function progChart(g,sel){
+function progChart(g,own,hl){
   const rs=S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&r.g===g).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
   const ts=S.teams.filter(t=>lastEntry(t,g));
   if(rs.length<2||!ts.length)return '';
   const PAL=['#0A5EB0','#12795A','#B35A00','#6B3FA0','#0B7285','#8A1C4B','#4F7A00','#3B4A63','#7A3E1D','#C4162A'];
-  const ser=ts.map((t,i)=>{let c=0;const pts=[0];rs.forEach(r=>{const e=entryFor(t,g,r.date);c+=e?raceScore(r,e.ids,e.cap):0;pts.push(c)});return{t,pts,col:t.id===sel?'var(--accent)':PAL[i%PAL.length]}});
+  const ser=ts.map((t,i)=>{let c=0;const pts=[0];rs.forEach(r=>{const e=entryFor(t,g,r.date);c+=e?raceScore(r,e.ids,e.cap):0;pts.push(c)});return{t,pts,col:t.id===own?'var(--accent)':PAL[i%PAL.length]}});
   const mx=Math.max(10,...ser.map(x=>x.pts[x.pts.length-1])),step=[10,20,50,100,200,500,1000,2000].find(v=>mx/v<=5)||5000,top=Math.ceil(mx/step)*step;
   const W=640,H=250,L=44,R=14,T=12,B=34,X=i=>L+(W-L-R)*i/rs.length,Y=v=>T+(H-T-B)*(1-v/top);
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento dei punti gara dopo gara" style="width:100%;height:auto;display:block">`;
   for(let v=0;v<=top;v+=step)svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
   const every=Math.ceil(rs.length/8);
   rs.forEach((r,i)=>{if(i%every===0||i===rs.length-1){const x=fmtD(r.date);svg+=`<text x="${X(i+1)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--muted)">${x.d} ${x.m}</text>`}});
-  const order=[...ser].sort((a,b)=>(a.t.id===sel)-(b.t.id===sel));
-  order.forEach(x=>{const on=x.t.id===sel;
-    svg+=`<polyline fill="none" stroke="${x.col}" stroke-width="${on?3.5:2}" stroke-linejoin="round" stroke-linecap="round" opacity="${on?1:.8}" points="${x.pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
-    svg+=`<circle cx="${X(rs.length)}" cy="${Y(x.pts[rs.length])}" r="${on?5:3.5}" fill="${x.col}"/>`});
+  const fo=hl||own,order=[...ser].sort((a,b)=>(a.t.id===fo)-(b.t.id===fo));
+  order.forEach(x=>{const on=x.t.id===fo;
+    svg+=`<polyline fill="none" stroke="${x.col}" stroke-width="${on?3.5:2}" stroke-linejoin="round" stroke-linecap="round" opacity="${on?1:hl?.28:.8}" points="${x.pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
+    svg+=`<circle cx="${X(rs.length)}" cy="${Y(x.pts[rs.length])}" r="${on?5:3.5}" fill="${x.col}" opacity="${on||!hl?1:.35}"/>`});
   svg+='</svg>';
-  const leg=[...ser].sort((a,b)=>b.pts[rs.length]-a.pts[rs.length]).map(x=>`<button class="lgd" data-act="stPick" data-id="${esc(x.t.id)}" aria-pressed="${x.t.id===sel}"><i style="background:${x.col}"></i>${esc(tn(x.t,g)||'Senza nome')} <b>${x.pts[rs.length]}</b></button>`).join('');
+  const leg=[...ser].sort((a,b)=>b.pts[rs.length]-a.pts[rs.length]).map(x=>`<button class="lgd" data-act="stPick" data-id="${esc(x.t.id)}" aria-pressed="${x.t.id===hl}"><i style="background:${x.col}"></i>${esc(tn(x.t,g)||'Senza nome')} <b>${x.pts[rs.length]}</b></button>`).join('');
   return `<h3 class="sth">Andamento della lega</h3><div class="chartbox">${svg}<div class="lgds">${leg}</div></div><p class="small muted" style="margin:6px 0 0">Punti accumulati gara dopo gara. Tocca un nome per evidenziare la squadra.</p>`;
 }
 function viewStatistiche(){
@@ -1707,7 +1759,7 @@ function viewStatistiche(){
     return `<tr><td><button class="rlink" data-act="stOpen" data-id="${esc(a.id)}" aria-expanded="${open}">${esc(nm(a))}</button> <span class="muted small">${esc(nat(a))}</span></td><td>${a.races}</td><td><b>${a.pts}</b></td><td>${a.pod}</td><td>${a.wins}</td></tr>${det}`}).join('');
   const table=`<h3 class="sth">Atleta per atleta</h3><p class="small muted" style="margin:0 0 8px">Contano solo le gare disputate mentre l’atleta era in squadra. Tocca un nome per vedere il dettaglio gara per gara.</p>
     <div class="stwrap"><table class="stt"><thead><tr>${th('n','Atleta')}${th('races','Gare')}${th('pts','Punti')}${th('pod','Podi')}${th('wins','Vitt.')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-  return head+ctr+tl+progChart(g,S.sh&&S.teams.some(x=>x.id===S.sh)?S.sh:tid)+hls+table;
+  return head+ctr+tl+progChart(g,tid,S.sh&&S.teams.some(x=>x.id===S.sh)?S.sh:null)+hls+table;
 }
 
 function raceModal(){
@@ -1730,7 +1782,7 @@ function render(){
   try{window.__splashOff&&window.__splashOff()}catch(_){}
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
-  m.innerHTML=(S.view!=='squadra'?viewReminder():'')+(S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='calendario'?viewCalendario():S.view==='risultati'?viewGareRis():S.view==='regole'?viewRegole():viewSquadra())+raceModal()+athModal();
+  m.innerHTML=(S.view!=='squadra'&&S.view!=='profilo'?viewReminder():'')+(S.view==='profilo'?viewProfilo():S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='calendario'?viewCalendario():S.view==='risultati'?viewGareRis():S.view==='regole'?viewRegole():viewSquadra())+raceModal()+athModal();
   updDots();fixSq();
   if(S.vr){const c=document.getElementById('closeRace');if(c&&!S._vrf){c.focus();S._vrf=true}}
 }
@@ -1742,7 +1794,7 @@ function safeRender(){
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(S.pending&&!(document.activeElement&&['INPUT','SELECT'].includes(document.activeElement.tagName))){S.pending=false;render()}},0)});
 function route(){
   const h=(location.hash||'#squadra').slice(1);
-  S.view=(h==='gare'?'risultati':['squadra','classifica','statistiche','calendario','risultati','regole'].includes(h)?h:'squadra');render();
+  S.view=(h==='gare'?'risultati':['squadra','classifica','statistiche','calendario','risultati','regole','profilo'].includes(h)?h:'squadra');render();
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
@@ -1821,6 +1873,13 @@ document.addEventListener('click',async ev=>{
   else if(a==='shareRc'){if(S._rc)window.open('https://wa.me/?text='+encodeURIComponent(S._rc),'_blank','noopener')}
   else if(a==='shareLb'){if(S._lb)window.open('https://wa.me/?text='+encodeURIComponent(S._lb),'_blank','noopener')}
   else if(a==='stPick'){S.sh=S.sh===id?null:id;render()}
+  else if(a==='pgo'){S.sg=b.dataset.g;location.hash='#squadra'}
+  else if(a==='pwSave'){profPw(b)}
+  else if(a==='myData'){profData()}
+  else if(a==='inst'){window.__fsAcct&&window.__fsAcct.install()}
+  else if(a==='bkp'){window.__fsAcct&&window.__fsAcct.backup(b)}
+  else if(a==='pmode'){window.__fsAcct&&window.__fsAcct.toggleMode()}
+  else if(a==='plogout'){window.__fsAcct&&window.__fsAcct.logout()}
   else if(a==='lg'){S.lg=b.dataset.v;S.openTeam=null;render()}
   else if(a==='ds'){const v=b.dataset.v;S.f.ds=S.f.ds.includes(v)?S.f.ds.filter(x=>x!==v):[...S.f.ds,v];render()}
   else if(a==='addRace'){
