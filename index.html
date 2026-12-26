@@ -57,7 +57,7 @@ nav a.nw::after{content:'';position:absolute;top:9px;right:4px;width:9px;height:
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600&family=Roboto+Mono:wght@500;700&display=swap">
 <style>
-:root{
+:root{--gm:#1F63C8;--gf:#B52A8E;
   /* layout: fascia navy con pista e porte da slalom, sotto una colonna chiara tipo tabellone dei tempi; rosso FIS solo per azione e stato */
   --bg:#EDF3F9; --surface:#FFFFFF; --ink:#0B1B3A; --muted:#566A85; --line:#D2DDEA; --soft:#E3ECF6;
   --navy:#0A1D45; --navy2:#12306B; --snow:#F4F8FC;
@@ -172,7 +172,9 @@ table{width:100%;border-collapse:collapse}
 .date small{display:block;font:600 12px var(--display);font-style:normal;letter-spacing:.12em;color:#9FB8E0}
 .race>div:nth-child(2){padding-block:10px}
 .tag{display:inline-block;font:700 12px var(--display);letter-spacing:.1em;padding:1px 7px;border-radius:2px;background:var(--soft);margin-right:6px}
-.tag.f{color:var(--accent)} .tag.m{color:var(--blue)}
+.tag.f{background:var(--gf);color:#fff} .tag.m{background:var(--gm);color:#fff}
+.gd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;box-shadow:0 0 0 1.5px var(--surface)}.gd.m{background:var(--gm)}.gd.f{background:var(--gf)}
+.seg button[data-v="M"]::before,.seg button[data-v="F"]::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;box-shadow:0 0 0 1.5px #fff}.seg button[data-v="M"]::before{background:var(--gm)}.seg button[data-v="F"]::before{background:var(--gf)}
 .editor{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:14px;margin-top:-4px}
 .pos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-block:10px}
 .pos div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:center}
@@ -1150,6 +1152,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const gdot=g=>`<i class="gd ${g==='F'?'f':'m'}"></i>`;
 const nowIT=()=>new Date(Date.now()+(window.__fsOff||0));
 const romeDay=n=>{const r=romeP(),d=new Date(Date.UTC(+r.year,+r.month-1,+r.day+n));return d.toISOString().slice(0,10)};
 const today=()=>romeDay(0);
@@ -1266,7 +1269,7 @@ function renderNext(){
   S._nx=ups.map(r=>r.id);
   let h='';
   if(ups.length){h+=`<span class="lab">${ups.length>1?'Prossime gare':'Prossima gara'}</span>`;
-    ups.forEach(up=>{const x=fmtD(up.date);h+=`<span><b>${esc(up.name)}</b> · ${x.d} ${x.m} · ${up.g==='F'?'donne':'uomini'} ${(DISC[up.d]||'').toLowerCase()} · ${timeTxt(up)}</span>`})}
+    ups.forEach(up=>{const x=fmtD(up.date);h+=`<span><b>${esc(up.name)}</b> · ${x.d} ${x.m} · <i class="tag ${up.g==='F'?'f':'m'}" style="font-style:normal">${up.g==='F'?'DONNE':'UOMINI'}</i> ${(DISC[up.d]||'').toLowerCase()} · ${timeTxt(up)}</span>`})}
   else h+='<span class="lab">Nessuna gara in programma</span>';
   h+=`<span>${done} ${done===1?'gara conclusa':'gare concluse'}</span><span id="cdw"></span>`;
   $('#next').innerHTML=h;tickCd();
@@ -1372,7 +1375,7 @@ function viewRecap(g,dsc){
   S._rc=`🎿 *Fanta Sci* · ${ttl} (${r.g==='F'?'donne':'uomini'})\n\n`+rows.map((y,k)=>(k+1)+'. '+nmT(y.t)+' — +'+y.p+' pt'+(y.tot!==null?' (tot. '+y.tot+', '+mvS(y.mv)+')':'')).join('\n')+(best.length?'\n\nMigliori: '+best.map(b=>(BY[b.id]?.n||b.id)+' ('+PTS[b.k]+' pt, in '+own[b.id]+' squadre)').join(', '):'')+'\n\n'+location.origin+location.pathname;
   return `<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px">Dettaglio gara</h3>
     <label class="sr" for="rcsel">Scegli la gara</label><select id="rcsel" style="max-width:100%;margin-bottom:8px">${list.slice(0,60).map(y=>`<option value="${esc(y.id)}"${y.id===r.id?' selected':''}>${fmtD(y.date).d} ${fmtD(y.date).m} · ${esc(y.name)} · ${esc(DISC[y.d]||y.d)} (${y.g==='F'?'D':'U'})</option>`).join('')}</select>
-    <div class="sub" style="margin-bottom:6px">${esc(ttl)} · ${r.g==='F'?'donne':'uomini'}${r.auto?' · importata, da verificare':''}${cnt?'':' · prima della data di inizio: non conta in classifica'}</div>
+    <div class="sub" style="margin-bottom:6px"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${esc(ttl)}${r.auto?' · importata, da verificare':''}${cnt?'':' · prima della data di inizio: non conta in classifica'}</div>
     ${rows.length?`<table class="cmpt"><thead><tr><th>Squadra</th><th>Gara</th><th>${cnt?'Totale':''}</th><th>${cnt?'Pos.':''}</th></tr></thead><tbody>${rows.map(y=>`<tr><td>${esc(nmT(y.t))}</td><td><b>+${y.p}</b></td><td>${y.tot===null?'':y.tot}</td><td>${cnt?mvT(y.mv):''}</td></tr>`).join('')}</tbody></table>`:'<p class="small muted">Nessuna squadra in gara.</p>'}
     ${best.length?`<p class="small" style="margin:8px 0 0"><b>Migliori delle vostre squadre:</b> ${best.map(b=>esc(BY[b.id]?.n||b.id)+` (${PTS[b.k]} pt, in ${own[b.id]} ${own[b.id]===1?'squadra':'squadre'})`).join(' · ')}</p>`:''}
     <p style="margin:10px 0 0"><button data-act="shareRc" class="wa">Condividi su WhatsApp</button></p>
@@ -1423,12 +1426,12 @@ function viewClassifica(){
     const key=g+':'+x.t.id,open=S.openTeam===key;
     let det='';
     if(open){
-      const lines=(T?['M','F']:[g]).map(k=>{const e=actEntry(x.t,k);return `<div style="margin-bottom:8px"><b>${GN[k]}</b>${T&&tn(x.t,k)?' · '+esc(tn(x.t,k)):''} · ${x.sc[k]} punti<div class="sub">${esc(e?e.ids.map(id=>(BY[id]?.n||id)+(id===e.cap?' (C)':'')).join(' · '):'Squadra non ancora composta')}</div></div>`}).join('');
+      const lines=(T?['M','F']:[g]).map(k=>{const e=actEntry(x.t,k);return `<div style="margin-bottom:8px">${gdot(k)}<b>${GN[k]}</b>${T&&tn(x.t,k)?' · '+esc(tn(x.t,k)):''} · ${x.sc[k]} punti<div class="sub">${esc(e?e.ids.map(id=>(BY[id]?.n||id)+(id===e.cap?' (C)':'')).join(' · '):'Squadra non ancora composta')}</div></div>`}).join('');
       const rr=x.sc.rows.filter(r=>T||r.r.g===g);
       det=`<div class="detail">${lines}${(T?['M','F']:[g]).map(k=>swapHist(x.t,k)).join('')}`+
       (rr.length?`<table>${rr.map(r=>`<tr><td><button class="rlink" data-act="showRace" data-id="${esc(r.r.id)}"><span class="tag ${r.r.g==='F'?'f':'m'}">${r.r.g}</span>${esc(r.r.name)} <span class="muted">· ${esc(DISC[r.r.d]||r.r.d)} · ${fmtD(r.r.date).d} ${fmtD(r.r.date).m}</span></button></td><td>${r.has?r.s:'—'}</td></tr>`).join('')}</table>`:'<span class="muted">Ancora nessuna gara conclusa.</span>')+`</div>`;
     }
-    const sub=T?`Uomini ${x.sc.M} · Donne ${x.sc.F}`:`${x.sc.rows.filter(r=>r.r.g===g).length} gare disputate`;
+    const sub=T?`${gdot('M')}Uomini ${x.sc.M} · ${gdot('F')}Donne ${x.sc.F}`:`${x.sc.rows.filter(r=>r.r.g===g).length} gare disputate`;
     return `<div><button class="team ${x.t.id===S.uid?'me':''}" data-act="openTeam" data-id="${esc(key)}" aria-expanded="${open}">
       <span class="bib ${rank<=3?'r'+rank:''}">${rank}</span><span style="min-width:0"><span class="nm">${esc(nm(x.t))}</span><br><span class="sub">${sub}</span></span>
       <span class="pts">${x.pt}<small>punti</small></span></button>${det}</div>`}).join('')+`</div>`+viewCups(g)+viewAwardsAll(g)+
@@ -1510,7 +1513,7 @@ function viewReminder(){
   const gs=['M','F'].filter(g=>lastEntry(t,g));if(!gs.length)return '';
   if(inWindow()){
     const wk=weekKey(),left=g=>Math.max(0,MAXSWAP-logOf(t,g).filter(e=>e.wk===wk).reduce((s,e)=>s+(e.swaps||0),0));
-    return `<div class="win" style="margin:0 0 16px"><b>Cambi aperti fino a mercoledì sera</b> ${['M','F'].map(g=>GN[g]+': '+(lastEntry(t,g)?'ancora '+left(g)+(left(g)===1?' cambio':' cambi'):'squadra ancora da comporre')).join(' · ')}. <a href="#squadra">Vai alla squadra</a></div>`;
+    return `<div class="win" style="margin:0 0 16px"><b>Cambi aperti fino a mercoledì sera</b> ${['M','F'].map(g=>gdot(g)+GN[g]+': '+(lastEntry(t,g)?'ancora '+left(g)+(left(g)===1?' cambio':' cambi'):'squadra ancora da comporre')).join(' · ')}. <a href="#squadra">Vai alla squadra</a></div>`;
   }
   if(romeDow()===1)return `<div class="win closed" style="margin:0 0 16px"><b>I cambi aprono domani</b> Martedì e mercoledì puoi sostituire fino a ${MAXSWAP} atleti per squadra.</div>`;
   return '';
