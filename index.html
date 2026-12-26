@@ -577,6 +577,12 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
       install:async()=>{try{dip.prompt();await dip.userChoice}catch(e){}dip=null;try{window.__fsOnAcct&&window.__fsOnAcct()}catch(_){}},
       toggleMode:()=>{if(isAdmin())ls.set('fs_mode','player');else ls.del('fs_mode');location.reload()},
       backup,logout:()=>{save(null);location.reload()},
+      deleteAccount:async()=>{
+        const r=await fetch(API+'/rest/v1/rpc/fs_delete_account',{method:'POST',headers:await hdr(),body:'{}'});
+        if(!r.ok){let m='';try{m=((await r.json()).message)||''}catch(e){}
+          throw new Error(/could not find|does not exist|not find the function/i.test(m)?'La cancellazione non è ancora attivata. Contatta l’organizzatore.':/organizzatore/i.test(m)?m:'Eliminazione non riuscita. Riprova tra poco.')}
+        save(null);ls.del('fs_mode');location.reload()
+      },
       changePw:async pw=>{
         const r=await fetch(API+'/auth/v1/user',{method:'PUT',headers:await hdr(),body:JSON.stringify({password:pw})});
         let j={};try{j=await r.json()}catch(e){}
@@ -1638,6 +1644,12 @@ async function profCol(h){
   catch(e){if(m){m.textContent='Non riesco a salvare il colore. Riprova.';m.className='small err'}}
   S.colBusy=false;
 }
+async function profDel(btn){
+  const A=window.__fsAcct,i=document.getElementById('delc'),m=document.getElementById('delm');if(!A||!i||!m)return;
+  if(i.value.trim().toUpperCase()!=='ELIMINA'){m.textContent='Per confermare scrivi ELIMINA.';m.className='small err';return}
+  btn.disabled=true;m.textContent='Elimino…';m.className='small muted';
+  try{await A.deleteAccount()}catch(e){m.textContent=e.message||'Eliminazione non riuscita.';m.className='small err';btn.disabled=false}
+}
 async function profPw(btn){
   const A=window.__fsAcct,i=document.getElementById('pwn'),m=document.getElementById('pwm');if(!A||!i||!m)return;
   const v=i.value;m.className='small muted';
@@ -1677,13 +1689,18 @@ function viewProfilo(){
     <section class="pcard"><h3>I tuoi dati</h3><p class="small muted" style="margin:0 0 10px">Scarica una copia della tua squadra e dello storico dei cambi.</p><button data-act="myData">Scarica i miei dati</button></section>
     <section class="pcard"><h3>App</h3>${inst}</section>
     ${A.isOwner()?`<section class="pcard"><h3>Organizzatore</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="pmode">${A.isAdmin()?'Passa a giocatore':'Passa a organizzatore'}</button>${A.isAdmin()?'<button data-act="bkp">Scarica backup</button>':''}</div></section>`:''}
-    <section class="pcard"><button data-act="plogout" class="out">Esci dall’account</button></section>
+    <section class="pcard"><button data-act="plogout" class="out">Esci dall’account</button>
+      ${A.isOwner()?'':`<details style="margin-top:14px"><summary class="small">Elimina il mio account</summary>
+        <p class="small" style="margin:8px 0">Vengono eliminati il tuo account e la tua squadra, uomini e donne, con tutto lo storico dei cambi. Sparisci dalla classifica e dai punteggi. Non si può annullare. Se ti serve, scarica prima i tuoi dati. Eventuali copie di sicurezza vengono cancellate entro 30 giorni.</p>
+        <label for="delc" class="small">Per confermare scrivi <b>ELIMINA</b></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><input id="delc" type="text" autocomplete="off" autocapitalize="characters" style="flex:1 1 160px;min-width:0"><button data-act="delAcc" class="out">Elimina account</button></div>
+        <span id="delm" class="small muted" role="status"></span></details>`}</section>
   </div>`;
 }
 function viewRegole(){
   const row=(t,b)=>`<section class="rsec"><h3>${t}</h3><div>${b}</div></section>`;
   return `<div class="rules"><h2>Regolamento</h2>
-  <p class="lead2">Fanta Sci è un gioco fantasy basato sui risultati reali della Coppa del Mondo di sci alpino FIS 2026-27. Ogni partecipante gestisce una squadra maschile e una femminile. Il regolamento è identico per tutta la lega.</p>
+  <p class="lead2">Fanta Sci è un gioco fantasy basato sui risultati reali della Coppa del Mondo di sci alpino FIS 2026-27. È un gioco amatoriale non ufficiale, non affiliato né approvato dalla FIS. Ogni partecipante gestisce una squadra maschile e una femminile. Il regolamento è identico per tutta la lega.</p>
   <div class="facts">
     <div class="fact"><b>${SQUAD}</b><span>atleti per squadra</span></div>
     <div class="fact"><b>${BUDGET}</b><span>crediti per squadra</span></div>
@@ -1894,6 +1911,7 @@ document.addEventListener('click',async ev=>{
   else if(a==='stPick'){S.sh=S.sh===id?null:id;render()}
   else if(a==='teamCol'){profCol(+b.dataset.h)}
   else if(a==='pwSave'){profPw(b)}
+  else if(a==='delAcc'){profDel(b)}
   else if(a==='myData'){profData()}
   else if(a==='inst'){window.__fsAcct&&window.__fsAcct.install()}
   else if(a==='bkp'){window.__fsAcct&&window.__fsAcct.backup(b)}
