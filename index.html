@@ -42,6 +42,7 @@ nav a.nw::after{content:'';position:absolute;top:9px;right:4px;width:9px;height:
 #profbtn{display:grid;place-items:center;grid-auto-flow:column;gap:6px;text-decoration:none;font:600 13px var(--body);letter-spacing:0}
 #profbtn span{display:none}
 @media(min-width:1000px){#profbtn{width:auto;border-radius:19px;padding:0 14px 0 10px}#profbtn span{display:inline}}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.swb{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer}.swb[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
 .pgrid{display:grid;gap:14px;grid-template-columns:1fr;align-items:start}
 @media(min-width:900px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pcard{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:3px;padding:14px 16px;min-width:0}
@@ -478,6 +479,18 @@ const FANTASCI_CONFIG = {
     const r=await fetch(base,{method:'POST',headers:{...await hdr(),Prefer:'resolution=merge-duplicates'},body:JSON.stringify({path,data,updated_at:new Date().toISOString()})});
     if(!r.ok){await onAuthFail(r);let m='';try{m=((await r.json()).message)||''}catch(e){}const e2=err('write '+r.status);e2.dbMsg=m;throw e2}poll(path.split('/')[0]);
   }
+  async function mergeDoc(path,patch){
+    const q='?path=eq.'+encodeURIComponent(path);
+    for(let i=0;i<3;i++){
+      const r=await fetch(base+q+'&select=data,updated_at',{headers:await hdr()});
+      if(!r.ok){await onAuthFail(r);throw err('read '+r.status)}
+      const j=await r.json();if(!j.length)throw err('missing');const cur=j[0];
+      const u=await fetch(base+q+'&updated_at=eq.'+encodeURIComponent(cur.updated_at),{method:'PATCH',headers:{...await hdr(),Prefer:'return=representation'},body:JSON.stringify({data:{...cur.data,...patch},updated_at:new Date().toISOString()})});
+      if(!u.ok){await onAuthFail(u);let m='';try{m=((await u.json()).message)||''}catch(e){}const e2=err('write '+u.status);e2.dbMsg=m;throw e2}
+      const k=await u.json();if(k.length){poll(path.split('/')[0]);return}
+    }
+    throw err('conflict');
+  }
   async function del(path){
     const r=await fetch(base+'?path=eq.'+encodeURIComponent(path),{method:'DELETE',headers:await hdr()});
     if(!r.ok){await onAuthFail(r);throw err('delete '+r.status)}poll(path.split('/')[0]);
@@ -492,7 +505,7 @@ const FANTASCI_CONFIG = {
       },
       async add(data){const id='x'+Math.random().toString(36).slice(2,9)+Date.now().toString(36);await put(col+'/'+id,data);return{id}}
     }},
-    doc(path){return{set:d=>put(path,d),delete:()=>del(path)}}
+    doc(path){return{set:d=>put(path,d),delete:()=>del(path),merge:p=>mergeDoc(path,p)}}
   };
   window.__fsRefresh=()=>Promise.all(Object.keys(subs).map(poll));
   const user={id:async()=>sess&&sess.uid,canEdit:async()=>isAdmin(),isOwner:async()=>isAdmin(),can:async()=>true};
@@ -1334,7 +1347,7 @@ function viewSquadra(){
 const gRaces=g=>S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&(!g||r.g===g)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
 function standTo(g,n){const rs=gRaces(g).slice(0,n),m={};S.teams.forEach(t=>{if(!lastEntry(t,g))return;let c=0;rs.forEach(r=>{const e=entryFor(t,g,r.date);if(e)c+=raceScore(r,e.ids,e.cap)});m[t.id]=c});return m}
 const rankOf=(m,id)=>1+Object.values(m).filter(v=>v>m[id]).length;
-const teamHue=id=>{const ids=S.teams.map(t=>t.id).sort(),i=Math.max(0,ids.indexOf(id));return Math.round((i*137.5+205)%360)};
+const teamHue=id=>{const tt=S.teams.find(x=>x.id===id);if(tt&&Number.isFinite(tt.col))return tt.col;const ids=S.teams.map(t=>t.id).sort(),i=Math.max(0,ids.indexOf(id));return Math.round((i*137.5+205)%360)};
 function raceTable(r){
   const mine=myTeam(),e=mine?entryFor(mine,r.g,r.date):null,oth={};
   S.teams.forEach(t=>{if(mine&&t.id===mine.id)return;const x=entryFor(t,r.g,r.date);if(x)x.ids.forEach(id=>(oth[id]=oth[id]||[]).push({n:tn(t,r.g)||'Senza nome',c:id===x.cap,h:teamHue(t.id)}))});
@@ -1615,6 +1628,13 @@ function viewCups(g){
 }
 
 window.__fsOnAcct=()=>{if(S.view==='profilo')render()};
+async function profCol(h){
+  const m=document.getElementById('colm'),t=myTeam();if(!t||S.colBusy)return;
+  S.colBusy=true;if(m){m.textContent='Salvo…';m.className='small muted'}
+  try{await S.db.doc('teams/'+S.uid).merge({col:h});if(m){m.textContent='Colore salvato.';m.className='small ok'}}
+  catch(e){if(m){m.textContent='Non riesco a salvare il colore. Riprova.';m.className='small err'}}
+  S.colBusy=false;
+}
 async function profPw(btn){
   const A=window.__fsAcct,i=document.getElementById('pwn'),m=document.getElementById('pwm');if(!A||!i||!m)return;
   const v=i.value;m.className='small muted';
@@ -1634,22 +1654,6 @@ function profData(){
 function viewProfilo(){
   const A=window.__fsAcct,t=myTeam();
   if(!A)return '<h2>Profilo</h2><div class="notice">Accedi per vedere il tuo profilo.</div>';
-  const A_=id=>BY[id]?.n||id,wk=weekKey();
-  const block=g=>{
-    const e=t&&lastEntry(t,g);
-    if(!e)return `<section class="pcard"><h3>${GN[g]}</h3><p class="small muted" style="margin:0 0 10px">Squadra ancora da comporre.</p><button data-act="pgo" data-g="${g}">Componi la squadra</button></section>`;
-    const ac=actEntry(t,g),rs=gRaces(g),m=rs.length?standTo(g,rs.length):null,has=m&&m[t.id]!==undefined;
-    const pts=has?m[t.id]:0,pos=has?rankOf(m,t.id)+'° su '+Object.keys(m).length:'—';
-    const sp=Math.round(ac.ids.reduce((s,id)=>s+(BY[id]?+BY[id].p||0:0),0)*10)/10;
-    const used=logOf(t,g).filter(x=>x.wk===wk).reduce((s,x)=>s+(x.swaps||0),0),pend=e.from>today(),d=fmtD(ac.from);
-    const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
-    return `<section class="pcard"><h3>${GN[g]} · ${esc(tn(t,g)||'Senza nome')}</h3>
-      <dl class="kv">${kv('Posizione',pos)}${kv('Punti',pts)}${kv('Crediti usati',sp+' / '+BUDGET)}${kv('Cambi questa settimana',used+' su '+MAXSWAP)}${kv('Capitano',esc(A_(ac.cap)))}${kv('In gara dal',d.d+' '+d.m)}</dl>
-      <p class="small" style="margin:10px 0 4px"><b>Formazione in gara</b></p>
-      <div class="chips">${ac.ids.map(id=>`<span class="chip">${esc(A_(id))}${id===ac.cap?' <b>C</b>':''}</span>`).join('')}</div>
-      ${pend?`<p class="small muted" style="margin:8px 0 0">Hai salvato una nuova formazione: vale dalle gare del ${fmtD(e.from).d} ${fmtD(e.from).m}.</p>`:''}
-      ${swapHist(t,g,true)}
-      <button data-act="pgo" data-g="${g}" style="margin-top:8px">Vai alla squadra</button></section>`};
   const inst=A.standalone()?'<p class="small muted" style="margin:0">App installata su questo dispositivo.</p>'
     :A.hasPrompt()?'<button data-act="inst">Installa l’app</button>'
     :A.isIOS()?'<p class="small" style="margin:0">Su iPhone o iPad apri questa pagina con Safari, tocca Condividi e scegli “Aggiungi alla schermata Home”.</p>'
@@ -1661,7 +1665,12 @@ function viewProfilo(){
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><input id="pwn" type="password" autocomplete="new-password" placeholder="nuova password, almeno 6 caratteri" style="flex:1 1 200px;min-width:0"><button type="submit" data-act="pwSave">Salva</button></div>
         <span id="pwm" class="small muted" role="status"></span></form>
     </section>
-    ${block('M')}${block('F')}
+    <section class="pcard"><h3>Colore della squadra</h3>
+      <p class="small muted" style="margin:0 0 10px">È il colore con cui gli altri vedono i tuoi atleti nei Risultati.</p>
+      ${t?`<div style="margin-bottom:10px"><span class="own" style="--h:${teamHue(S.uid)}">${esc(tn(t,'M')||tn(t,'F')||'La tua squadra')}</span></div>
+      <div class="sw" role="group" aria-label="Colore della squadra">${[4,24,45,95,150,175,200,225,262,295,325].map(h=>`<button type="button" class="swb" data-act="teamCol" data-h="${h}" style="background:hsl(${h} 62% 36%)" aria-label="Colore ${h}" aria-pressed="${teamHue(S.uid)===h}"></button>`).join('')}</div>
+      <span id="colm" class="small muted" role="status"></span>`:'<p class="small muted" style="margin:0">Componi prima una squadra, poi potrai sceglierne il colore.</p>'}
+    </section>
     <section class="pcard"><h3>I tuoi dati</h3><p class="small muted" style="margin:0 0 10px">Scarica una copia della tua squadra e dello storico dei cambi.</p><button data-act="myData">Scarica i miei dati</button></section>
     <section class="pcard"><h3>App</h3>${inst}</section>
     ${A.isOwner()?`<section class="pcard"><h3>Organizzatore</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="pmode">${A.isAdmin()?'Passa a giocatore':'Passa a organizzatore'}</button>${A.isAdmin()?'<button data-act="bkp">Scarica backup</button>':''}</div></section>`:''}
@@ -1822,7 +1831,7 @@ async function save(){
       log.push({from:w.from,wk:w.wk,swaps:w.need,ids:[...d.ids],cap:d.cap});
     }
     const nameM=g==='M'?S.nm.M.trim():tn(t,'M'),nameF=g==='F'?S.nm.F.trim():tn(t,'F');
-    const doc={name:nameM||nameF,nameM,nameF,M:logOf(t,'M'),F:logOf(t,'F')};
+    const doc={name:nameM||nameF,nameM,nameF,M:logOf(t,'M'),F:logOf(t,'F')};if(Number.isFinite(t.col))doc.col=t.col;
     doc[g]=log;
     await S.db.doc('teams/'+S.uid).set(doc);
     S.saved='Squadra salvata.';
@@ -1873,7 +1882,7 @@ document.addEventListener('click',async ev=>{
   else if(a==='shareRc'){if(S._rc)window.open('https://wa.me/?text='+encodeURIComponent(S._rc),'_blank','noopener')}
   else if(a==='shareLb'){if(S._lb)window.open('https://wa.me/?text='+encodeURIComponent(S._lb),'_blank','noopener')}
   else if(a==='stPick'){S.sh=S.sh===id?null:id;render()}
-  else if(a==='pgo'){S.sg=b.dataset.g;location.hash='#squadra'}
+  else if(a==='teamCol'){profCol(+b.dataset.h)}
   else if(a==='pwSave'){profPw(b)}
   else if(a==='myData'){profData()}
   else if(a==='inst'){window.__fsAcct&&window.__fsAcct.install()}
