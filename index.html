@@ -1722,18 +1722,24 @@ function progChart(g,own,hl){
   const PAL=['#0A5EB0','#12795A','#B35A00','#6B3FA0','#0B7285','#8A1C4B','#4F7A00','#3B4A63','#7A3E1D','#C4162A'];
   const ser=ts.map((t,i)=>{let c=0;const pts=[0];rs.forEach(r=>{const e=entryFor(t,g,r.date);c+=e?raceScore(r,e.ids,e.cap):0;pts.push(c)});return{t,pts,col:t.id===own?'var(--accent)':PAL[i%PAL.length]}});
   const mx=Math.max(10,...ser.map(x=>x.pts[x.pts.length-1])),step=[10,20,50,100,200,500,1000,2000].find(v=>mx/v<=5)||5000,top=Math.ceil(mx/step)*step;
-  const W=640,H=250,L=44,R=14,T=12,B=34,X=i=>L+(W-L-R)*i/rs.length,Y=v=>T+(H-T-B)*(1-v/top);
+  const W=640,H=268,L=44,R=14,T=12,B=52,X=i=>L+(W-L-R)*i/rs.length,Y=v=>T+(H-T-B)*(1-v/top);
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento dei punti gara dopo gara" style="width:100%;height:auto;display:block">`;
   for(let v=0;v<=top;v+=step)svg+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
   const every=Math.ceil(rs.length/8);
-  rs.forEach((r,i)=>{if(i%every===0||i===rs.length-1){const x=fmtD(r.date);svg+=`<text x="${X(i+1)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--muted)">${x.d} ${x.m}</text>`}});
+  const ci=Math.min(Math.max(S.cri==null?rs.length-1:S.cri,0),rs.length-1),sh=t=>t.length>11?t.slice(0,10)+'…':t;
+  rs.forEach((r,i)=>{if(i%every===0||i===rs.length-1){const x=fmtD(r.date),pl=(r.name||'').replace(/\s*\(.*$/,''),lst=i===rs.length-1,an=lst?'end':'middle',xx=lst?W-2:X(i+1);svg+=`<text x="${xx}" y="${H-27}" text-anchor="${an}" font-size="11" fill="var(--muted)">${x.d} ${x.m}</text><text x="${xx}" y="${H-14}" text-anchor="${an}" font-size="10.5" fill="var(--muted)">${esc(sh(pl))}</text><text x="${xx}" y="${H-2}" text-anchor="${an}" font-size="10" font-weight="700" fill="var(--muted)">${esc(r.d||'')}</text>`}});
+  svg+=`<line x1="${X(ci+1)}" x2="${X(ci+1)}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>`;
   const fo=hl||own,order=[...ser].sort((a,b)=>(a.t.id===fo)-(b.t.id===fo));
   order.forEach(x=>{const on=x.t.id===fo;
     svg+=`<polyline fill="none" stroke="${x.col}" stroke-width="${on?3.5:2}" stroke-linejoin="round" stroke-linecap="round" opacity="${on?1:hl?.28:.8}" points="${x.pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
     svg+=`<circle cx="${X(rs.length)}" cy="${Y(x.pts[rs.length])}" r="${on?5:3.5}" fill="${x.col}" opacity="${on||!hl?1:.35}"/>`});
+  const hw=(W-L-R)/rs.length;
+  rs.forEach((r,i)=>{svg+=`<rect x="${(X(i+1)-hw/2).toFixed(1)}" y="${T}" width="${hw.toFixed(1)}" height="${H-B-T}" fill="transparent" data-act="chRace" data-i="${i}" style="cursor:pointer"><title>${esc(fmtD(r.date).d+' '+fmtD(r.date).m+' · '+r.name+' · '+(DISC[r.d]||r.d))}</title></rect>`});
   svg+='</svg>';
+  const cr=rs[ci],cd=fmtD(cr.date),det=[...ser].sort((a,b)=>b.pts[ci+1]-a.pts[ci+1]).map(x=>`<b>${esc(tn(x.t,g)||'Senza nome')}</b> +${x.pts[ci+1]-x.pts[ci]} (${x.pts[ci+1]})`).join(' · ');
+  const raceLine=`<p class="small" style="margin:8px 0 0"><b>${cd.d} ${cd.m} · ${esc(cr.name)} · ${esc(DISC[cr.d]||cr.d)}</b><br><span class="muted">${det}</span></p>`;
   const leg=[...ser].sort((a,b)=>b.pts[rs.length]-a.pts[rs.length]).map(x=>`<button class="lgd" data-act="stPick" data-id="${esc(x.t.id)}" aria-pressed="${x.t.id===hl}"><i style="background:${x.col}"></i>${esc(tn(x.t,g)||'Senza nome')} <b>${x.pts[rs.length]}</b></button>`).join('');
-  return `<h3 class="sth">Andamento della lega</h3><div class="chartbox">${svg}<div class="lgds">${leg}</div></div><p class="small muted" style="margin:6px 0 0">Punti accumulati gara dopo gara. Tocca un nome per evidenziare la squadra.</p>`;
+  return `<h3 class="sth">Andamento della lega</h3><div class="chartbox">${svg}${raceLine}<div class="lgds">${leg}</div></div><p class="small muted" style="margin:6px 0 0">Punti accumulati gara dopo gara. Tocca una gara sul grafico per vederne i punti, un nome per evidenziare la squadra.</p>`;
 }
 function viewStatistiche(){
   if(!S.tl)return '<div class="notice">Carico le statistiche…</div>';
@@ -1881,6 +1887,7 @@ document.addEventListener('click',async ev=>{
   }
   else if(a==='shareRc'){if(S._rc)window.open('https://wa.me/?text='+encodeURIComponent(S._rc),'_blank','noopener')}
   else if(a==='shareLb'){if(S._lb)window.open('https://wa.me/?text='+encodeURIComponent(S._lb),'_blank','noopener')}
+  else if(a==='chRace'){S.cri=+b.dataset.i;render()}
   else if(a==='stPick'){S.sh=S.sh===id?null:id;render()}
   else if(a==='teamCol'){profCol(+b.dataset.h)}
   else if(a==='pwSave'){profPw(b)}
