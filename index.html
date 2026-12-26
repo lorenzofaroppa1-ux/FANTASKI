@@ -19,6 +19,32 @@ nav a.nw::after{content:'';position:absolute;top:9px;right:4px;width:9px;height:
 #ptr{white-space:nowrap;position:fixed;left:50%;top:0;z-index:150;transform:translate(-50%,-60px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:7px 16px;font:700 12px var(--mono,monospace);letter-spacing:.04em;box-shadow:0 4px 14px rgba(3,10,28,.2);pointer-events:none;transition:transform .2s;margin-top:calc(env(safe-area-inset-top,0px) + 8px)}
 #ptr.on{transform:translate(-50%,0)}
 @media(min-width:1000px){.grid.sqs>:first-child{position:sticky;top:64px}}
+
+#profbtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,env(safe-area-inset-right,0px));z-index:60;width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(11,27,58,.6);color:#fff;font:italic 800 17px var(--display);padding:0;cursor:pointer;display:grid;place-items:center;line-height:1}
+#profbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#profmenu{position:absolute;top:calc(env(safe-area-inset-top,0px) + 56px);right:max(12px,env(safe-area-inset-right,0px));z-index:61;min-width:230px;max-width:calc(100vw - 24px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(3,10,28,.3);overflow:hidden}
+#profmenu[hidden]{display:none}
+.pmh{padding:12px 14px;border-bottom:1px solid var(--line)}.pmh b{display:block;font:600 13px var(--body);word-break:break-all}.pmh small{display:block;color:var(--muted);font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.pmi{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 15px var(--body);border-radius:0;cursor:pointer;min-height:46px;letter-spacing:0;text-transform:none}
+.pmi:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.pmi.out{color:var(--accent);font-weight:700;border-bottom:0}
+.pmn{padding:10px 14px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.rtab{table-layout:fixed}.rtab th:nth-child(1),.rtab td:nth-child(1){width:46px}.rtab th:nth-child(3),.rtab td:nth-child(3){width:44px}.rtab th:nth-child(4),.rtab td:nth-child(4){width:56px}
+@media(max-width:759px){.rt2 .rtab+.rtab thead{display:none}.rt2 .rtab+.rtab{margin-top:0}}
+.hero .eyebrow{padding-right:56px}
+
+@media(min-width:1000px){.hero .eyebrow{margin-bottom:16px}}
+@media(max-width:700px){
+  .hero .lead{display:none}
+  .hero h1{font-size:40px;margin:2px 0 0;line-height:1}
+  .hero .eyebrow{font-size:10.5px;letter-spacing:.07em;padding-right:50px}
+  .stick .tx{font-size:13px}
+  .hero .next{margin-top:12px;display:block;max-width:100%;border-top-width:2px}
+  .hero .next span{display:block;border:0;padding:3px 12px;font-size:12px;line-height:1.35}
+  .hero .next .lab{padding-top:9px;font-size:10.5px}
+  .hero .next #cdw{padding-bottom:9px;color:#9FB6D8}
+  .hero .next span:nth-last-child(2){display:none}
+}
 </style>
 <title>Fanta Sci</title>
 <meta name="claude:search" content="Gioco fantasy della Coppa del Mondo di sci alpino 2026-27, con Mondiali di Crans-Montana e finali di Sun Valley. Si compongono una squadra maschile e una femminile da dieci atleti con budget di crediti, si sceglie il capitano e si segue la classifica di una lega tra amici. Tabellone dei tempi, pettorali e porte da slalom. Chiamato anche fantasci, fanta sci, fantasy ski.">
@@ -523,21 +549,30 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
       n.innerHTML='<b>Database non collegato.</b> Apri il file in un editor di testo e compila <code>FANTASCI_CONFIG</code> (URL e chiave Supabase, email dell’organizzatore). Poi, nel progetto Supabase, esegui in SQL Editor:<pre style="white-space:pre-wrap;background:#eef2f8;padding:8px">create table if not exists kv(path text primary key, data jsonb not null, updated_at timestamptz default now());\nalter table kv enable row level security;\ngrant usage on schema public to authenticated;\ngrant select, insert, update, delete on public.kv to authenticated;\ncreate policy "leggi" on kv for select to authenticated using (true);\ncreate policy "squadre" on kv for all to authenticated using (path = \'teams/\'||auth.uid()::text) with check (path = \'teams/\'||auth.uid()::text);\ncreate policy "organizzatore" on kv for all to authenticated using ((auth.jwt()->>\'email\')=\'LA-TUA-EMAIL\') with check ((auth.jwt()->>\'email\')=\'LA-TUA-EMAIL\');</pre>E in Authentication, Sign In / Providers, Email, disattiva "Confirm email".';
       document.body.prepend(n);return;
     }
-    const bar=document.createElement('div');
-    bar.style.cssText='font:500 13px system-ui,sans-serif;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:20px 16px 28px';
-    const b=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;x.style.cssText='padding:8px 12px;border:1px solid #8896ab;background:#fff;color:#0b1b3f;border-radius:3px;cursor:pointer';return x};
+    const bar=document.createElement('div');bar.id='profmenu';bar.hidden=true;bar.setAttribute('role','menu');
+    const pb=document.createElement('button');pb.id='profbtn';pb.type='button';pb.setAttribute('aria-label','Profilo e impostazioni');pb.setAttribute('aria-haspopup','true');pb.setAttribute('aria-expanded','false');
+    const shut=()=>{bar.hidden=true;pb.setAttribute('aria-expanded','false')};
+    pb.onclick=e=>{e.stopPropagation();bar.hidden=!bar.hidden;pb.setAttribute('aria-expanded',String(!bar.hidden))};
+    document.addEventListener('click',e=>{if(!bar.hidden&&!bar.contains(e.target))shut()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bar.hidden){shut();pb.focus()}});
+    const b=(t,f,cls)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.className='pmi'+(cls?' '+cls:'');x.setAttribute('role','menuitem');x.onclick=f;return x};
     const showBar=()=>{
       bar.textContent='';
+      const em=sess?sess.email:'';
+      pb.textContent=(em||'?').trim().charAt(0).toUpperCase();
+      const hd=document.createElement('div');hd.className='pmh';
+      const h1=document.createElement('b');h1.textContent=em;const h2=document.createElement('small');h2.textContent=isAdmin()?'Modalità organizzatore':isOwner()?'Modalità giocatore':'Giocatore';
+      hd.append(h1,h2);bar.append(hd);
       if(isOwner())bar.append(b(isAdmin()?'Passa a giocatore':'Passa a organizzatore',()=>{if(isAdmin())ls.set('fs_mode','player');else ls.del('fs_mode');location.reload()}));
       if(isAdmin()){const bb=b('Scarica backup',()=>backup(bb));bar.append(bb)}
       if(!standalone()){
         if(dip)bar.append(b('Installa l’app',async()=>{try{dip.prompt();await dip.userChoice}catch(e){}dip=null;showBar()}));
-        else if(isIOS()){const ib=b('Installa l’app',()=>{let n=bar.querySelector('.fsi');if(n){n.remove();return}n=document.createElement('div');n.className='fsi';n.style.cssText='flex:1 1 100%;max-width:420px;margin:6px auto 0;padding:10px 12px;border:1px solid #8896ab;background:#fff;color:#0b1b3f;border-radius:3px;text-align:left;line-height:1.4';n.textContent='Su iPhone/iPad apri questa pagina con Safari, tocca il pulsante Condividi e scegli “Aggiungi alla schermata Home”.';bar.append(n)});bar.append(ib)}
+        else if(isIOS()){const ib=b('Installa l’app',()=>{let n=bar.querySelector('.pmn');if(n){n.remove();return}n=document.createElement('div');n.className='pmn';n.textContent='Su iPhone/iPad apri questa pagina con Safari, tocca il pulsante Condividi e scegli “Aggiungi alla schermata Home”.';ib.after(n)});bar.append(ib)}
       }
-      bar.append(b((isAdmin()?'Modalità organizzatore · ':isOwner()?'Modalità giocatore · ':'')+'Esci ('+(sess?sess.email:'')+')',()=>{save(null);location.reload()}));
-      if(!bar.isConnected)document.body.append(bar);
+      bar.append(b('Esci',()=>{save(null);location.reload()},'out'));
+      if(!pb.isConnected)document.body.append(pb,bar);
     };
-    window.__fsRefreshBar=()=>{if(bar.isConnected)showBar()};
+    window.__fsRefreshBar=()=>{if(pb.isConnected)showBar()};
     if(rec){
       const ov=document.createElement('div');ov.className='fsl';
       ov.innerHTML=`<div class="snow" aria-hidden="true"><i style="left:0%;animation-duration:9s;animation-delay:-0s;width:3px;height:3px;opacity:0.35"></i><i style="left:37%;animation-duration:16s;animation-delay:-1s;width:4px;height:4px;opacity:0.45"></i><i style="left:74%;animation-duration:14s;animation-delay:-2s;width:5px;height:5px;opacity:0.55"></i><i style="left:11%;animation-duration:12s;animation-delay:-3s;width:6px;height:6px;opacity:0.65"></i><i style="left:48%;animation-duration:10s;animation-delay:-4s;width:3px;height:3px;opacity:0.75"></i><i style="left:85%;animation-duration:17s;animation-delay:-5s;width:4px;height:4px;opacity:0.35"></i><i style="left:22%;animation-duration:15s;animation-delay:-6s;width:5px;height:5px;opacity:0.45"></i><i style="left:59%;animation-duration:13s;animation-delay:-7s;width:6px;height:6px;opacity:0.55"></i><i style="left:96%;animation-duration:11s;animation-delay:-8s;width:3px;height:3px;opacity:0.65"></i><i style="left:33%;animation-duration:9s;animation-delay:-9s;width:4px;height:4px;opacity:0.75"></i><i style="left:70%;animation-duration:16s;animation-delay:-10s;width:5px;height:5px;opacity:0.35"></i><i style="left:7%;animation-duration:14s;animation-delay:-11s;width:6px;height:6px;opacity:0.45"></i><i style="left:44%;animation-duration:12s;animation-delay:-0s;width:3px;height:3px;opacity:0.55"></i><i style="left:81%;animation-duration:10s;animation-delay:-1s;width:4px;height:4px;opacity:0.65"></i><i style="left:18%;animation-duration:17s;animation-delay:-2s;width:5px;height:5px;opacity:0.75"></i><i style="left:55%;animation-duration:15s;animation-delay:-3s;width:6px;height:6px;opacity:0.35"></i><i style="left:92%;animation-duration:13s;animation-delay:-4s;width:3px;height:3px;opacity:0.45"></i><i style="left:29%;animation-duration:11s;animation-delay:-5s;width:4px;height:4px;opacity:0.55"></i><i style="left:66%;animation-duration:9s;animation-delay:-6s;width:5px;height:5px;opacity:0.65"></i><i style="left:3%;animation-duration:16s;animation-delay:-7s;width:6px;height:6px;opacity:0.75"></i><i style="left:40%;animation-duration:14s;animation-delay:-8s;width:3px;height:3px;opacity:0.35"></i><i style="left:77%;animation-duration:12s;animation-delay:-9s;width:4px;height:4px;opacity:0.45"></i><i style="left:14%;animation-duration:10s;animation-delay:-10s;width:5px;height:5px;opacity:0.55"></i><i style="left:51%;animation-duration:17s;animation-delay:-11s;width:6px;height:6px;opacity:0.65"></i><i style="left:88%;animation-duration:15s;animation-delay:-0s;width:3px;height:3px;opacity:0.75"></i><i style="left:25%;animation-duration:13s;animation-delay:-1s;width:4px;height:4px;opacity:0.35"></i></div><svg class="bg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="fsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#DCE8F5"/></linearGradient></defs>
@@ -1296,7 +1331,7 @@ function viewSquadra(){
       <button class="pri" data-act="addAth">Aggiungi a ${GN[g].toLowerCase()}</button></div></div>`:''}`:''}
   </div>`;
   const nfil=d.ids.filter(Boolean).length;
-  const stick=`<div class="stick ${over?'over':''}" role="status"><div class="tx">${nfil}/${SQUAD} atleti · ${left>=0?left+' crediti liberi':'sforato di '+(-left)}<small>${GN[g]} · budget ${BUDGET}</small></div><button class="pri" data-act="save" ${(!st.valid||!changed(g)||S.saving||ro)?'disabled':''}>${S.saving?'Salvo…':'Salva'}</button></div>`;
+  const stick=`<div class="stick ${over?'over':''}" role="status"><div class="tx">${nfil}/${SQUAD} atleti · ${left>=0?left+' cr. liberi':'sforato di '+(-left)}<small>${GN[g]} · budget ${BUDGET}</small></div><button class="pri" data-act="save" ${(!st.valid||!changed(g)||S.saving||ro)?'disabled':''}>${S.saving?'Salvo…':'Salva'}</button></div>`;
   return stick+`<div class="grid sqs">${sq}${mk}</div>`;
 }
 const gRaces=g=>S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&(!g||r.g===g)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
@@ -1672,7 +1707,7 @@ function viewStatistiche(){
     return `<tr><td><button class="rlink" data-act="stOpen" data-id="${esc(a.id)}" aria-expanded="${open}">${esc(nm(a))}</button> <span class="muted small">${esc(nat(a))}</span></td><td>${a.races}</td><td><b>${a.pts}</b></td><td>${a.pod}</td><td>${a.wins}</td></tr>${det}`}).join('');
   const table=`<h3 class="sth">Atleta per atleta</h3><p class="small muted" style="margin:0 0 8px">Contano solo le gare disputate mentre l’atleta era in squadra. Tocca un nome per vedere il dettaglio gara per gara.</p>
     <div class="stwrap"><table class="stt"><thead><tr>${th('n','Atleta')}${th('races','Gare')}${th('pts','Punti')}${th('pod','Podi')}${th('wins','Vitt.')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-  return head+ctr+tl+progChart(g,tid)+hls+table;
+  return head+ctr+tl+progChart(g,S.sh&&S.teams.some(x=>x.id===S.sh)?S.sh:tid)+hls+table;
 }
 
 function raceModal(){
@@ -1785,7 +1820,7 @@ document.addEventListener('click',async ev=>{
   }
   else if(a==='shareRc'){if(S._rc)window.open('https://wa.me/?text='+encodeURIComponent(S._rc),'_blank','noopener')}
   else if(a==='shareLb'){if(S._lb)window.open('https://wa.me/?text='+encodeURIComponent(S._lb),'_blank','noopener')}
-  else if(a==='stPick'){S.su=id;S.so=null;render()}
+  else if(a==='stPick'){S.sh=S.sh===id?null:id;render()}
   else if(a==='lg'){S.lg=b.dataset.v;S.openTeam=null;render()}
   else if(a==='ds'){const v=b.dataset.v;S.f.ds=S.f.ds.includes(v)?S.f.ds.filter(x=>x!==v):[...S.f.ds,v];render()}
   else if(a==='addRace'){
