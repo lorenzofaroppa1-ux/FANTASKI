@@ -382,6 +382,7 @@ nav a .sh{display:none}
 .hbig{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;margin:0 0 16px;padding:16px 18px;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;box-shadow:0 8px 20px -10px rgba(200,20,40,.6);text-align:left;cursor:pointer}.hbig b{display:block;font:italic 800 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}.hbig small{display:block;margin-top:3px;font:600 13px var(--body);opacity:.92}.hbig i{font-style:normal;font-size:30px;line-height:1}.hbig:hover{border:0;filter:brightness(1.05)}
 .hgap{text-align:center;color:var(--muted);letter-spacing:.3em;line-height:1;margin:4px 0}
 @media(max-width:700px){.race{grid-template-columns:44px minmax(0,1fr)!important;gap:10px!important;padding-right:8px!important}.race .date{font-size:19px;padding:6px 0}.race .date small{font-size:10px}.race>div:nth-child(2){padding-block:8px;font-size:14px}.race .tag{font-size:11px;padding:0 6px;margin-right:4px}.race>div:nth-child(3){padding:0 0 8px!important;gap:4px!important}.race>div:nth-child(3) button{padding:5px 10px;font-size:13px}.races{gap:6px}}
+@media(min-width:1000px){.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}.hgrid>div:empty{display:none}.hgrid .hbig{margin-bottom:14px}}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px;padding:12px 14px}
 .vs small{display:block;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
 .vs b{display:block;font:italic 800 38px/1 var(--display)}.vs span{font-size:12px;color:var(--muted)}
@@ -1470,13 +1471,13 @@ function viewHome(){
   const rows=S.teams.map(x=>({t:x,pt:scoreTeam(x).total})).sort((a,b)=>b.pt-a.pt||nm(a.t).localeCompare(nm(b.t)));
   let rk=0,pv=null;rows.forEach((x,i)=>{if(x.pt!==pv){rk=i+1;pv=x.pt}x.rk=rk});
   const mine=t?rows.find(x=>x.t.id===t.id):null,has=t&&['M','F'].some(g=>lastEntry(t,g));
-  let h=viewReminder();
+  let h=viewReminder(),A='',B='',C='';
   if(!has){
-    h+=`<div class="card" style="margin-bottom:16px"><h2 style="margin-bottom:8px">Benvenuto</h2><p style="margin:0 0 12px">Componi la tua squadra: dieci atleti e un capitano, con 150 crediti. Puoi farla per uomini, donne o entrambi.</p></div><button class="hbig" data-act="hgo" data-id="squadra"><span><b>Componi la squadra</b><small>Dieci atleti, 150 crediti</small></span><i aria-hidden="true">›</i></button>`;
+    A+=`<div class="card" style="margin-bottom:16px"><h2 style="margin-bottom:8px">Benvenuto</h2><p style="margin:0 0 12px">Componi la tua squadra: dieci atleti e un capitano, con 150 crediti. Puoi farla per uomini, donne o entrambi.</p></div><button class="hbig" data-act="hgo" data-id="squadra"><span><b>Componi la squadra</b><small>Dieci atleti, 150 crediti</small></span><i aria-hidden="true">›</i></button>`;
   }else if(mine){
     const lead=rows[0].pt,gap=lead-mine.pt,sc=scoreTeam(t);
     const posTxt=mine.rk===1?'Sei in testa':gap+(gap===1?' punto':' punti')+' dal primo';
-    h+=`<button class="hbig" data-act="hgo" data-id="squadra"><span><b>La mia squadra</b><small>${inWindow()?'Cambi aperti oggi: puoi sostituire atleti':'Formazione, atleti e cambi'}</small></span><i aria-hidden="true">›</i></button>
+    A+=`<button class="hbig" data-act="hgo" data-id="squadra"><span><b>La mia squadra</b><small>${inWindow()?'Cambi aperti oggi: puoi sostituire atleti':'Formazione, atleti e cambi'}</small></span><i aria-hidden="true">›</i></button>
     <div class="card" style="margin-bottom:16px"><span class="sub">La tua posizione</span>
       <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 6px"><span style="font:italic 800 44px/1 var(--display)">${mine.rk}°</span><span style="font-size:15px">su ${rows.length} ${rows.length===1?'squadra':'squadre'}</span></div>
       <div style="font:italic 800 26px/1 var(--display)">${mine.pt}<small style="font:600 13px var(--body);margin-left:6px;color:var(--muted)">punti · ${posTxt}</small></div>
@@ -1489,16 +1490,16 @@ function viewHome(){
     const x=fmtD(done.date),top=done.order.slice(0,3).map((id,i)=>id?`${(done.rk?done.rk[i]:i)+1}. ${esc(BY[id]?.n||id)}`:'').filter(Boolean).join(' · ');
     let my='';
     if(t&&has){const e=entryFor(t,done.g,done.date);my=e?`<div style="margin-top:8px"><b>Hai fatto ${raceScore(done,e.ids,e.cap)} punti</b></div>`:`<div class="sub" style="margin-top:8px">In questa gara non avevi ancora la squadra.</div>`}
-    h+=`<h2 style="font-size:22px;margin:0 0 10px">Ultima gara</h2><div class="card" style="margin-bottom:16px"><span class="tag ${done.g==='F'?'f':'m'}">${done.g==='F'?'DONNE':'UOMINI'}</span> <b>${esc(done.name)}</b> <span class="sub">· ${esc(DISC[done.d]||done.d)} · ${x.d} ${x.m}</span><div class="sub" style="margin-top:6px">${top}</div>${my}
+    B+=`<h2 style="font-size:22px;margin:0 0 10px">Ultima gara</h2><div class="card" style="margin-bottom:16px"><span class="tag ${done.g==='F'?'f':'m'}">${done.g==='F'?'DONNE':'UOMINI'}</span> <b>${esc(done.name)}</b> <span class="sub">· ${esc(DISC[done.d]||done.d)} · ${x.d} ${x.m}</span><div class="sub" style="margin-top:6px">${top}</div>${my}
       <p style="margin:12px 0 0"><button class="ghost" data-act="showRace" data-id="${esc(done.id)}">Dettaglio gara</button></p></div>`;
   }
   // prime tre
   if(rows.length){
     const rw=x=>`<div><button class="team ${t&&x.t.id===t.id?'me':''}" data-act="hgo" data-id="classifica"><span class="bib ${x.rk<=3?'r'+x.rk:''}">${x.rk}</span><span style="min-width:0"><span class="nm">${esc(nm(x.t))}</span></span><span class="pts">${x.pt}<small>punti</small></span></button></div>`;
     const top3=rows.slice(0,3),out=mine&&has&&!top3.includes(mine);
-    h+=`<h2 style="font-size:22px;margin:0 0 10px">Classifica</h2><div class="lb" style="margin-bottom:10px">`+top3.map(rw).join('')+(out?`<div class="hgap" aria-hidden="true">···</div>`+rw(mine):'')+`</div><p style="margin:0 0 8px"><button class="ghost" data-act="hgo" data-id="classifica">Classifica completa</button></p>`;
+    C+=`<h2 style="font-size:22px;margin:0 0 10px">Classifica</h2><div class="lb" style="margin-bottom:10px">`+top3.map(rw).join('')+(out?`<div class="hgap" aria-hidden="true">···</div>`+rw(mine):'')+`</div><p style="margin:0 0 8px"><button class="ghost" data-act="hgo" data-id="classifica">Classifica completa</button></p>`;
   }
-  return h;
+  return h+`<div class="hgrid"><div>${A}</div><div>${B}</div><div>${C}</div></div>`;
 }
 function viewClassifica(){
   if(!S.tl)return '<div class="notice">Carico le squadre…</div>';
@@ -1709,7 +1710,7 @@ function viewGareRis(){
   return h;
 }
 const seasonDone=()=>S.races.length>0&&S.races.every(r=>r.cancelled||r.deleted||r.order||r.closed);
-const viewAwardsAll=g=>g==='T'?viewAwards('M',' · uomini')+viewAwards('F',' · donne'):viewAwards(g,g==='F'?' · donne':' · uomini');
+const viewAwardsAll=g=>g==='T'?viewAwards('M',' · uomini')+viewAwards('F',' · donne'):viewAwards(g,'');
 function viewCups(g){
   const T=g==='T',gs=T?['M','F']:[g],done=seasonDone();
   const nmT=t=>T?([tn(t,'M'),tn(t,'F')].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · ')||'Senza nome'):(tn(t,g)||'Senza nome');
