@@ -441,12 +441,13 @@ const FANTASCI_CONFIG = {
   // orologio del server (se leggibile): il blocco dei cambi non dipende dall'ora del telefono
   try{if(ok)fetch(API+'/auth/v1/health',{headers:{apikey:C.SUPABASE_KEY}}).then(r=>{const t=Date.parse(r.headers.get('date')||'');if(t)window.__fsOff=t-Date.now()}).catch(()=>{})}catch(e){}
   // ritorno dal link di recupero password: #access_token=...&type=recovery
-  let rec=null,hashErr='';
+  let rec=null,conf=null,hashErr='';
   try{
     const hp=new URLSearchParams(location.hash.replace(/^#/,''));
     if(hp.get('type')==='recovery'&&hp.get('access_token'))rec={access:hp.get('access_token'),refresh:hp.get('refresh_token')||'',exp:Date.now()+(+hp.get('expires_in')||3600)*1000};
+    else if(/^(signup|magiclink|email_change|invite)$/.test(hp.get('type')||'')&&hp.get('access_token'))conf={access:hp.get('access_token'),refresh:hp.get('refresh_token')||'',exp:Date.now()+(+hp.get('expires_in')||3600)*1000};
     else if(hp.get('error_code'))hashErr=hp.get('error_code')==='otp_expired'?'Il link è scaduto o già usato: richiedine uno nuovo.':'Link non valido: richiedine uno nuovo.';
-    if(rec||hashErr||hp.get('error'))history.replaceState(null,'',location.pathname+location.search);
+    if(rec||conf||hashErr||hp.get('error'))history.replaceState(null,'',location.pathname+location.search);
   }catch(e){}
   const save=x=>{sess=x;if(x)ls.set('fs_sess',JSON.stringify(x));else ls.del('fs_sess')};
   const mkSess=j=>({access:j.access_token,refresh:j.refresh_token,exp:j.expires_at?j.expires_at*1000:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email});
@@ -623,6 +624,17 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
       };
       return;
     }
+    if(conf&&!sess){
+      (async()=>{
+        try{
+          const r=await fetch(API+'/auth/v1/user',{headers:{apikey:C.SUPABASE_KEY,Authorization:'Bearer '+conf.access}});
+          const u=await r.json();if(!r.ok||!u.id)throw 0;
+          save({access:conf.access,refresh:conf.refresh,exp:conf.exp,uid:u.id,email:u.email});
+        }catch(e){try{sessionStorage.setItem('fs_confail','1')}catch(_){}}
+        location.reload();
+      })();
+      return;
+    }
     if(sess){showBar();return}
     // schermata di accesso
     const ov=document.createElement('div');ov.className='fsl';
@@ -649,6 +661,7 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
     </div>`;
     document.body.append(ov);try{window.__splashOff&&window.__splashOff()}catch(_){}
     let mode='login';const $=id=>ov.querySelector('#'+id);
+    try{if(sessionStorage.getItem('fs_confail')){sessionStorage.removeItem('fs_confail');hashErr='Email confermata. Ora accedi con la tua password.'}}catch(_){}
     if(hashErr)$('fsr').textContent=hashErr;
     $('fspriv').onclick=ev=>{ev.preventDefault();const m=document.createElement('div');m.className='fspv';m.innerHTML='<div class="box"><button type="button" class="x" aria-label="Chiudi">Chiudi</button><div class="rules">'+(window.__fsPrivacyHtml?window.__fsPrivacyHtml():'')+'</div></div>';m.querySelector('.x').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};document.body.append(m)};
     $('fsv').onclick=()=>{const p=$('fsp'),h=p.type==='password';p.type=h?'text':'password';$('fsv').textContent=h?'Nascondi':'Mostra'};
@@ -666,7 +679,7 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
     $('fsl').onsubmit=async ev=>{
       ev.preventDefault();const em=$('fse').value.trim(),pw=$('fsp').value;$('fsr').textContent='';$('fsb').disabled=true;
       try{
-        const j=await auth(mode==='login'?'token?grant_type=password':'signup',{email:em,password:pw});
+        const j=await auth(mode==='login'?'token?grant_type=password':'signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em,password:pw});
         if(!j.access_token){$('fsm').textContent='Account creato. Controlla la tua email, conferma l’indirizzo e poi accedi.';mode='signup';$('fst').click();return}
         save(mkSess(j));ov.remove();showBar();go();
       }catch(e){$('fsr').textContent=msgOf(e)}
