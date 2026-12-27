@@ -987,6 +987,8 @@ Diego Orecchioni|FRA|GS SL|2
 Guerlain Favre|FRA|SL GS|2
 Tommaso Saccardi|ITA|SL GS|2
 Shiro Aihara|JPN|SL|2
+Alessandro Pizio|ITA|SL|2
+Reto Maechler|SUI|SL|2
 Gustav Wissting|SWE|SL GS|2
 Liam Wallace|CAN|SL GS|2
 Hugo Desgrippes|FRA|GS SL|2`,
@@ -1519,7 +1521,7 @@ function viewClassifica(){
     const sub=T?`${gdot('M')}Uomini ${x.sc.M} · ${gdot('F')}Donne ${x.sc.F}`:`${x.sc.rows.filter(r=>r.r.g===g).length} gare disputate`;
     return `<div><button class="team ${x.t.id===S.uid?'me':''}" data-act="openTeam" data-id="${esc(key)}" aria-expanded="${open}">
       <span class="bib ${rank<=3?'r'+rank:''}">${rank}</span><span style="min-width:0"><span class="nm">${esc(nm(x.t))}</span><br><span class="sub">${sub}</span></span>
-      <span class="pts">${x.pt}<small>punti</small></span></button>${det}</div>`}).join('')+`</div>`+viewCups(g)+viewAwardsAll(g)+
+      <span class="pts">${x.pt}<small>punti</small></span></button>${det}</div>`}).join('')+`</div>`+viewCups(g)+(T?'':viewAwardsAll(g))+
     (LSTART?`<p class="small muted" style="margin-top:10px">I punti si contano dalle gare del ${esc(fmtD(LSTART).d+' '+fmtD(LSTART).m)} in poi.</p>`:'')+
     (S.admin?`<div class="editor" style="margin-top:14px"><label class="f" for="lstart">Conta i punti dalle gare del (organizzatore)</label>
       <input type="date" id="lstart" value="${esc(LSTART)}"> <button data-act="setStart">Salva</button> <button class="ghost" data-act="clearStart">Conta tutto</button>
