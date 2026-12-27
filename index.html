@@ -398,7 +398,7 @@ nav a .sh{display:none}
 .own{display:inline-block;margin:2px 3px 2px 0;padding:2px 9px;border-radius:11px;font:700 12px/1.4 var(--body,sans-serif);color:#fff;background:hsl(var(--h) 62% 36%);white-space:nowrap}
 </style>
 
-<div id="splash" role="status" aria-label="Caricamento"><b>Fanta <i>Sci</i></b><div class="bar"></div></div><script>window.__splashOff=function(){var e=document.getElementById('splash');if(!e)return;e.classList.add('off');setTimeout(function(){e&&e.parentNode&&e.parentNode.removeChild(e)},500);window.__splashOff=function(){}};setTimeout(function(){window.__splashOff()},6000)</script><script>['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});</script>
+<div id="splash" role="status" aria-label="Caricamento"><b>Fanta <i>Sci</i></b><div class="bar"></div></div><script>var T0=Date.now();window.__splashOff=function(force){var e=document.getElementById('splash');if(!e)return;var w=1600-(Date.now()-T0);if(w>0&&!force){if(!window.__sp)window.__sp=setTimeout(function(){window.__splashOff(1)},w);return}e.classList.add('off');setTimeout(function(){e&&e.parentNode&&e.parentNode.removeChild(e)},500);window.__splashOff=function(){}};setTimeout(function(){window.__splashOff(1)},9000)</script><script>['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});</script>
 <div class="hero">
   <svg viewBox="0 0 560 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
     <path d="M0 260 L0 200 Q150 190 300 120 T560 40 L560 260 Z" fill="#fff" opacity=".07"/>
@@ -1944,7 +1944,7 @@ function render(){
   {const mb=document.getElementById('moreb');if(mb){mb.setAttribute('aria-current',S.view==='statistiche'||S.view==='regole'?'true':'false');const ms=document.getElementById('moresheet');if(ms)ms.hidden=true;mb.setAttribute('aria-expanded','false')}}
   {const n=toCheck(),a=document.querySelector('nav a[data-v="risultati"]');if(a){let s=a.querySelector('.bdg');if(n){if(!s){s=document.createElement('span');s.className='bdg';a.appendChild(s)}s.textContent=n}else if(s)s.remove()}}
   renderNext();
-  try{window.__splashOff&&window.__splashOff()}catch(_){}
+  if(S.nodb||S.err||(S.tl&&S.rl&&S.al&&S.sl)){try{window.__splashOff&&window.__splashOff()}catch(_){}}
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
   m.innerHTML=(S.view!=='squadra'&&S.view!=='home'&&S.view!=='profilo'&&S.view!=='privacy'?viewReminder():'')+(S.view==='home'?viewHome():S.view==='privacy'?viewPrivacy():S.view==='profilo'?viewProfilo():S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='calendario'?viewCalendario():S.view==='risultati'?viewGareRis():S.view==='regole'?viewRegole():viewSquadra())+'<p class="small muted" style="margin:32px 0 0;text-align:center"><a href="#privacy">Informativa privacy</a> · gioco amatoriale non ufficiale</p>'+raceModal()+athModal();
@@ -2268,19 +2268,19 @@ function updDots(){
 async function boot(){
   route();
   const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-  if(!db||!user){render();return}
+  if(!db||!user){S.nodb=true;render();return}
   try{const sm=await claude.use('sample');if(sm&&sm.limits){const l=await sm.limits().catch(()=>null);if(l&&l.webSearch)S.sample=sm}}catch(e){}
   S.db=db;S.uid=await user.id();S.admin=await user.canEdit();S.canWrite=await user.can('data.write');
-  if(!S.uid){S.db=null;render();return}
+  if(!S.uid){S.db=null;S.nodb=true;render();return}
   const fail=()=>{S.err='Non riesco a raggiungere i dati della lega.';render()};
   db.collection('teams').onSnapshot(s=>{S.teams=s.docs.map(d=>({id:d.id,...d.data()}));S.tl=true;initDraft();safeRender()},fail);
   db.collection('races').onSnapshot(s=>{S.rraw={};s.docs.forEach(d=>S.rraw[d.id]=d.data());S.races=buildRaces(S.rraw);S.rl=true;safeRender()},fail);
   db.collection('cfg').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='league');LSTART=(d&&d.data().startDate)||'';safeRender()},()=>{});
-  db.collection('sync').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='calendar'),r=s.docs.find(x=>x.id==='results');SYNC=d?d.data():{};SYNCR=r?r.data():{};S.races=buildRaces(S.rraw);safeRender()},()=>{});
+  db.collection('sync').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='calendar'),r=s.docs.find(x=>x.id==='results');SYNC=d?d.data():{};SYNCR=r?r.data():{};S.sl=true;S.races=buildRaces(S.rraw);safeRender()},()=>{S.sl=true;safeRender()});
   db.collection('athletes').onSnapshot(s=>{OVR={};s.docs.forEach(d=>OVR[d.id]=d.data());buildAth();S.races=buildRaces(S.rraw);S.al=true;safeRender()},fail);
   render();
 }
-boot().catch(()=>render());
+boot().catch(()=>{S.nodb=true;render()});
 })();
 </script>
 </body></html>
