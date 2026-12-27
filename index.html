@@ -283,6 +283,7 @@ h2{position:relative}
   .hero::after{height:22px}
 }
 /* accesso */
+.fscf{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:18px;text-align:center;margin-top:6px}.fscf .ic{font-size:34px;line-height:1}.fscf h3{margin:8px 0 6px;font-size:18px}.fscf p{margin:0 0 10px;font-size:14px;line-height:1.45}.fscf .sm{font-size:12px;opacity:.8}.fscf b{word-break:break-all}
 .fsl{position:fixed;inset:0;z-index:200;overflow:auto;color:#fff;font-family:var(--body,system-ui),system-ui,sans-serif;
   background:radial-gradient(120% 80% at 80% -10%,#1D4BA3 0%,rgba(29,75,163,0) 55%),linear-gradient(170deg,#0A1D45 0%,#0B2A63 55%,#103A82 100%);
   display:flex;align-items:flex-start;justify-content:center;padding:calc(28px + env(safe-area-inset-top,0px)) 16px calc(140px + env(safe-area-inset-bottom,0px))}
@@ -680,7 +681,13 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
       ev.preventDefault();const em=$('fse').value.trim(),pw=$('fsp').value;$('fsr').textContent='';$('fsb').disabled=true;
       try{
         const j=await auth(mode==='login'?'token?grant_type=password':'signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em,password:pw});
-        if(!j.access_token){$('fsm').textContent='Account creato. Controlla la tua email, conferma l’indirizzo e poi accedi.';mode='signup';$('fst').click();return}
+        if(!j.access_token){
+          const f=$('fsl'),bx=document.createElement('div');bx.className='fscf';
+          bx.innerHTML='<div class="ic">✉</div><h3>Controlla la tua email</h3><p>Ti abbiamo inviato un link di conferma a <b></b>. Aprilo per attivare l’account: poi entri direttamente nel gioco.</p><p class="sm">Non la trovi? Guarda anche in spam o posta indesiderata.</p><button type="button" class="go">Ho confermato, accedi</button>';
+          bx.querySelector('b').textContent=em;
+          f.hidden=true;f.after(bx);$('fsm').textContent='Account creato.';
+          bx.querySelector('button').onclick=()=>{bx.remove();f.hidden=false;$('fsm').textContent='Dieci atleti, 150 crediti, una lega di amici. Accedi per giocare da qualsiasi dispositivo.';mode='signup';$('fst').click();$('fse').value=em};
+          return}
         save(mkSess(j));ov.remove();showBar();go();
       }catch(e){$('fsr').textContent=msgOf(e)}
       finally{$('fsb').disabled=false}
