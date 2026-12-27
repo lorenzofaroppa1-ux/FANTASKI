@@ -1248,7 +1248,27 @@ const TM={'f-20261220-gs':['09:30','12:30'],'m-20261220-gs':['10:30','13:30'],'m
  'f-20270104-gs':['17:45','20:45'],'f-20270105-sl':['18:00','21:00'],'m-20270109-gs':['10:30','13:30'],'f-20270109-dh':['11:30'],'m-20270110-sl':['10:30','13:30'],'f-20270110-sg':['11:30'],
  'f-20270115-dh':['11:00'],'m-20270115-sg':['12:30'],'f-20270116-dh':['11:00'],'m-20270116-dh':['12:30'],'m-20270117-sl':['10:00','13:00'],'f-20270117-sg':['11:15'],
  'm-20270122-sg':['11:30'],'m-20270123-dh':['11:30'],'m-20270124-sl':['10:30','13:30'],'f-20270119-gs':['10:30','13:30'],'f-20270120-gs':['10:30','13:30']};
+/* orario di partenza letto dal calendario FIS (ora locale della sede), convertito in ora italiana */
+const tzOff=(tz,ms)=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-ms};
+function venueTz(place){return /Sun Valley|Copper Mountain|Beaver Creek/i.test(place)?'America/Denver':/Killington/i.test(place)?'America/New_York':/Tremblant/i.test(place)?'America/Toronto':'Europe/Rome'}
+function fisTime(r){
+  try{
+    const x=((SYNC&&SYNC.races)||[]).find(y=>y&&y.id===r.id);
+    const m=x&&x.h&&String(x.h).match(/^\d{1,2} [A-Za-z]{3} ([01]\d|2[0-3]):([0-5]\d)\b/);if(!m)return null;
+    const tz=venueTz(x.place||'');if(tz==='Europe/Rome')return m[1]+':'+m[2];
+    const [Y,Mo,D]=r.date.split('-').map(Number),g=Date.UTC(Y,Mo-1,D,+m[1],+m[2]),utc=g-tzOff(tz,g);
+    return new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(utc));
+  }catch(e){return null}
+}
+function addH(t,mins){const [h,m]=t.split(':').map(Number),v=(h*60+m+mins)%1440;return pad(Math.floor(v/60))+':'+pad(v%60)}
 function raceTimes(r){
+  const ft=fisTime(r);
+  if(ft){
+    const tech=r.d==='GS'||r.d==='SL',t=TM[r.id];
+    if(!tech){const o=[ft];o.fis=true;return o}
+    if(t&&t.length>1&&t[0]===ft){const o=[...t];o.fis=true;return o}
+    const o=[ft,addH(ft,180)];o.fis=true;o.est2=true;return o;
+  }
   if(TM[r.id])return TM[r.id];
   const n=(r.name||'').toLowerCase(),has=(...k)=>k.some(x=>n.includes(x)),d=r.d,f=r.g==='F';
   if(has('beaver creek'))return d==='GS'||d==='SL'?['18:00','21:00']:['19:00'];
@@ -1261,7 +1281,7 @@ function raceTimes(r){
   if(has('alta badia','kranjska'))return ['09:30','12:30'];
   return ['10:00','13:00'];
 }
-function timeTxt(r){const t=raceTimes(r),o=TM[r.id]?'':' (indicativo)';return (t.length>1?`1ª manche ${t[0]} · 2ª ${t[1]}`:`ore ${t[0]}`)+o}
+function timeTxt(r){const t=raceTimes(r),o=(TM[r.id]||t.fis)?'':' (indicativo)';return (t.length>1?`1ª manche ${t[0]} · 2ª ${t.est2?'circa ':''}${t[1]}`:`ore ${t[0]}`)+o}
 const raceOrdered=()=>[...S.races].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name));
 
 /* regole cambi */
