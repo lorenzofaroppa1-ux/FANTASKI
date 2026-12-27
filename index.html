@@ -51,6 +51,11 @@ nav a.nw::after{content:'';position:absolute;top:9px;right:4px;width:9px;height:
 .kv dt{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.kv dd{margin:2px 0 0;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font:500 13px var(--body);text-transform:none;letter-spacing:0;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
 .pcard .out{color:var(--accent);font-weight:700}.small.ok{color:#12795A}.small.err{color:var(--accent)}
+
+.fsl .pv{margin:14px 0 0;font-size:12.5px;color:#C9D6EA}.fsl .pv a{color:#fff;text-decoration:underline}
+.fspv{position:fixed;inset:0;z-index:230;background:rgba(3,10,28,.72);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px}
+.fspv .box{background:var(--surface,#fff);color:var(--ink,#0B1B3A);max-width:720px;width:100%;border-radius:6px;padding:16px 18px 24px}
+.fspv .x{display:block;margin-left:auto;margin-bottom:8px;padding:8px 14px;border:1px solid var(--line,#8896ab);background:none;color:inherit;border-radius:3px;cursor:pointer}
 </style>
 <title>Fanta Sci</title>
 <meta name="claude:search" content="Gioco fantasy della Coppa del Mondo di sci alpino 2026-27, con Mondiali di Crans-Montana e finali di Sun Valley. Si compongono una squadra maschile e una femminile da dieci atleti con budget di crediti, si sceglie il capitano e si segue la classifica di una lega tra amici. Tabellone dei tempi, pettorali e porte da slalom. Chiamato anche fantasci, fanta sci, fantasy ski.">
@@ -639,11 +644,13 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
         <button id="fsb" type="submit" class="go">Accedi</button>
         <button id="fst" type="button" class="lnk">Non hai un account? Creane uno</button>
       </form>
+      <p class="pv">Usando Fanta Sci accetti l’<a href="#privacy" id="fspriv">informativa privacy</a>.</p>
       <div class="facts"><div><b>10</b><small>atleti</small></div><div><b>150</b><small>crediti</small></div><div><b>×1,5</b><small>capitano</small></div></div>
     </div>`;
     document.body.append(ov);try{window.__splashOff&&window.__splashOff()}catch(_){}
     let mode='login';const $=id=>ov.querySelector('#'+id);
     if(hashErr)$('fsr').textContent=hashErr;
+    $('fspriv').onclick=ev=>{ev.preventDefault();const m=document.createElement('div');m.className='fspv';m.innerHTML='<div class="box"><button type="button" class="x" aria-label="Chiudi">Chiudi</button><div class="rules">'+(window.__fsPrivacyHtml?window.__fsPrivacyHtml():'')+'</div></div>';m.querySelector('.x').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};document.body.append(m)};
     $('fsv').onclick=()=>{const p=$('fsp'),h=p.type==='password';p.type=h?'text':'password';$('fsv').textContent=h?'Nascondi':'Mostra'};
     $('fsf').onclick=async()=>{
       const em=$('fse').value.trim();
@@ -1697,6 +1704,25 @@ function viewProfilo(){
         <span id="delm" class="small muted" role="status"></span></details>`}</section>
   </div>`;
 }
+
+const PRIV_MAIL='lorenzo.faroppa1@gmail.com';
+function privacyHtml(){
+  const sec=(t,b)=>`<section class="rsec"><h3>${t}</h3><div>${b}</div></section>`;
+  return `<h2>Informativa sulla privacy</h2>
+  <p class="lead2">Ultimo aggiornamento: 26 dicembre 2026. Qui spieghiamo in modo semplice quali dati di Fanta Sci raccogliamo, perché e come puoi controllarli.</p>
+  ${sec('Chi è il titolare','Fanta Sci è un gioco amatoriale, gratuito e senza premi in denaro, gestito da Lorenzo Faroppa, che è il titolare del trattamento dei dati. Per qualsiasi richiesta scrivi a <b>'+PRIV_MAIL+'</b>. Il gioco non è ufficiale e non è affiliato né approvato dalla FIS.')}
+  ${sec('Quali dati raccogliamo','<ul><li><b>Account:</b> il tuo indirizzo email e una password. La password viene conservata in forma cifrata e nessuno, organizzatore compreso, può leggerla.</li><li><b>Dati di gioco:</b> il nome delle squadre, le formazioni, i capitani, lo storico dei cambi con le date e il colore scelto.</li><li><b>Memoria del browser:</b> sul tuo dispositivo salviamo l’accesso, la modalità scelta e le ultime novità viste, per non chiederti di rientrare ogni volta. Sono dati tecnici necessari al funzionamento. Non usiamo cookie di profilazione, pubblicità o strumenti di analisi.</li><li><b>Dati tecnici dei fornitori:</b> come ogni sito, i servizi che ospitano il gioco registrano per sicurezza l’indirizzo IP e gli orari di accesso.</li></ul>')}
+  ${sec('Perché li usiamo','Li usiamo per farti accedere, salvare la tua squadra, calcolare punti e classifiche e inviarti le email di sistema, come il recupero della password. Le basi giuridiche sono l’esecuzione del servizio che chiedi usando il gioco e il nostro interesse legittimo a mantenerlo sicuro e a non perdere i dati con le copie di sicurezza. Non usiamo i tuoi dati per pubblicità o marketing e non li vendiamo.')}
+  ${sec('Chi può vedere i tuoi dati','Gli altri giocatori vedono il nome delle tue squadre, le formazioni, i punti e il colore. Non vedono la tua email. L’organizzatore del gioco può vedere gli indirizzi email degli iscritti per gestire il servizio. Per far funzionare il gioco ci appoggiamo a Supabase, che ospita database e accesso, e a GitHub, che ospita la pagina web.')}
+  ${sec('Dati fuori dall’Unione europea','I fornitori possono trattare dati anche fuori dallo Spazio economico europeo. In quel caso si basano sulle garanzie previste dal GDPR, come le clausole contrattuali standard.')}
+  ${sec('Per quanto tempo','Conserviamo i dati finché il tuo account esiste. Puoi eliminarlo in ogni momento da Profilo, con “Elimina il mio account”: vengono cancellati l’account, le squadre e lo storico. Le copie di sicurezza vengono cancellate entro 30 giorni. I registri tecnici dei fornitori seguono i loro tempi.')}
+  ${sec('I tuoi diritti','Puoi accedere ai tuoi dati e averne una copia (Profilo, “Scarica i miei dati”), correggerli, cancellarli, chiedere di limitarne l’uso, opporti al trattamento e chiedere la portabilità. Per le richieste che non puoi fare dal Profilo scrivi a <b>'+PRIV_MAIL+'</b>. Se ritieni che i tuoi dati non siano trattati correttamente puoi rivolgerti al Garante per la protezione dei dati personali (garanteprivacy.it).')}
+  ${sec('Età minima','Il gioco è pensato per persone dai 14 anni in su. Sotto i 14 anni serve l’autorizzazione di un genitore.')}
+  ${sec('Sicurezza','La connessione è cifrata e il database ha regole di accesso che permettono a ciascuno di modificare solo la propria squadra. Nessun sistema è sicuro al 100%, ma lavoriamo per proteggere i tuoi dati.')}
+  ${sec('Modifiche','Se questa informativa cambia, aggiorniamo questa pagina e la data in alto.')}`;
+}
+window.__fsPrivacyHtml=privacyHtml;
+function viewPrivacy(){return `<div class="rules">${privacyHtml()}</div>`}
 function viewRegole(){
   const row=(t,b)=>`<section class="rsec"><h3>${t}</h3><div>${b}</div></section>`;
   return `<div class="rules"><h2>Regolamento</h2>
@@ -1817,7 +1843,7 @@ function render(){
   try{window.__splashOff&&window.__splashOff()}catch(_){}
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
-  m.innerHTML=(S.view!=='squadra'&&S.view!=='profilo'?viewReminder():'')+(S.view==='profilo'?viewProfilo():S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='calendario'?viewCalendario():S.view==='risultati'?viewGareRis():S.view==='regole'?viewRegole():viewSquadra())+raceModal()+athModal();
+  m.innerHTML=(S.view!=='squadra'&&S.view!=='profilo'&&S.view!=='privacy'?viewReminder():'')+(S.view==='privacy'?viewPrivacy():S.view==='profilo'?viewProfilo():S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='calendario'?viewCalendario():S.view==='risultati'?viewGareRis():S.view==='regole'?viewRegole():viewSquadra())+'<p class="small muted" style="margin:32px 0 0;text-align:center"><a href="#privacy">Informativa privacy</a> · gioco amatoriale non ufficiale</p>'+raceModal()+athModal();
   updDots();fixSq();
   if(S.vr){const c=document.getElementById('closeRace');if(c&&!S._vrf){c.focus();S._vrf=true}}
 }
@@ -1829,7 +1855,7 @@ function safeRender(){
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(S.pending&&!(document.activeElement&&['INPUT','SELECT'].includes(document.activeElement.tagName))){S.pending=false;render()}},0)});
 function route(){
   const h=(location.hash||'#squadra').slice(1);
-  S.view=(h==='gare'?'risultati':['squadra','classifica','statistiche','calendario','risultati','regole','profilo'].includes(h)?h:'squadra');render();
+  S.view=(h==='gare'?'risultati':['squadra','classifica','statistiche','calendario','risultati','regole','profilo','privacy'].includes(h)?h:'squadra');render();
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
