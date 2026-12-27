@@ -663,7 +663,24 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
     document.body.append(ov);try{window.__splashOff&&window.__splashOff()}catch(_){}
     let mode='login';const $=id=>ov.querySelector('#'+id);
     try{if(sessionStorage.getItem('fs_confail')){sessionStorage.removeItem('fs_confail');hashErr='Email confermata. Ora accedi con la tua password.'}}catch(_){}
+    const showRs=()=>{
+      let b=$('fsrs');if(b){b.hidden=false;return}
+      b=document.createElement('button');b.type='button';b.id='fsrs';b.className='lnk l';b.textContent='Rinvia email di conferma';
+      $('fsr').after(b);
+      b.onclick=async()=>{
+        const em=$('fse').value.trim();
+        if(!em){$('fsr').textContent='Scrivi prima la tua email qui sopra.';return}
+        b.disabled=true;
+        try{
+          const r=await fetch(API+'/auth/v1/resend?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:C.SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email:em})});
+          if(!r.ok)throw 0;
+          $('fsr').textContent='Ti abbiamo inviato una nuova email di conferma. Usa solo il link dell’ultima.';
+        }catch(_){$('fsr').textContent='Invio non riuscito: riprova tra qualche minuto.'}
+        setTimeout(()=>{b.disabled=false},30000);
+      };
+    };
     if(hashErr)$('fsr').textContent=hashErr;
+    if(hashErr&&/scadut/.test(hashErr))showRs();
     $('fspriv').onclick=ev=>{ev.preventDefault();const m=document.createElement('div');m.className='fspv';m.innerHTML='<div class="box"><button type="button" class="x" aria-label="Chiudi">Chiudi</button><div class="rules">'+(window.__fsPrivacyHtml?window.__fsPrivacyHtml():'')+'</div></div>';m.querySelector('.x').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};document.body.append(m)};
     $('fsv').onclick=()=>{const p=$('fsp'),h=p.type==='password';p.type=h?'text':'password';$('fsv').textContent=h?'Nascondi':'Mostra'};
     $('fsf').onclick=async()=>{
@@ -689,7 +706,7 @@ const FS_ICONS={512:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAA
           bx.querySelector('button').onclick=()=>{bx.remove();f.hidden=false;$('fsm').textContent='Dieci atleti, 150 crediti, una lega di amici. Accedi per giocare da qualsiasi dispositivo.';mode='signup';$('fst').click();$('fse').value=em};
           return}
         save(mkSess(j));ov.remove();showBar();go();
-      }catch(e){$('fsr').textContent=msgOf(e)}
+      }catch(e){$('fsr').textContent=msgOf(e);if(/not confirmed|email_not_confirmed/i.test((e&&e.message)||''))showRs()}
       finally{$('fsb').disabled=false}
     };
   });
