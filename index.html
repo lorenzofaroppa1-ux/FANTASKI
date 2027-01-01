@@ -254,7 +254,7 @@ table{width:100%;border-collapse:collapse}
 /* ---- rifinitura grafica ---- */
 nav a .ic{display:none}
 @keyframes fsUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:no-preference){#main>*{animation:fsUp .35s ease both}}
+@media(prefers-reduced-motion:no-preference){#main.pgin>*{animation:fsUp .35s ease both}}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:34px;background:var(--bg);z-index:2;pointer-events:none;
   clip-path:polygon(0 100%,0 62%,6% 44%,11% 58%,19% 30%,27% 54%,34% 38%,43% 64%,52% 26%,60% 52%,68% 36%,77% 60%,85% 28%,93% 50%,100% 40%,100% 100%)}
 .hero .in{z-index:3}
@@ -400,6 +400,19 @@ nav a .sh{display:none}
 .gain{animation:mvIn .6s .5s ease both}
 }
 @media(prefers-reduced-motion:reduce){.hero .snow{display:none}}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:14px 0 8px}.pod>div{flex:1;min-width:0;max-width:150px;text-align:center}.pod .pn{font:600 12px/1.2 var(--body);margin:0 2px 4px;overflow-wrap:anywhere}.pod .pn.mine{color:var(--accent);font-weight:800}.pod .pn .fl{display:block;margin:0 auto 3px}
+.pod .blk{display:flex;align-items:flex-start;justify-content:center;padding-top:6px;color:#fff;border-radius:4px 4px 0 0;font:italic 800 24px/1 var(--display);transform-origin:bottom}
+.pod .p1 .blk{height:84px;background:linear-gradient(#f0c24a,#c99a1e)}.pod .p2 .blk{height:60px;background:linear-gradient(#cfd6e2,#98a3b6)}.pod .p3 .blk{height:42px;background:linear-gradient(#d49a66,#a8683a)}
+.fxbadge{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:10px;background:#FFD23F;color:#3a2b00;font:800 12px var(--body);letter-spacing:.05em;text-transform:uppercase}
+.cfx{position:fixed;inset:0;z-index:130;pointer-events:none;overflow:hidden}.cfx i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px}
+button:active,.team:active,.hbig:active{transform:scale(.975)}nav a[aria-current=page] .ic{animation:navPop .45s ease}
+@keyframes navPop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+.pod.pa .blk{animation:podUp .7s cubic-bezier(.2,.9,.25,1) both}.pod.pa .p3 .blk{animation-delay:.1s}.pod.pa .p2 .blk{animation-delay:.35s}.pod.pa .p1 .blk{animation-delay:.6s}
+.pod.pa .pn{animation:mvIn .5s both}.pod.pa .p3 .pn{animation-delay:.4s}.pod.pa .p2 .pn{animation-delay:.65s}.pod.pa .p1 .pn{animation-delay:.9s}
+@keyframes podUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#main.pgin>*:nth-child(2){animation-delay:.05s}#main.pgin>*:nth-child(3){animation-delay:.1s}#main.pgin>*:nth-child(4){animation-delay:.15s}#main.pgin>*:nth-child(n+5){animation-delay:.2s}
+}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px;padding:12px 14px}
 .vs small{display:block;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
 .vs b{display:block;font:italic 800 38px/1 var(--display)}.vs span{font-size:12px;color:var(--muted)}
@@ -1293,6 +1306,40 @@ function snowHero(){
   let o='';for(let i=0;i<16;i++){const sz=2+Math.round(Math.random()*2);o+=`<i style="left:${Math.round(Math.random()*100)}%;width:${sz}px;height:${sz}px;opacity:${(.25+Math.random()*.35).toFixed(2)};animation-duration:${10+Math.round(Math.random()*10)}s;animation-delay:-${Math.round(Math.random()*16)}s"></i>`}
   d.innerHTML=o;h.insertBefore(d,h.firstChild);
 }
+function podium(r,key){
+  if(!r||!r.order)return '';
+  const me=myTeam(),e=me?entryFor(me,r.g,r.date):null,anim=!(S.podDone&&S.podDone.has(key));
+  const c=[1,0,2].map(i=>{const id=r.order[i];if(!id)return '';const a=BY[id],k=(r.rk?r.rk[i]:i)+1,mine=!!(e&&e.ids.includes(id));
+    return `<div class="p${k>3?3:k}"><div class="pn ${mine?'mine':''}">${a?flag(a.c):''}${esc(a?a.n:id)}</div><div class="blk">${k}</div></div>`}).join('');
+  return `<div class="pod${anim?' pa':''}" data-k="${esc(key)}" role="img" aria-label="Podio della gara">${c}</div>`;
+}
+function confetti(){
+  if(reduceM())return;
+  const w=document.createElement('div');w.className='cfx';w.setAttribute('aria-hidden','true');
+  const cols=['#E0364A','#2F7FE0','#ffffff','#FFD23F','#1f9d55'];let o='';
+  for(let i=0;i<60;i++)o+=`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]}"></i>`;
+  w.innerHTML=o;document.body.appendChild(w);
+  [...w.children].forEach(el=>{const dx=(Math.random()-.5)*160,rot=(Math.random()-.5)*900,d=2200+Math.random()*1600;
+    el.animate([{transform:'translate3d(0,0,0) rotate(0)',opacity:1},{transform:`translate3d(${dx}px,${innerHeight+40}px,0) rotate(${rot}deg)`,opacity:.85}],{duration:d,delay:Math.random()*500,easing:'cubic-bezier(.3,.6,.5,1)',fill:'forwards'})});
+  setTimeout(()=>w.remove(),4600);
+}
+function flyCheck(){
+  const f=S.fly;if(!f)return;S.fly=null;
+  const el=[...document.querySelectorAll('.slot [data-act="ath"]')].find(x=>x.dataset.id===f.id),slot=el&&el.closest('.slot');
+  if(!slot||reduceM())return;
+  const to=slot.getBoundingClientRect();
+  if(to.bottom<0||to.top>innerHeight){slot.animate([{transform:'scale(.92)',opacity:.4},{transform:'scale(1)',opacity:1}],{duration:300});return}
+  const g=slot.cloneNode(true);g.style.cssText=`position:fixed;z-index:120;margin:0;pointer-events:none;left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;box-shadow:0 14px 30px -10px rgba(10,29,69,.55)`;
+  document.body.appendChild(g);slot.style.visibility='hidden';
+  const dx=f.r.left-to.left,dy=f.r.top-to.top,sx=f.r.width/to.width||1;
+  const an=g.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx})`,opacity:.85},{transform:'translate(0,0) scale(1.04)',opacity:1,offset:.8},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:560,easing:'cubic-bezier(.25,.8,.3,1)'});
+  an.onfinish=an.oncancel=()=>{g.remove();slot.style.visibility='';slot.animate([{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:220})};
+}
+function capPop(){
+  const id=S.capPop;if(!id)return;S.capPop=null;if(reduceM())return;
+  const b=[...document.querySelectorAll('.cap.on')].find(x=>x.dataset.id===id);
+  if(b)b.animate([{transform:'scale(.6)',boxShadow:'0 0 0 0 rgba(255,210,63,.9)'},{transform:'scale(1.25)',boxShadow:'0 0 0 10px rgba(255,210,63,0)'},{transform:'scale(1)'}],{duration:520,easing:'ease-out'});
+}
 function avatar(a){
   const t=a.n.split(/\s+/).filter(Boolean),ini=((t[0]||'')[0]||'')+((t.length>1?t[t.length-1]:'')[0]||'');
   let h=0;for(const ch of a.c)h+=ch.charCodeAt(0);
@@ -1796,12 +1843,12 @@ function recapBox(){
   const e=entryFor(t,r.g,r.date);if(!e)return '';
   const gain=raceScore(r,e.ids,e.cap),sc=scoreTeam(t);
   const per=e.ids.map(a=>{const i=r.order.indexOf(a),k=i<0?99:(r.rk?r.rk[i]:i),pt=k<PTS.length?PTS[k]:0;return{a,pt:a===e.cap?Math.round(pt*CAPM*10)/10:pt,k}}).filter(x=>x.pt>0).sort((x,y)=>y.pt-x.pt).slice(0,4);
-  const dl=rankDeltas('T',S.teams),top=r.order.slice(0,3).map((a,i)=>a?`${i+1}. ${esc(BY[a]?.n||a)}`:'').filter(Boolean).join(' · ');
+  const dl=rankDeltas('T',S.teams),fxTxt=S.recapFx||'',top=r.order.slice(0,3).map((a,i)=>a?`${i+1}. ${esc(BY[a]?.n||a)}`:'').filter(Boolean).join(' · ');
   const rows=S.teams.map(x=>({id:x.id,pt:scoreTeam(x).total})).sort((a,b)=>b.pt-a.pt),pos=rows.findIndex(x=>x.pt===scoreTeam(t).total)+1;
   return `<div class="modal recap" role="dialog" aria-modal="true" aria-label="Riepilogo gara"><div class="mbox">
     <div class="mhead"><div><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span> <b>${esc(r.name)}</b><div class="sub">${esc(DISC[r.d]||r.d)} · ${fmtD(r.date).d} ${fmtD(r.date).m}</div></div><button data-act="closeRecap" id="closeRecap" class="ghost">Chiudi</button></div>
-    <div class="sub" style="margin-top:10px">Podio: ${top}</div>
-    <div class="sub" style="margin-top:14px">Con la tua squadra hai fatto</div>
+    ${podium(r,'rec'+r.id)}
+    ${fxTxt?`<div style="margin-top:12px"><span class="fxbadge">${fxTxt}</span></div>`:''}<div class="sub" style="margin-top:${fxTxt?'4':'14'}px">Con la tua squadra hai fatto</div>
     <div class="big">+${cu(gain,'','rc'+r.id)} <small style="font:600 16px var(--body)">punti</small></div>
     <div style="margin-bottom:10px">Ora sei <b>${pos}°</b>${mv(dl[t.id])} con <b>${sc.total}</b> punti.</div>
     ${per.length?`<div class="sub" style="margin-bottom:4px">I tuoi migliori in gara</div>`+per.map(x=>`<div class="pl"><span>${flag(BY[x.a]?.c)}${esc(BY[x.a]?.n||x.a)}${x.a===e.cap?' <span class="tag">C</span>':''}</span><b>${x.k+1}° · ${x.pt} pt</b></div>`).join(''):'<p class="small muted">Nessuno dei tuoi atleti è andato a punti in questa gara.</p>'}
@@ -1815,6 +1862,9 @@ function recapCheck(){
   const key='fs_recap_'+S.uid;let seen='';try{seen=localStorage.getItem(key)||''}catch(_){}
   if(seen===lr.id||S.recapShown===lr.id)return;
   if(!entryFor(t,lr.g,lr.date))return;
+  {const sc=scoreTeam(t),prev=sc.rows.filter(x=>x.r.id!==lr.id&&x.has&&x.s>0).map(x=>x.s),row=sc.rows.find(x=>x.r.id===lr.id),g=row?row.s:0;
+   const tot=S.teams.map(x=>scoreTeam(x).total),first=sc.total>0&&sc.total>=Math.max(...tot),rec=g>0&&prev.length>=2&&g>Math.max(...prev);
+   S.recapFx=first?'Sei in testa alla classifica!':rec?'Record personale in una gara!':'';S.fxGo=!!S.recapFx}
   S.recapShown=lr.id;S.recapId=lr.id;render();
 }
 function viewCalendario(){
@@ -2065,6 +2115,7 @@ function raceModal(){
     return `<tr class="${inSq?'mine':''}"><td>${(r.rk?r.rk[i]:i)+1}°${r.rk&&((i>0&&r.rk[i-1]===r.rk[i])||r.rk[i+1]===r.rk[i])?' <span class="muted" title="pari merito">=</span>':''}</td><td>${a?`<button class="rlink" data-act="ath" data-id="${a.id}">${esc(a.n)}</button>`:'<span class="muted">Altro atleta</span>'}${inSq?` <span class="tag">${cap?'TUO CAPITANO ×1,5':'TUA SQUADRA'}</span>`:''}</td><td>${a?flag(a.c)+esc(a.c):''}</td><td>${PTS[r.rk?r.rk[i]:i]??0}</td></tr>`}).join('');
   return `<div class="modal" role="dialog" aria-modal="true" aria-label="Classifica della gara"><div class="mbox">
     <div class="mhead"><div><div class="nm"><span class="tag ${r.g==='F'?'f':'m'}">${r.g==='F'?'DONNE':'UOMINI'}</span>${esc(r.name)}</div><div class="sub">${esc(DISC[r.d]||r.d)} · ${x.d} ${x.m}${r.auto?' · importata, da verificare':''}</div></div><button data-act="closeRace" id="closeRace" aria-label="Chiudi">✕</button></div>
+    ${podium(r,'rm'+r.id)}
     <table class="rtab"><thead><tr><th>Pos.</th><th>Atleta</th><th>Naz.</th><th>Punti</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="small muted" style="margin:10px 0 0">Prime ${PTS.length} posizioni con i punti della scala FIS.${e?' In evidenza i tuoi atleti.':''}</p></div></div>`;
 }
@@ -2078,8 +2129,9 @@ function render(){
   const m=$('#main');
   if(!S.db){m.innerHTML='<div class="notice">Per vedere squadre e classifica serve il collegamento alla lega.</div>';return}
   m.innerHTML=(S.view!=='squadra'&&S.view!=='home'&&S.view!=='profilo'&&S.view!=='privacy'?viewReminder():'')+(S.view==='home'?viewHome():S.view==='privacy'?viewPrivacy():S.view==='profilo'?viewProfilo():S.view==='classifica'?viewClassifica():S.view==='statistiche'?viewStatistiche():S.view==='calendario'?viewCalendario():S.view==='risultati'?viewGareRis():S.view==='regole'?viewRegole():viewSquadra())+'<p class="small muted" style="margin:32px 0 0;text-align:center"><a href="#privacy">Informativa privacy</a> · gioco amatoriale non ufficiale</p>'+raceModal()+athModal()+recapBox();
+  if(S._lv!==S.view){S._lv=S.view;m.classList.remove('pgin');void m.offsetWidth;m.classList.add('pgin')}
   updDots();fixSq();
-  try{runCu();flipLb();snowHero();if(S.view==='statistiche'&&document.querySelector('.chd'))S.chDrawn=true;recapCheck()}catch(e){}
+  try{runCu();flipLb();snowHero();flyCheck();capPop();document.querySelectorAll('.pod[data-k]').forEach(x=>{S.podDone=S.podDone||new Set();S.podDone.add(x.dataset.k)});if(S.fxGo){S.fxGo=false;confetti()}if(S.view==='statistiche'&&document.querySelector('.chd'))S.chDrawn=true;recapCheck()}catch(e){}
   if(S.vr){const c=document.getElementById('closeRace');if(c&&!S._vrf){c.focus();S._vrf=true}}
 }
 function safeRender(){
@@ -2131,9 +2183,9 @@ document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id,d=S.dr[S.sg];
   if((a==='add'||a==='rm'||a==='cap')&&locked(S.sg)){resetDraft(S.sg);S.err='Squadra bloccata: i cambi riaprono martedì.';render();return}
-  if(a==='add'){if(d.ids.length<SQUAD&&!d.ids.includes(id)){d.ids.push(id);S.saved=''}render()}
+  if(a==='add'){if(d.ids.length<SQUAD&&!d.ids.includes(id)){d.ids.push(id);S.saved='';const rw=b.closest('.row')||b;S.fly={id,r:rw.getBoundingClientRect()}}render()}
   else if(a==='rm'){d.ids=d.ids.filter(x=>x!==id);if(d.cap===id)d.cap='';S.saved='';render()}
-  else if(a==='cap'){d.cap=d.cap===id?'':id;S.saved='';render()}
+  else if(a==='cap'){d.cap=d.cap===id?'':id;S.saved='';if(d.cap)S.capPop=id;render()}
   else if(a==='sg'){S.sg=b.dataset.v;S.saved='';S.err='';S.f.q='';S.f.nat='all';render()}
   else if(a==='save')save();
   else if(a==='openTeam'){S.openTeam=S.openTeam===id?null:id;render()}
