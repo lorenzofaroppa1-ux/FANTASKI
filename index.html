@@ -1664,6 +1664,36 @@ function viewHome(){
   }
   return h+`<div class="hgrid"><div>${A}</div><div>${B}</div><div>${C}</div></div>`;
 }
+async function shareImg(){
+  const d=S._lbI,msg=$('#shimg');if(!d)return;
+  try{
+    if(msg)msg.textContent='Preparo l’immagine…';
+    const W=1080,PAD=56,RH=92,N=Math.min(d.rows.length,10),H=300+N*RH+(d.rows.length>N?60:0)+130,sc=1;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+    const F="'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif",B="Inter,'Helvetica Neue',Arial,sans-serif";
+    let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0B1B3A');g.addColorStop(1,'#12306a');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle='#E0364A';x.fillRect(0,0,W,10);
+    x.fillStyle='#fff';x.font='italic 800 92px '+F;x.textBaseline='alphabetic';x.fillText('FANTA',PAD,130);const w1=x.measureText('FANTA ').width;x.fillStyle='#FF3B50';x.fillText('SCI',PAD+w1,130);
+    x.fillStyle='#fff';x.font='800 44px '+B;x.fillText(d.title,PAD,205);x.fillStyle='rgba(255,255,255,.7)';x.font='500 28px '+B;x.fillText(d.sub,PAD,248);
+    let y=290;const med=['#F0C24A','#C3CBD8','#CD8B57'];
+    d.rows.slice(0,N).forEach(r=>{
+      x.fillStyle=r.me?'rgba(255,59,80,.28)':'rgba(255,255,255,.08)';x.beginPath();x.roundRect?x.roundRect(PAD-12,y,W-2*PAD+24,RH-12,14):x.rect(PAD-12,y,W-2*PAD+24,RH-12);x.fill();
+      x.fillStyle=r.rk<=3?med[r.rk-1]:'rgba(255,255,255,.18)';x.beginPath();x.arc(PAD+36,y+(RH-12)/2,30,0,7);x.fill();
+      x.fillStyle=r.rk<=3?'#1a1a1a':'#fff';x.font='800 32px '+B;x.textAlign='center';x.fillText(String(r.rk),PAD+36,y+(RH-12)/2+11);
+      x.textAlign='left';x.fillStyle='#fff';x.font='700 34px '+B;let t=r.name;while(x.measureText(t).width>560&&t.length>4)t=t.slice(0,-2);if(t!==r.name)t=t.trim()+'…';x.fillText(t,PAD+90,y+(RH-12)/2+12);
+      x.textAlign='right';x.font='italic 800 52px '+F;x.fillText(String(r.pt),W-PAD-78,y+(RH-12)/2+17);x.font='600 22px '+B;x.fillStyle='rgba(255,255,255,.65)';x.fillText('pt',W-PAD-30,y+(RH-12)/2+14);x.textAlign='left';
+      y+=RH;
+    });
+    if(d.rows.length>N){x.fillStyle='rgba(255,255,255,.7)';x.font='500 28px '+B;x.fillText('… e altre '+(d.rows.length-N)+' squadre',PAD,y+34);y+=60}
+    x.fillStyle='rgba(255,255,255,.75)';x.font='500 26px '+B;x.fillText(location.host+location.pathname.replace(/\/$/,''),PAD,H-62);
+    x.textAlign='right';x.fillText(new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}),W-PAD,H-62);x.textAlign='left';
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;
+    const file=new File([blob],'classifica-fanta-sci.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Fanta Sci · '+d.title});if(msg)msg.textContent='';return}catch(e){if(e&&e.name==='AbortError'){if(msg)msg.textContent='';return}}}
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='classifica-fanta-sci.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    if(msg)msg.textContent='Immagine salvata: allegala su WhatsApp.';
+  }catch(e){if(msg)msg.textContent='Non sono riuscito a creare l’immagine.'}
+}
 function viewClassifica(){
   if(!S.tl)return '<div class="notice">Carico le squadre…</div>';
   if(!S.teams.length)return '<div class="notice">Nessuna squadra in lega. La prima squadra salvata apre la classifica: vai su “La mia squadra”.</div>';
@@ -1678,8 +1708,9 @@ function viewClassifica(){
   let rank=0,prev=null;
   {const nrace=S.races.filter(r=>r.order&&counted(r)&&!r.cancelled&&(T||r.g===g)).length;let rk=0,pv=null;
    const ml=['🥇','🥈','🥉'];
+   S._lbI={title,sub:nrace?`Dopo ${nrace} ${nrace===1?'gara':'gare'}`:'Stagione 2026-27',rows:(()=>{let k=0,pv=null;return rows.map((x,i)=>{if(x.pt!==pv){k=i+1;pv=x.pt}return{rk:k,name:nm(x.t),pt:x.pt,me:x.t.id===S.uid}})})()};
    S._lb=`🎿 *Fanta Sci* · ${title}\n`+(nrace?`Dopo ${nrace} ${nrace===1?'gara':'gare'}\n`:'')+'\n'+rows.map((x,i)=>{if(x.pt!==pv){rk=i+1;pv=x.pt}return (rk<=3?ml[rk-1]:rk+'.')+' '+nm(x.t)+' — '+x.pt+' pt'}).join('\n')+'\n\n'+location.origin+location.pathname}
-  return seg+`<div class="cl2"><div class="clr"><h2>${title}</h2><p style="margin:-4px 0 12px"><button data-act="shareLb" class="wa">Condividi su WhatsApp</button></p><div class="lb">`+rows.map((x,i)=>{
+  return seg+`<div class="cl2"><div class="clr"><h2>${title}</h2><p style="margin:-4px 0 12px"><button data-act="shareLb" class="wa">Condividi su WhatsApp</button> <button data-act="shareImg" class="ghost">Condividi come immagine</button> <span class="small muted" id="shimg"></span></p><div class="lb">`+rows.map((x,i)=>{
     if(x.pt!==prev){rank=i+1;prev=x.pt}
     const key=g+':'+x.t.id,open=S.openTeam===key;
     let det='';
@@ -2222,6 +2253,7 @@ document.addEventListener('click',async ev=>{
     const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download='fanta-sci-cambi.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
   }
   else if(a==='shareRc'){if(S._rc)window.open('https://wa.me/?text='+encodeURIComponent(S._rc),'_blank','noopener')}
+  else if(a==='shareImg'){shareImg()}
   else if(a==='shareLb'){if(S._lb)window.open('https://wa.me/?text='+encodeURIComponent(S._lb),'_blank','noopener')}
   else if(a==='chRace'){S.cri=+b.dataset.i;render()}
   else if(a==='stPick'){S.sh=S.sh===id?null:id;render()}
